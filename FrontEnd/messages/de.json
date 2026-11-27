@@ -149,6 +149,7 @@
     "description": "Entdecken Sie außergewöhnliche Fassungen, die Ihre Individualität unterstreichen.",
     "collectionLabel": "Brillenkollektion",
     "allCategories": "Alle Fassungen",
+    "accessoriesCategory": "Accessoires",
     "sortLabel": "Sortieren nach",
     "sortNewest": "Neueste",
     "sortPriceAscending": "Preis: aufsteigend",
@@ -172,8 +173,8 @@
     "paginationLabel": "Kollektionseiten",
     "previous": "Zurück",
     "next": "Weiter",
-    "page": "Seite {page} von {total}"
-    ,"viewProduct": "{name} ansehen",
+    "page": "Seite {page} von {total}",
+    "viewProduct": "{name} ansehen",
     "backToCollection": "Zurück zur Kollektion",
     "productUnavailable": "Dieses Produkt ist nicht verfügbar.",
     "availableVariants": "Verfügbare Varianten"
@@ -299,36 +300,247 @@
     "exploreAll": "Alle Fassungen entdecken",
     "previewCollection": "Vorschaukollektion",
     "demoImageAlt": "Vorschaubild von {name}",
-    "categories": {"optical":"Optische Fassungen"},
-    "colours": {"champagneGold":"Champagnergold","midnightBlack":"Mitternachtsschwarz","tortoiseshell":"Schildpatt","roseGold":"Roségold","silverTitanium":"Silbertitan","espressoBrown":"Espressobraun"}
-    ,"previewOnly":"Nur Vorschau",
-    "demoPurchaseHint":"Vorschauprodukte werden getrennt gespeichert und können nicht bezahlt werden.",
-    "addToBag":"In die Tasche",
-    "addingToBag":"Wird hinzugefügt…",
-    "addToBagError":"Dieser Vorschauartikel konnte nicht hinzugefügt werden.",
-    "offer":"ANGEBOT",
-    "addedToBag":"Zur Tasche hinzugefügt",
-    "addedToBagToast":"{name} wurde zur Vorschau-Tasche hinzugefügt.",
-    "selectOnProductPage":"Auf Produktseite wählen",
-    "cartUnavailableHint":"Die Auswahl für den Warenkorb erfolgt auf der Produktseite.",
-    "soldOutHint":"Die ausgewählte Variante ist derzeit ausverkauft.",
-    "ratingButtonLabel":"Vorschau-Feedback für {name} öffnen: {rating} von 5 bei {count} Vorschau-Bewertungen",
-    "reviewPanelLabel":"Vorschau-Feedback für {name}",
-    "previewReviews":"Vorschau-Feedback",
-    "reviewStarLabel":"{rating} von 5 Sternen",
-    "demoReviewsNotice":"Nur Präsentationsfeedback — keine verifizierten Käufe.",
-    "reviews":{"aurelioSophia":"Wunderschöne Verarbeitung und erstaunlich bequem.","aurelioLeo":"Die Proportionen wirken aus jedem Blickwinkel durchdacht.","valentinoMilan":"Eine selbstbewusste Silhouette mit aussergewöhnlichem Finish.","valentinoElena":"Das schwarze Acetat wirkt edel, nie zu hart.","lorenzoClara":"Warm, zeitlos und den ganzen Tag angenehm zu tragen.","lorenzoDaniel":"Das Schildpatt hat eine leise, charaktervolle Tiefe.","serenaMaya":"Zart, schmeichelhaft und bemerkenswert leicht.","serenaNora":"Das Roségold-Detail ist wunderschön zurückhaltend.","marcelloTheo":"Architektonisch, ohne den Komfort zu opfern.","marcelloAria":"Eine präzise, leichte Fassung für jeden Tag.","vittoriaIris":"Skulptural, ausdrucksstark und sehr ausgewogen.","vittoriaJonas":"Das Espresso-Finish verleiht ihr echte Präsenz."}
+    "categories": {
+      "optical": "Optische Fassungen"
+    },
+    "colours": {
+      "champagneGold": "Champagnergold",
+      "midnightBlack": "Mitternachtsschwarz",
+      "tortoiseshell": "Schildpatt",
+      "roseGold": "Roségold",
+      "silverTitanium": "Silbertitan",
+      "espressoBrown": "Espressobraun"
+    },
+    "previewOnly": "Nur Vorschau",
+    "demoPurchaseHint": "Vorschauprodukte werden getrennt gespeichert und können nicht bezahlt werden.",
+    "addToBag": "In die Tasche",
+    "addingToBag": "Wird hinzugefügt…",
+    "addToBagError": "Dieser Vorschauartikel konnte nicht hinzugefügt werden.",
+    "offer": "ANGEBOT",
+    "addedToBag": "Zur Tasche hinzugefügt",
+    "addedToBagToast": "{name} wurde zur Vorschau-Tasche hinzugefügt.",
+    "selectOnProductPage": "Auf Produktseite wählen",
+    "cartUnavailableHint": "Die Auswahl für den Warenkorb erfolgt auf der Produktseite.",
+    "soldOutHint": "Die ausgewählte Variante ist derzeit ausverkauft.",
+    "ratingButtonLabel": "Vorschau-Feedback für {name} öffnen: {rating} von 5 bei {count} Vorschau-Bewertungen",
+    "reviewPanelLabel": "Vorschau-Feedback für {name}",
+    "previewReviews": "Vorschau-Feedback",
+    "reviewStarLabel": "{rating} von 5 Sternen",
+    "demoReviewsNotice": "Nur Präsentationsfeedback — keine verifizierten Käufe.",
+    "reviews": {
+      "aurelioSophia": "Wunderschöne Verarbeitung und erstaunlich bequem.",
+      "aurelioLeo": "Die Proportionen wirken aus jedem Blickwinkel durchdacht.",
+      "valentinoMilan": "Eine selbstbewusste Silhouette mit aussergewöhnlichem Finish.",
+      "valentinoElena": "Das schwarze Acetat wirkt edel, nie zu hart.",
+      "lorenzoClara": "Warm, zeitlos und den ganzen Tag angenehm zu tragen.",
+      "lorenzoDaniel": "Das Schildpatt hat eine leise, charaktervolle Tiefe.",
+      "serenaMaya": "Zart, schmeichelhaft und bemerkenswert leicht.",
+      "serenaNora": "Das Roségold-Detail ist wunderschön zurückhaltend.",
+      "marcelloTheo": "Architektonisch, ohne den Komfort zu opfern.",
+      "marcelloAria": "Eine präzise, leichte Fassung für jeden Tag.",
+      "vittoriaIris": "Skulptural, ausdrucksstark und sehr ausgewogen.",
+      "vittoriaJonas": "Das Espresso-Finish verleiht ihr echte Präsenz."
+    },
+    "virtualTryOn": "Virtuelle Anprobe: {name}"
   },
-  "DemoCart":{"previewLabel":"Vorschau-Warenkorb","title":"Ihre Vorschau-Tasche","close":"Vorschau-Warenkorb schliessen","empty":"Ihre Vorschau-Tasche ist leer.","quantity":"Menge","increaseQuantity":"Menge für {name} erhöhen","decreaseQuantity":"Menge für {name} verringern","removeItem":"Artikel entfernen","subtotal":"Zwischensumme","checkoutUnavailable":"Checkout für Vorschauprodukte nicht verfügbar","notice":"Vorschauartikel werden nie an Checkout oder Zahlung übergeben.","itemCount":"{count, plural, =0 {Keine Vorschauartikel} one {# Vorschauartikel} other {# Vorschauartikel}}"},
-  "ArtOfSeeing":{"eyebrow":"VYBERN ATELIER","imageLabel":"01 / ATELIER","titleLineOne":"DIE KUNST","titleLineTwo":"DES SEHENS","statementLineOne":"Präzision ist kein Detail.","statementLineTwo":"Sie ist unsere Signatur.","imageAlt":"Handgefertigte Konstruktion einer VYBERN Brillenfassung","values":{"precision":{"title":"PRÄZISION","description":"Exzellenz beginnt mit dem kleinsten Detail."},"craftsmanship":{"title":"HANDWERK","description":"Die menschliche Handschrift hinter jeder aussergewöhnlichen Fassung."},"timelessDesign":{"title":"ZEITLOSES DESIGN","description":"Geschaffen, um flüchtige Trends zu überdauern."}}},
+  "DemoCart": {
+    "previewLabel": "Vorschau-Warenkorb",
+    "title": "Ihre Vorschau-Tasche",
+    "close": "Vorschau-Warenkorb schliessen",
+    "empty": "Ihre Vorschau-Tasche ist leer.",
+    "quantity": "Menge",
+    "increaseQuantity": "Menge für {name} erhöhen",
+    "decreaseQuantity": "Menge für {name} verringern",
+    "removeItem": "Artikel entfernen",
+    "subtotal": "Zwischensumme",
+    "checkoutUnavailable": "Checkout für Vorschauprodukte nicht verfügbar",
+    "notice": "Vorschauartikel werden nie an Checkout oder Zahlung übergeben.",
+    "itemCount": "{count, plural, =0 {Keine Vorschauartikel} one {# Vorschauartikel} other {# Vorschauartikel}}"
+  },
+  "ArtOfSeeing": {
+    "eyebrow": "VYBERN ATELIER",
+    "imageLabel": "01 / ATELIER",
+    "titleLineOne": "DIE KUNST",
+    "titleLineTwo": "DES SEHENS",
+    "statementLineOne": "Präzision ist kein Detail.",
+    "statementLineTwo": "Sie ist unsere Signatur.",
+    "imageAlt": "Handgefertigte Konstruktion einer VYBERN Brillenfassung",
+    "values": {
+      "precision": {
+        "title": "PRÄZISION",
+        "description": "Exzellenz beginnt mit dem kleinsten Detail."
+      },
+      "craftsmanship": {
+        "title": "HANDWERK",
+        "description": "Die menschliche Handschrift hinter jeder aussergewöhnlichen Fassung."
+      },
+      "timelessDesign": {
+        "title": "ZEITLOSES DESIGN",
+        "description": "Geschaffen, um flüchtige Trends zu überdauern."
+      }
+    }
+  },
+  "AccessoriesShowcase": {
+    "eyebrow": "VYBERN ACCESSOIRES",
+    "title": "DER LETZTE SCHLIFF",
+    "description": "Sorgfältig gefertigte Essentials für die Stücke, die Sie schätzen.",
+    "campaignImageAlt": "VYBERN Brillenaccessoires mit Lederetui, Kette, Tuch und Pflegespray",
+    "imageCaption": "DIE KUNST DER DETAILS",
+    "previewCollection": "VORSCHAUKOLLEKTION",
+    "exploreMore": "MEHR ENTDECKEN",
+    "unavailable": "Accessoires sind vorübergehend nicht verfügbar.",
+    "available": "Verfügbar",
+    "soldOut": "Ausverkauft",
+    "inBag": "{count} in der Vorschau-Tasche",
+    "addToBag": "IN DIE TASCHE",
+    "adding": "WIRD HINZUGEFÜGT…",
+    "added": "HINZUGEFÜGT",
+    "viewProduct": "PRODUKT ANSEHEN",
+    "viewProductLabel": "{name} ansehen",
+    "addToWishlist": "{name} zur Wunschliste hinzufügen",
+    "removeFromWishlist": "{name} von der Wunschliste entfernen",
+    "colourOptions": "Farboptionen",
+    "selectColour": "{colour} auswählen",
+    "demoImageAlt": "Vorschaubild für {name}",
+    "addedToBagToast": "{name} wurde zur Vorschau-Tasche hinzugefügt.",
+    "addToBagError": "Dieser Artikel konnte nicht zur Vorschau-Tasche hinzugefügt werden.",
+    "colours": {
+      "espresso": "Espresso",
+      "champagne": "Champagnergold",
+      "ivory": "Warmes Elfenbein",
+      "black": "Mitternachtsschwarz"
+    },
+    "products": {
+      "milano": {
+        "name": "VYBERN MILANO",
+        "description": "Handgefertigter Lederschutz für die Fassung, die Sie täglich tragen."
+      },
+      "aurea": {
+        "name": "VYBERN AUREA",
+        "description": "Eine champagnergoldene Kette mit ruhiger, präziser Präsenz."
+      },
+      "seta": {
+        "name": "VYBERN SETA",
+        "description": "Ein weiches Mikrofasertuch für ein klares, sorgfältiges Finish."
+      },
+      "cura": {
+        "name": "VYBERN CURA",
+        "description": "Ein durchdachtes Ritual für die Glaspflege in einem feinen Kit."
+      },
+      "firenze": {
+        "name": "VYBERN FIRENZE",
+        "description": "Ein geschmeidiges Lederband mit zurückhaltenden Golddetails."
+      },
+      "atelier": {
+        "name": "VYBERN ATELIER",
+        "description": "Das vollständige Accessoire-Ritual in einem Geschenkset."
+      }
+    }
+  },
+  "VirtualTryOn": {
+    "ctaEyebrow": "VYBERN ERLEBEN",
+    "ctaTitle": "IHR GESTELL. IHRE PERSPEKTIVE.",
+    "ctaAction": "VIRTUELLE ANPROBE STARTEN",
+    "eyebrow": "VYBERN VIRTUELLES ATELIER",
+    "title": "SEHEN SIE DAS GESTELL IN BEWEGUNG.",
+  "description": "Ein lokales, kamerabasiertes Fitting-Erlebnis für unsere kalibrierten experimentellen Gestelle.",
+  "productSelector": "Produkte für die virtuelle Anprobe",
+    "privacyTitle": "IHRE KAMERA BLEIBT PRIVAT",
+    "privacy": "Kamerabilder und Gesichtspunkte werden lokal in Ihrem Browser verarbeitet. Nichts wird hochgeladen oder aufgezeichnet.",
+    "startCamera": "KAMERA STARTEN",
+    "stopCamera": "KAMERA STOPPEN",
+    "starting": "Ihr privater Anproberaum wird vorbereitet…",
+    "retry": "ERNEUT VERSUCHEN",
+    "cameraUnavailable": "KAMERA NICHT VERFÜGBAR",
+    "browseFrames": "GESTELLE ENTDECKEN",
+    "developmentLabel": "ENTWICKLUNGSMUSTER",
+    "sampleFrame": "VYBERN ATELIER GESTELL",
+    "sampleFrameDetail": "Ein prozedurales, kalibriertes Entwicklungsmodell, das mit WebGL gerendert wird.",
+    "assetNotice": "Produktionsgestelle benötigen kalibrierte GLB-Assets und Fitting-Metadaten, bevor sie als AR-ready gelten können.",
+    "assetUnavailableTitle": "VIRTUELLE ANPROBE NOCH NICHT VERFÜGBAR",
+    "assetUnavailableDescription": "Für dieses Gestell gibt es noch kein eigenes kalibriertes 3D-Asset. Es wird niemals durch ein anderes Gestell ersetzt.",
+    "developmentAsset": "Entwicklungs-Asset: {file} · Frontbreite: {width} mm · Fitting-Skalierung: {scale}",
+    "status": {
+      "idle": "Kamera aus",
+      "starting": "Kamera wird vorbereitet",
+      "tracking": "Tracking aktiv",
+      "searching": "Ein Gesicht ins Bild bringen",
+      "error": "Kamera benötigt Aufmerksamkeit"
+    },
+    "errors": {
+      "insecure": "Der Kamerazugriff benötigt HTTPS oder localhost.",
+      "permission": "Die Kameraberechtigung wurde nicht erteilt. Erlauben Sie den Zugriff in Ihren Browsereinstellungen.",
+      "unavailable": "Keine kompatible Kamera gefunden.",
+      "busy": "Die Kamera wird von einer anderen Anwendung oder einem Tab verwendet.",
+      "interrupted": "Die Kamera wurde unterbrochen. Starten Sie die Erfahrung erneut.",
+      "unsupported": "Dieser Browser unterstützt keinen Kamerazugriff.",
+      "model": "Das lokale Gesichtstracking-Modell konnte nicht vorbereitet werden. Bitte erneut versuchen.",
+      "webgl": "WebGL ist nicht verfügbar oder wurde unterbrochen. Starten Sie die Erfahrung erneut."
+    }
+  },
   "ServicePages": {
     "requestLabel": "SERVICEANFRAGE",
     "privacy": "Wir verwenden Ihre Angaben nur zur Prüfung und Beantwortung dieser Anfrage.",
     "submitting": "Anfrage wird gesendet…",
-    "fields": {"fullName":"Vollständiger Name","phone":"Telefonnummer","email":"E-Mail (optional)","examinationType":"Art der Untersuchung","preferredDate":"Wunschtermin","preferredTime":"Wunschzeit","frameBrand":"Fassungsmarke","frameModel":"Fassungsmodell (optional)","lensType":"Gläsertyp","prescription":"Verordnungsstatus","consultationDate":"Wunschtermin für Beratung (optional)","notes":"Zusätzliche Hinweise (optional)"},
-    "errors": {"phone":"Geben Sie eine gültige Telefonnummer mit Landesvorwahl ein.","submit":"Ihre Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut.","rateLimited":"Zu viele Anfragen. Bitte versuchen Sie es später erneut."},
-    "success": {"toast":"Ihre Anfrage ist eingegangen.","eyebrow":"ANFRAGE EINGEGANGEN","title":"WIR MELDEN UNS.","description":"Ihre Anfrage wartet auf Prüfung. Ein Wunschdatum oder eine Wunschzeit ist kein bestätigter Termin."},
-    "eyeExam": {"eyebrow":"PERSÖNLICHE OPTISCHE BETREUUNG","title":"KLAR SEHEN. SCHÖNER LEBEN.","description":"Reservieren Sie eine persönliche Augenuntersuchung mit professioneller optischer Betreuung.","formTitle":"Augenuntersuchung anfragen","formDescription":"Nennen Sie Ihren Wunschtermin. Wir bestätigen die Verfügbarkeit direkt.","submit":"Untersuchungsanfrage senden","imageAlt":"Präzise Sehtest-Ausrüstung","types":{"comprehensive":"Umfassende Augenuntersuchung","vision":"Sehprüfung","prescription":"Beratung zur Verordnung"}},
-    "lensUpgrade": {"eyebrow":"OPTISCHE VEREDELUNG","title":"NEUE GLÄSER. DIESELBE SIGNATURFASSUNG.","description":"Erfrischen Sie Ihre Lieblingsbrille mit präzise gefertigten Ersatzgläsern.","formTitle":"Gläser-Upgrade anfragen","formDescription":"Kompatibilität, Empfehlung und Endpreis werden nach professioneller Prüfung bestätigt.","submit":"Gläser-Upgrade senden","imageAlt":"Premium-Gläser mit goldener Brillenfassung","types":{"singleVision":"Einstärkengläser","progressive":"Gleitsichtgläser","blueLight":"Blaulichtfilter","photochromic":"Photochrom","consultation":"Unsicher — Beratung erforderlich"},"prescriptions":{"have":"Ich habe eine Verordnung","exam":"Ich benötige eine Augenuntersuchung","help":"Ich brauche Unterstützung"}}
+    "fields": {
+      "fullName": "Vollständiger Name",
+      "phone": "Telefonnummer",
+      "email": "E-Mail (optional)",
+      "examinationType": "Art der Untersuchung",
+      "preferredDate": "Wunschtermin",
+      "preferredTime": "Wunschzeit",
+      "frameBrand": "Fassungsmarke",
+      "frameModel": "Fassungsmodell (optional)",
+      "lensType": "Gläsertyp",
+      "prescription": "Verordnungsstatus",
+      "consultationDate": "Wunschtermin für Beratung (optional)",
+      "notes": "Zusätzliche Hinweise (optional)"
+    },
+    "errors": {
+      "phone": "Geben Sie eine gültige Telefonnummer mit Landesvorwahl ein.",
+      "submit": "Ihre Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+      "rateLimited": "Zu viele Anfragen. Bitte versuchen Sie es später erneut."
+    },
+    "success": {
+      "toast": "Ihre Anfrage ist eingegangen.",
+      "eyebrow": "ANFRAGE EINGEGANGEN",
+      "title": "WIR MELDEN UNS.",
+      "description": "Ihre Anfrage wartet auf Prüfung. Ein Wunschdatum oder eine Wunschzeit ist kein bestätigter Termin."
+    },
+    "eyeExam": {
+      "eyebrow": "PERSÖNLICHE OPTISCHE BETREUUNG",
+      "title": "KLAR SEHEN. SCHÖNER LEBEN.",
+      "description": "Reservieren Sie eine persönliche Augenuntersuchung mit professioneller optischer Betreuung.",
+      "formTitle": "Augenuntersuchung anfragen",
+      "formDescription": "Nennen Sie Ihren Wunschtermin. Wir bestätigen die Verfügbarkeit direkt.",
+      "submit": "Untersuchungsanfrage senden",
+      "imageAlt": "Präzise Sehtest-Ausrüstung",
+      "types": {
+        "comprehensive": "Umfassende Augenuntersuchung",
+        "vision": "Sehprüfung",
+        "prescription": "Beratung zur Verordnung"
+      }
+    },
+    "lensUpgrade": {
+      "eyebrow": "OPTISCHE VEREDELUNG",
+      "title": "NEUE GLÄSER. DIESELBE SIGNATURFASSUNG.",
+      "description": "Erfrischen Sie Ihre Lieblingsbrille mit präzise gefertigten Ersatzgläsern.",
+      "formTitle": "Gläser-Upgrade anfragen",
+      "formDescription": "Kompatibilität, Empfehlung und Endpreis werden nach professioneller Prüfung bestätigt.",
+      "submit": "Gläser-Upgrade senden",
+      "imageAlt": "Premium-Gläser mit goldener Brillenfassung",
+      "types": {
+        "singleVision": "Einstärkengläser",
+        "progressive": "Gleitsichtgläser",
+        "blueLight": "Blaulichtfilter",
+        "photochromic": "Photochrom",
+        "consultation": "Unsicher — Beratung erforderlich"
+      },
+      "prescriptions": {
+        "have": "Ich habe eine Verordnung",
+        "exam": "Ich benötige eine Augenuntersuchung",
+        "help": "Ich brauche Unterstützung"
+      }
+    }
   }
 }

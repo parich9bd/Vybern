@@ -149,6 +149,7 @@
     "description": "Discover exceptional frames designed to define your individuality.",
     "collectionLabel": "Eyewear collection",
     "allCategories": "All frames",
+    "accessoriesCategory": "Accessories",
     "sortLabel": "Sort by",
     "sortNewest": "Newest",
     "sortPriceAscending": "Price: low to high",
@@ -172,8 +173,8 @@
     "paginationLabel": "Collection pages",
     "previous": "Previous",
     "next": "Next",
-    "page": "Page {page} of {total}"
-    ,"viewProduct": "View {name}",
+    "page": "Page {page} of {total}",
+    "viewProduct": "View {name}",
     "backToCollection": "Back to collection",
     "productUnavailable": "This product is unavailable.",
     "availableVariants": "Available variants"
@@ -299,36 +300,247 @@
     "exploreAll": "Explore all frames",
     "previewCollection": "Preview collection",
     "demoImageAlt": "Preview image of {name}",
-    "categories": {"optical":"Optical frames"},
-    "colours": {"champagneGold":"Champagne Gold","midnightBlack":"Midnight Black","tortoiseshell":"Tortoiseshell","roseGold":"Rose Gold","silverTitanium":"Silver Titanium","espressoBrown":"Espresso Brown"}
-    ,"previewOnly":"Preview only",
-    "demoPurchaseHint":"Preview products are stored separately and cannot be checked out.",
-    "addToBag":"Add to Bag",
-    "addingToBag":"Adding to Bag…",
-    "addToBagError":"We could not add this preview item to your bag.",
-    "offer":"OFFER",
-    "addedToBag":"Added to Bag",
-    "addedToBagToast":"{name} added to your preview bag.",
-    "selectOnProductPage":"Select on product page",
-    "cartUnavailableHint":"Cart selection is available on the product page.",
-    "soldOutHint":"This selected variant is currently sold out.",
-    "ratingButtonLabel":"Open preview feedback for {name}: {rating} out of 5 from {count} preview ratings",
-    "reviewPanelLabel":"Preview feedback for {name}",
-    "previewReviews":"Preview feedback",
-    "reviewStarLabel":"{rating} out of 5 stars",
-    "demoReviewsNotice":"Presentation feedback only — not verified purchases.",
-    "reviews":{"aurelioSophia":"Beautiful craftsmanship and incredibly comfortable.","aurelioLeo":"The proportions feel considered from every angle.","valentinoMilan":"A confident silhouette with exceptional finish.","valentinoElena":"The black acetate feels polished, never severe.","lorenzoClara":"Warm, timeless and easy to wear all day.","lorenzoDaniel":"The tortoiseshell has a quietly distinctive depth.","serenaMaya":"Delicate, flattering and remarkably light.","serenaNora":"The rose-gold detail is beautifully restrained.","marcelloTheo":"Architectural without sacrificing comfort.","marcelloAria":"A precise, lightweight frame for everyday wear.","vittoriaIris":"Sculptural, expressive and very well balanced.","vittoriaJonas":"The espresso finish gives it real presence."}
+    "categories": {
+      "optical": "Optical frames"
+    },
+    "colours": {
+      "champagneGold": "Champagne Gold",
+      "midnightBlack": "Midnight Black",
+      "tortoiseshell": "Tortoiseshell",
+      "roseGold": "Rose Gold",
+      "silverTitanium": "Silver Titanium",
+      "espressoBrown": "Espresso Brown"
+    },
+    "previewOnly": "Preview only",
+    "demoPurchaseHint": "Preview products are stored separately and cannot be checked out.",
+    "addToBag": "Add to Bag",
+    "addingToBag": "Adding to Bag…",
+    "addToBagError": "We could not add this preview item to your bag.",
+    "offer": "OFFER",
+    "addedToBag": "Added to Bag",
+    "addedToBagToast": "{name} added to your preview bag.",
+    "selectOnProductPage": "Select on product page",
+    "cartUnavailableHint": "Cart selection is available on the product page.",
+    "soldOutHint": "This selected variant is currently sold out.",
+    "ratingButtonLabel": "Open preview feedback for {name}: {rating} out of 5 from {count} preview ratings",
+    "reviewPanelLabel": "Preview feedback for {name}",
+    "previewReviews": "Preview feedback",
+    "reviewStarLabel": "{rating} out of 5 stars",
+    "demoReviewsNotice": "Presentation feedback only — not verified purchases.",
+    "reviews": {
+      "aurelioSophia": "Beautiful craftsmanship and incredibly comfortable.",
+      "aurelioLeo": "The proportions feel considered from every angle.",
+      "valentinoMilan": "A confident silhouette with exceptional finish.",
+      "valentinoElena": "The black acetate feels polished, never severe.",
+      "lorenzoClara": "Warm, timeless and easy to wear all day.",
+      "lorenzoDaniel": "The tortoiseshell has a quietly distinctive depth.",
+      "serenaMaya": "Delicate, flattering and remarkably light.",
+      "serenaNora": "The rose-gold detail is beautifully restrained.",
+      "marcelloTheo": "Architectural without sacrificing comfort.",
+      "marcelloAria": "A precise, lightweight frame for everyday wear.",
+      "vittoriaIris": "Sculptural, expressive and very well balanced.",
+      "vittoriaJonas": "The espresso finish gives it real presence."
+    },
+    "virtualTryOn": "Virtual Try-On: {name}"
   },
-  "DemoCart":{"previewLabel":"Preview cart","title":"Your preview bag","close":"Close preview cart","empty":"Your preview bag is empty.","quantity":"Quantity","increaseQuantity":"Increase quantity for {name}","decreaseQuantity":"Decrease quantity for {name}","removeItem":"Remove item","subtotal":"Subtotal","checkoutUnavailable":"Checkout unavailable for demo products","notice":"Preview items are never sent to checkout or payment.","itemCount":"{count, plural, =0 {No preview items} one {# preview item} other {# preview items}}"},
-  "ArtOfSeeing":{"eyebrow":"VYBERN ATELIER","imageLabel":"01 / ATELIER","titleLineOne":"THE ART","titleLineTwo":"OF SEEING","statementLineOne":"Precision is not a detail.","statementLineTwo":"It is our signature.","imageAlt":"Handmade construction of a VYBERN eyewear frame","values":{"precision":{"title":"PRECISION","description":"Excellence begins with the smallest detail."},"craftsmanship":{"title":"CRAFTSMANSHIP","description":"The human touch behind every exceptional frame."},"timelessDesign":{"title":"TIMELESS DESIGN","description":"Created to transcend passing trends."}}},
+  "DemoCart": {
+    "previewLabel": "Preview cart",
+    "title": "Your preview bag",
+    "close": "Close preview cart",
+    "empty": "Your preview bag is empty.",
+    "quantity": "Quantity",
+    "increaseQuantity": "Increase quantity for {name}",
+    "decreaseQuantity": "Decrease quantity for {name}",
+    "removeItem": "Remove item",
+    "subtotal": "Subtotal",
+    "checkoutUnavailable": "Checkout unavailable for demo products",
+    "notice": "Preview items are never sent to checkout or payment.",
+    "itemCount": "{count, plural, =0 {No preview items} one {# preview item} other {# preview items}}"
+  },
+  "ArtOfSeeing": {
+    "eyebrow": "VYBERN ATELIER",
+    "imageLabel": "01 / ATELIER",
+    "titleLineOne": "THE ART",
+    "titleLineTwo": "OF SEEING",
+    "statementLineOne": "Precision is not a detail.",
+    "statementLineTwo": "It is our signature.",
+    "imageAlt": "Handmade construction of a VYBERN eyewear frame",
+    "values": {
+      "precision": {
+        "title": "PRECISION",
+        "description": "Excellence begins with the smallest detail."
+      },
+      "craftsmanship": {
+        "title": "CRAFTSMANSHIP",
+        "description": "The human touch behind every exceptional frame."
+      },
+      "timelessDesign": {
+        "title": "TIMELESS DESIGN",
+        "description": "Created to transcend passing trends."
+      }
+    }
+  },
+  "AccessoriesShowcase": {
+    "eyebrow": "VYBERN ACCESSORIES",
+    "title": "THE FINISHING TOUCH",
+    "description": "Thoughtfully crafted essentials for the pieces you treasure.",
+    "campaignImageAlt": "VYBERN eyewear accessories including a leather case, chain, cloth and care spray",
+    "imageCaption": "THE ART OF THE DETAILS",
+    "previewCollection": "PREVIEW COLLECTION",
+    "exploreMore": "EXPLORE MORE",
+    "unavailable": "Accessories are temporarily unavailable.",
+    "available": "Available",
+    "soldOut": "Sold out",
+    "inBag": "{count} in preview bag",
+    "addToBag": "ADD TO BAG",
+    "adding": "ADDING…",
+    "added": "ADDED",
+    "viewProduct": "VIEW PRODUCT",
+    "viewProductLabel": "View {name}",
+    "addToWishlist": "Add {name} to wishlist",
+    "removeFromWishlist": "Remove {name} from wishlist",
+    "colourOptions": "Colour options",
+    "selectColour": "Select {colour}",
+    "demoImageAlt": "Preview image for {name}",
+    "addedToBagToast": "{name} added to your preview bag.",
+    "addToBagError": "We could not add this item to your preview bag.",
+    "colours": {
+      "espresso": "Espresso",
+      "champagne": "Champagne gold",
+      "ivory": "Warm ivory",
+      "black": "Midnight black"
+    },
+    "products": {
+      "milano": {
+        "name": "VYBERN MILANO",
+        "description": "Hand-finished leather protection for the frame you reach for every day."
+      },
+      "aurea": {
+        "name": "VYBERN AUREA",
+        "description": "A champagne-gold chain with a quiet, precise presence."
+      },
+      "seta": {
+        "name": "VYBERN SETA",
+        "description": "A soft microfiber cloth made for a clear, careful finish."
+      },
+      "cura": {
+        "name": "VYBERN CURA",
+        "description": "A considered lens-care ritual in one refined kit."
+      },
+      "firenze": {
+        "name": "VYBERN FIRENZE",
+        "description": "A supple leather cord, detailed with understated gold."
+      },
+      "atelier": {
+        "name": "VYBERN ATELIER",
+        "description": "The complete accessories ritual, gathered in one gift set."
+      }
+    }
+  },
+  "VirtualTryOn": {
+    "ctaEyebrow": "EXPERIENCE VYBERN",
+    "ctaTitle": "YOUR FRAME. YOUR PERSPECTIVE.",
+    "ctaAction": "ENTER VIRTUAL TRY-ON",
+    "eyebrow": "VYBERN VIRTUAL ATELIER",
+    "title": "SEE THE FRAME IN MOTION.",
+  "description": "A local, camera-based fitting experience for our calibrated experimental frames.",
+  "productSelector": "Virtual try-on products",
+    "privacyTitle": "YOUR CAMERA STAYS PRIVATE",
+    "privacy": "Camera frames and facial landmarks are processed locally in your browser. Nothing is uploaded or recorded.",
+    "startCamera": "START CAMERA",
+    "stopCamera": "STOP CAMERA",
+    "starting": "Preparing your private fitting room…",
+    "retry": "TRY AGAIN",
+    "cameraUnavailable": "CAMERA UNAVAILABLE",
+    "browseFrames": "BROWSE FRAMES",
+    "developmentLabel": "DEVELOPMENT SAMPLE",
+    "sampleFrame": "VYBERN ATELIER FRAME",
+    "sampleFrameDetail": "A procedural, calibrated development frame rendered in WebGL.",
+    "assetNotice": "Production frames need calibrated GLB assets and fitting metadata before they can be labelled AR-ready.",
+    "assetUnavailableTitle": "VIRTUAL TRY-ON NOT YET AVAILABLE",
+    "assetUnavailableDescription": "This frame does not yet have its own calibrated 3D asset. We will never substitute a different frame.",
+    "developmentAsset": "Development asset: {file} · frame front: {width} mm · fitting scale: {scale}",
+    "status": {
+      "idle": "Camera off",
+      "starting": "Preparing camera",
+      "tracking": "Tracking active",
+      "searching": "Find a single face",
+      "error": "Camera needs attention"
+    },
+    "errors": {
+      "insecure": "Camera access needs HTTPS (or localhost).",
+      "permission": "Camera permission was not granted. Allow access in your browser settings and try again.",
+      "unavailable": "No compatible camera was found.",
+      "busy": "The camera is being used by another application or browser tab.",
+      "interrupted": "The camera was interrupted. Restart the experience to continue.",
+      "unsupported": "This browser does not support camera access.",
+      "model": "The local face-tracking model could not be prepared. Please retry.",
+      "webgl": "WebGL is unavailable or was interrupted. Restart the experience."
+    }
+  },
   "ServicePages": {
     "requestLabel": "SERVICE REQUEST",
     "privacy": "We use your details only to review and respond to this request.",
     "submitting": "Submitting request…",
-    "fields": {"fullName":"Full name","phone":"Phone number","email":"Email (optional)","examinationType":"Examination type","preferredDate":"Preferred date","preferredTime":"Preferred time","frameBrand":"Frame brand","frameModel":"Frame model (optional)","lensType":"Lens type","prescription":"Prescription availability","consultationDate":"Preferred consultation date (optional)","notes":"Additional notes (optional)"},
-    "errors": {"phone":"Enter a valid phone number with country calling code.","submit":"We could not submit your request. Please try again.","rateLimited":"Too many requests. Please try again later."},
-    "success": {"toast":"Your request has been received.","eyebrow":"REQUEST RECEIVED","title":"WE WILL BE IN TOUCH.","description":"Your request is pending review. A preferred date or time is not a confirmed appointment."},
-    "eyeExam": {"eyebrow":"PERSONALISED OPTICAL CARE","title":"SEE CLEARLY. LIVE BEAUTIFULLY.","description":"Reserve a personalised eye examination with professional optical care.","formTitle":"Request an eye examination","formDescription":"Tell us when you would prefer to visit. We will confirm availability directly.","submit":"Submit examination request","imageAlt":"Precision eye examination equipment","types":{"comprehensive":"Comprehensive Eye Examination","vision":"Vision Assessment","prescription":"Prescription Consultation"}},
-    "lensUpgrade": {"eyebrow":"OPTICAL REFINEMENT","title":"NEW LENSES. SAME SIGNATURE FRAME.","description":"Refresh your favourite eyewear with precision-crafted replacement lenses.","formTitle":"Request a lens upgrade","formDescription":"Compatibility, recommendation and final pricing are confirmed after professional assessment.","submit":"Submit lens upgrade request","imageAlt":"Premium optical lenses with a gold eyewear frame","types":{"singleVision":"Single Vision","progressive":"Progressive","blueLight":"Blue Light Filtering","photochromic":"Photochromic","consultation":"Not Sure — Need Consultation"},"prescriptions":{"have":"I have a prescription","exam":"I need an eye examination","help":"I need assistance"}}
+    "fields": {
+      "fullName": "Full name",
+      "phone": "Phone number",
+      "email": "Email (optional)",
+      "examinationType": "Examination type",
+      "preferredDate": "Preferred date",
+      "preferredTime": "Preferred time",
+      "frameBrand": "Frame brand",
+      "frameModel": "Frame model (optional)",
+      "lensType": "Lens type",
+      "prescription": "Prescription availability",
+      "consultationDate": "Preferred consultation date (optional)",
+      "notes": "Additional notes (optional)"
+    },
+    "errors": {
+      "phone": "Enter a valid phone number with country calling code.",
+      "submit": "We could not submit your request. Please try again.",
+      "rateLimited": "Too many requests. Please try again later."
+    },
+    "success": {
+      "toast": "Your request has been received.",
+      "eyebrow": "REQUEST RECEIVED",
+      "title": "WE WILL BE IN TOUCH.",
+      "description": "Your request is pending review. A preferred date or time is not a confirmed appointment."
+    },
+    "eyeExam": {
+      "eyebrow": "PERSONALISED OPTICAL CARE",
+      "title": "SEE CLEARLY. LIVE BEAUTIFULLY.",
+      "description": "Reserve a personalised eye examination with professional optical care.",
+      "formTitle": "Request an eye examination",
+      "formDescription": "Tell us when you would prefer to visit. We will confirm availability directly.",
+      "submit": "Submit examination request",
+      "imageAlt": "Precision eye examination equipment",
+      "types": {
+        "comprehensive": "Comprehensive Eye Examination",
+        "vision": "Vision Assessment",
+        "prescription": "Prescription Consultation"
+      }
+    },
+    "lensUpgrade": {
+      "eyebrow": "OPTICAL REFINEMENT",
+      "title": "NEW LENSES. SAME SIGNATURE FRAME.",
+      "description": "Refresh your favourite eyewear with precision-crafted replacement lenses.",
+      "formTitle": "Request a lens upgrade",
+      "formDescription": "Compatibility, recommendation and final pricing are confirmed after professional assessment.",
+      "submit": "Submit lens upgrade request",
+      "imageAlt": "Premium optical lenses with a gold eyewear frame",
+      "types": {
+        "singleVision": "Single Vision",
+        "progressive": "Progressive",
+        "blueLight": "Blue Light Filtering",
+        "photochromic": "Photochromic",
+        "consultation": "Not Sure — Need Consultation"
+      },
+      "prescriptions": {
+        "have": "I have a prescription",
+        "exam": "I need an eye examination",
+        "help": "I need assistance"
+      }
+    }
   }
 }

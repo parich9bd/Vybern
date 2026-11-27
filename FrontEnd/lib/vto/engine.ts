@@ -2,9 +2,20 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 export type ProductManifest = Readonly<{
     id: string;
     name: string;
+    status?: string;
+    frame?: {
+        measuredFrontWidthMm?: number;
+        declaredFrontWidthMm?: number;
+        estimatedWidthMm?: number;
+        widthMm?: number;
+        estimatedLensWidthMm?: number;
+        estimatedLensHeightMm?: number;
+        estimatedBridgeMm?: number;
+    };
     asset: {
         file: string;
         originM?: readonly number[];
@@ -31,6 +42,7 @@ export type FitInput = Readonly<{
     dzMm?: number;
     tiltDeg?: number;
 }>;
+export type VtoRenderMode = 'baseline' | 'photorealistic';
 export type CanonicalModel = Readonly<{
     positions: Float32Array;
     indices: Uint32Array;
@@ -110,10 +122,50 @@ export class ProductAssets {
         manifest: ProductManifest;
         model: THREE.Object3D;
     }>();
-    constructor() { const draco = new DRACOLoader().setDecoderPath('/virtual-try-on/draco/'); this.loader = new GLTFLoader().setDRACOLoader(draco); }
-    async load(manifestPath: string) { const url = manifestPath; const hit = this.cache.get(url); if (hit)
-        return hit; const manifest = await fetch(url).then(async (r) => { if (!r.ok)
-        throw new Error(`Product manifest unavailable (${r.status})`); return r.json() as Promise<ProductManifest>; }); const glb = new URL(manifest.asset.file, new URL(url, window.location.href)).href; const gltf = await this.loader.loadAsync(glb); const inner = new THREE.Group(); inner.add(gltf.scene); const origin = manifest.asset.originM ?? [0, 0, 0]; inner.position.set(-origin[0], -origin[1], -origin[2]); const outer = new THREE.Group(); outer.add(inner); const rotation = manifest.asset.rotationDeg ?? [0, 0, 0]; outer.rotation.set(rotation[0] * DEG, rotation[1] * DEG, rotation[2] * DEG, 'YXZ'); this.applyLensMaterials(gltf.scene, manifest); const entry = { manifest, model: outer }; this.cache.set(url, entry); return entry; }
+    constructor(private readonly renderMode: VtoRenderMode = 'baseline') {
+        const draco = new DRACOLoader().setDecoderPath('/virtual-try-on/draco/');
+        this.loader = new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder);
+    }
+    async load(manifestPath: string) {
+        const hit = this.cache.get(manifestPath);
+        if (hit) return hit;
+
+        const response = await fetch(manifestPath, { cache: 'no-cache' });
+        if (!response.ok) throw new Error(`Product manifest unavailable (${response.status})`);
+        const manifest = await response.json() as ProductManifest;
+        if (!manifest.asset?.file) throw new Error('Product manifest does not reference a GLB asset.');
+
+        const glb = new URL(manifest.asset.file, new URL(manifestPath, window.location.href)).href;
+        const gltf = await this.loader.loadAsync(glb);
+        const inner = new THREE.Group();
+        inner.add(gltf.scene);
+        const origin = manifest.asset.originM ?? [0, 0, 0];
+        inner.position.set(-origin[0], -origin[1], -origin[2]);
+
+        const model = new THREE.Group();
+        model.add(inner);
+        const rotation = manifest.asset.rotationDeg ?? [0, 0, 0];
+        model.rotation.set(rotation[0] * DEG, rotation[1] * DEG, rotation[2] * DEG, 'YXZ');
+        model.userData.manifest = manifest;
+        this.applyLensMaterials(gltf.scene, manifest);
+        gltf.scene.traverse((node) => {
+            if (!(node instanceof THREE.Mesh)) return;
+            node.frustumCulled = false;
+            node.renderOrder = this.isLensMesh(node, manifest) ? 2 : 1;
+        });
+
+        const entry = { manifest, model };
+        this.cache.set(manifestPath, entry);
+        return entry;
+    }
+
+    private isLensMesh(node: THREE.Mesh, manifest: ProductManifest) {
+        const names = (manifest.lens?.materialNames ?? []).map((name) => name.toLowerCase());
+        const materials = Array.isArray(node.material) ? node.material : [node.material];
+        return materials.some((material) => names.length > 0
+            ? names.some((name) => material.name.toLowerCase().includes(name))
+            : /lens|glass/.test(material.name.toLowerCase()));
+    }
     private applyLensMaterials(
         root: THREE.Object3D,
         manifest: ProductManifest
@@ -145,11 +197,12 @@ export class ProductAssets {
                     color: config?.tint ?? current.color,
                     map: current.map,
                     transparent: true,
-                    opacity: config?.opacity ?? 0.55,
-                    roughness: config?.roughness ?? 0.04,
+                    opacity: this.renderMode === 'photorealistic' ? Math.min(config?.opacity ?? .12, .16) : config?.opacity ?? 0.55,
+                    roughness: this.renderMode === 'photorealistic' ? Math.max(config?.roughness ?? .04, .045) : config?.roughness ?? 0.04,
                     metalness: 0,
-                    clearcoat: 1,
-                    clearcoatRoughness: 0.03,
+                    clearcoat: this.renderMode === 'photorealistic' ? .35 : 1,
+                    clearcoatRoughness: this.renderMode === 'photorealistic' ? .12 : .03,
+                    ior: this.renderMode === 'photorealistic' ? 1.52 : 1.5,
                     depthWrite: false,
                     side: THREE.FrontSide,
                     envMapIntensity: config?.reflection ?? 1,
@@ -175,12 +228,86 @@ export class VtoScene {
     private readonly glasses = new THREE.Group();
     private readonly scale = new THREE.Group();
     private model: THREE.Object3D | null = null;
-    constructor(canvas: HTMLCanvasElement, canonical: CanonicalModel) { this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance' }); this.renderer.setClearColor(0, 0); this.renderer.outputColorSpace = THREE.SRGBColorSpace; this.renderer.toneMapping = THREE.ACESFilmicToneMapping; const pmrem = new THREE.PMREMGenerator(this.renderer); this.scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture; pmrem.dispose(); this.scene.environmentIntensity = .9; const key = new THREE.DirectionalLight(0xffffff, .9); key.position.set(.3, .8, 1); this.scene.add(key); this.face.matrixAutoUpdate = false; this.glasses.matrixAutoUpdate = false; this.scale.scale.setScalar(100); this.glasses.add(this.scale); this.scene.add(this.face, this.glasses); const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.BufferAttribute(canonical.positions, 3)); geometry.setIndex(new THREE.BufferAttribute(canonical.indices, 1)); const depth = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, depthWrite: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }); const mesh = new THREE.Mesh(geometry, depth); mesh.frustumCulled = false; this.face.add(mesh); }
+    private visible = false;
+    private environmentLuma = .9;
+    private readonly key: THREE.DirectionalLight;
+    private readonly renderMode: VtoRenderMode;
+
+    constructor(canvas: HTMLCanvasElement, canonical: CanonicalModel, options: { debugOcclusion?: boolean; renderMode?: VtoRenderMode } = {}) {
+        this.renderMode = options.renderMode ?? 'baseline';
+        this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
+        this.renderer.setClearColor(0, 0);
+        this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+        this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        this.renderer.toneMappingExposure = this.renderMode === 'photorealistic' ? .88 : 1;
+
+        const pmrem = new THREE.PMREMGenerator(this.renderer);
+        this.scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+        pmrem.dispose();
+        this.scene.environmentIntensity = this.environmentLuma;
+        this.key = new THREE.DirectionalLight(0xffffff, .9);
+        this.key.position.set(.3, .8, 1);
+        this.scene.add(this.key);
+
+        this.face.matrixAutoUpdate = false;
+        this.glasses.matrixAutoUpdate = false;
+        this.scale.scale.setScalar(100); // GLB metres -> MediaPipe canonical centimetres.
+        this.glasses.add(this.scale);
+        this.scene.add(this.face, this.glasses);
+        this.initOccluders(canonical, options.debugOcclusion === true);
+        this.setVisible(false);
+    }
+
+    private initOccluders(canonical: CanonicalModel, debugOcclusion: boolean) {
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(canonical.positions, 3));
+        geometry.setIndex(new THREE.BufferAttribute(canonical.indices, 1));
+        const depth = debugOcclusion
+            ? new THREE.MeshBasicMaterial({ color: 0xff3355, transparent: true, opacity: .22, side: THREE.DoubleSide, depthWrite: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 })
+            : new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, depthWrite: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
+        const face = new THREE.Mesh(geometry, depth);
+        face.renderOrder = -2;
+        face.frustumCulled = false;
+        this.face.add(face);
+
+        const vertex = (index: number) => new THREE.Vector3().fromArray(canonical.positions, index * 3);
+        const earMid = vertex(234).add(vertex(454)).multiplyScalar(.5);
+        const nose = vertex(1);
+        const forward = Math.sign(nose.z - earMid.z) || 1;
+        const width = vertex(234).distanceTo(vertex(454));
+        const head = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), depth);
+        head.scale.set(width * .54, 12, 11);
+        head.position.set(earMid.x, earMid.y, nose.z - forward * 14);
+        head.renderOrder = -2;
+        head.frustumCulled = false;
+        this.face.add(head);
+    }
     setVideoSize(w: number, h: number) { this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
+    setVideoLighting(luma: number, warmth: number) {
+        if (this.renderMode !== 'photorealistic') return;
+        const normalised = THREE.MathUtils.clamp(luma, .08, .9);
+        this.renderer.toneMappingExposure = THREE.MathUtils.lerp(this.renderer.toneMappingExposure, .72 + normalised * .42, .08);
+        this.key.intensity = THREE.MathUtils.lerp(this.key.intensity, .42 + normalised * .9, .08);
+        this.key.color.setRGB(1, THREE.MathUtils.clamp(1 - warmth * .12, .84, 1), THREE.MathUtils.clamp(1 - warmth * .2, .76, 1));
+        this.scene.environmentIntensity = THREE.MathUtils.lerp(this.scene.environmentIntensity ?? .9, .6 + normalised * .7, .08);
+    }
     resize(w: number, h: number) { this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); this.renderer.setSize(w, h, false); }
-    setModel(model: THREE.Object3D) { if (this.model)
-        this.scale.remove(this.model); this.model = model; this.scale.add(model); }
+    setModel(model: THREE.Object3D) {
+        if (this.model) this.scale.remove(this.model);
+        this.model = model;
+        this.model.visible = true;
+        this.scale.add(model);
+        model.updateMatrixWorld(true);
+    }
     setPose(face: THREE.Matrix4, glasses: THREE.Matrix4) { this.face.matrix.copy(face); this.face.matrixWorldNeedsUpdate = true; this.glasses.matrix.copy(glasses); this.glasses.matrixWorldNeedsUpdate = true; }
-    render(visible: boolean) { this.face.visible = false; this.glasses.visible = visible && !!this.model; this.renderer.render(this.scene, this.camera); }
+    setVisible(visible: boolean) {
+        this.visible = visible;
+        this.face.visible = visible;
+        this.glasses.visible = visible && !!this.model;
+    }
+    render() { this.renderer.render(this.scene, this.camera); }
+    getPerformance() {
+        return { drawCalls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles };
+    }
     dispose() { this.renderer.dispose(); this.scene.environment?.dispose(); }
 }

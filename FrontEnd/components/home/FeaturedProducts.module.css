@@ -226,6 +226,22 @@ html[data-theme='light'] .card {
   z-index: 2;
 }
 
+.tryOn {
+  align-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  color: var(--accent);
+  display: inline-flex;
+  height: 2.75rem;
+  justify-content: center;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+  width: 2.75rem;
+}
+
+.tryOn:hover, .tryOn:focus-visible { background: color-mix(in srgb, var(--accent) 14%, transparent); border-color: color-mix(in srgb, var(--accent) 34%, transparent); transform: scale(1.05); }
+.tryOn svg { height: 1.05rem; width: 1.05rem; }
+
 .wishlist:hover,
 .wishlist:focus-visible {
   background: color-mix(in srgb, var(--accent) 14%, transparent);

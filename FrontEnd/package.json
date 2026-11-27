@@ -11,25 +11,34 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "validate:hero-translations": "node scripts/validate-hero-translations.mjs"
+    "test": "vitest run",
+    "validate:hero-translations": "node scripts/validate-hero-translations.mjs",
+    "validate:vto-assets": "node scripts/validate-vto-assets.mjs",
+    "generate:vto-valentino-candidate": "node scripts/generate-valentino-candidate.mjs",
+    "generate:vto-valentino-refined": "node scripts/generate-valentino-refined.mjs",
+    "generate:vto-catalog-models": "node scripts/generate-vto-catalog-models.mjs"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^5.2.8",
     "@gsap/react": "^2.1.2",
+    "@mediapipe/tasks-vision": "1.2.3",
     "gsap": "^3.15.1",
     "next": "16.0.10",
     "next-intl": "^4.8.2",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.18",
     "@types/node": "^22.15.3",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
+    "@types/three": "^0.187.0",
     "eslint": "^9.39.2",
     "eslint-config-next": "16.0.10",
     "tailwindcss": "^4.1.18",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
   }
 }

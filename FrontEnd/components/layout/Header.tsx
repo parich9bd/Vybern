@@ -177,7 +177,7 @@ export default function Header() {
             <span aria-hidden="true" className={styles.cartCount}>{demoCartCount}</span>
           </button>
           <PendingAction label={t('search')}><SearchIcon /></PendingAction>
-          <PendingAction className={styles.tryOn} label={t('virtualTryOn')}><GlassesIcon /><span>{t('virtualTryOn')}</span></PendingAction>
+          <Link aria-label={t('virtualTryOn')} className={`${styles.action} ${styles.tryOn}`} href="/virtual-try-on"><GlassesIcon /><span>{t('virtualTryOn')}</span></Link>
           <div className={styles.accountSwitcher} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setIsAccountOpen(false); }} onPointerEnter={keepAccountOpen} onPointerLeave={(event) => { if (event.pointerType === 'mouse') closeAccountSoon(); }} ref={accountSwitcherRef}>
             <button
               aria-controls={authUser ? accountMenuId : undefined}
@@ -259,7 +259,7 @@ export default function Header() {
           <Link className={styles.action} href="/shop" onClick={() => setIsMobileMenuOpen(false)}><SearchIcon />{t('shop')}</Link>
           <PendingAction label={t('collections')}><GlassesIcon />{t('collections')}</PendingAction>
           <PendingAction label={t('story')}><UserIcon />{t('story')}</PendingAction>
-          <PendingAction label={t('virtualTryOn')}><GlassesIcon />{t('virtualTryOn')}</PendingAction>
+          <Link className={styles.action} href="/virtual-try-on" onClick={() => setIsMobileMenuOpen(false)}><GlassesIcon />{t('virtualTryOn')}</Link>
           <button className={styles.action} onClick={() => { setIsMobileMenuOpen(false); setIsDemoCartOpen(true); }} type="button"><BagIcon />{t('cart')} <span className={styles.drawerCartCount}>{demoCartCount}</span></button>
           <div className={styles.drawerTheme}><span>THEME</span><ThemeToggle className={styles.action} /></div>
           <div className={styles.drawerLanguages}>{languages.map((language) => <button aria-current={locale === language.code ? 'true' : undefined} key={language.code} onClick={() => changeLocale(language.code)} type="button">{language.label}</button>)}</div>
