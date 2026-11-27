@@ -1,0 +1,15 @@
+{
+  "id": "demo:vittoria",
+  "name": "VITTORIA",
+  "status": "experimental-candidate-unapproved",
+  "sourceImages": ["/images/demo-products/vittoria.webp"],
+  "provenance": {
+    "frame": "Blender curve-based reconstruction from one authorised three-quarter catalogue photograph",
+    "measurements": "front width and all fitting dimensions are estimates; not manufacturer verified",
+    "limitations": "front, side, top and manufacturer dimensions are required before any production or visual-approval promotion"
+  },
+  "asset": { "file": "vittoria.blender-candidate.glb", "originM": [0, 0, 0], "rotationDeg": [0, 0, 0] },
+  "frame": { "estimatedWidthMm": 156, "estimatedLensWidthMm": 62, "estimatedLensHeightMm": 52, "estimatedBridgeMm": 20, "material": "sculpted espresso acetate" },
+  "fit": { "offsetMm": [0, 0, 0], "tiltDeg": 8, "scale": 1, "anchorBlend": 0.3 },
+  "lens": { "tint": "#bf9367", "opacity": 0.12, "roughness": 0.04, "reflection": 0.9, "materialNames": ["lens"] }
+}

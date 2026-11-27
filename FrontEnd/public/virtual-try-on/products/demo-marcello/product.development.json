@@ -1,0 +1,52 @@
+{
+  "id": "demo:marcello",
+  "name": "MARCELLO",
+  "status": "development-active-experimental",
+  "sourceImages": [
+    "/images/demo-products/marcello.webp"
+  ],
+  "provenance": {
+    "frame": "manual reconstruction from one authorised three-quarter catalogue photograph",
+    "measurements": "GLB front width measured after export; other dimensions are estimated and not manufacturer verified",
+    "limitations": "front, side, top and manufacturer dimensions are required before production approval"
+  },
+  "asset": {
+    "file": "marcello.experimental.glb",
+    "originM": [
+      0,
+      0,
+      0
+    ],
+    "rotationDeg": [
+      0,
+      0,
+      0
+    ]
+  },
+  "frame": {
+    "measuredFrontWidthMm": 136.91,
+    "estimatedLensWidthMm": 60,
+    "estimatedLensHeightMm": 40,
+    "estimatedBridgeMm": 18,
+    "material": "brushed silver titanium"
+  },
+  "fit": {
+    "offsetMm": [
+      0,
+      0,
+      0
+    ],
+    "tiltDeg": 8,
+    "scale": 1,
+    "anchorBlend": 0.3
+  },
+  "lens": {
+    "tint": "#edf0ed",
+    "opacity": 0.08,
+    "roughness": 0.035,
+    "reflection": 1,
+    "materialNames": [
+      "lens"
+    ]
+  }
+}

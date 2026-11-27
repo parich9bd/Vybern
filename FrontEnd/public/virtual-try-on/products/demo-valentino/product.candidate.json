@@ -1,0 +1,51 @@
+{
+  "id": "demo:valentino",
+  "name": "VALENTINO",
+  "status": "development-active-candidate",
+  "sourceImages": [
+    "/images/demo-products/valentino.webp"
+  ],
+  "provenance": {
+    "frame": "manual reconstruction from one authorised three-quarter catalogue photograph",
+    "measurements": "estimated from the Khronos 150.5 mm reference frame; not manufacturer verified",
+    "limitations": "front, side, top and manufacturer measurement references are still required before production use"
+  },
+  "asset": {
+    "file": "valentino.candidate.glb",
+    "originM": [
+      0,
+      0,
+      0
+    ],
+    "rotationDeg": [
+      0,
+      0,
+      0
+    ]
+  },
+  "frame": {
+    "estimatedWidthMm": 150,
+    "estimatedLensWidthMm": 54,
+    "estimatedLensHeightMm": 38,
+    "estimatedBridgeMm": 18
+  },
+  "fit": {
+    "offsetMm": [
+      0,
+      0,
+      0
+    ],
+    "tiltDeg": 8,
+    "scale": 1,
+    "anchorBlend": 0.3
+  },
+  "lens": {
+    "tint": "#d9e0dd",
+    "opacity": 0.16,
+    "roughness": 0.04,
+    "reflection": 1,
+    "materialNames": [
+      "lens"
+    ]
+  }
+}

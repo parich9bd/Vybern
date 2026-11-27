@@ -1,0 +1,11 @@
+{
+  "products": [
+    { "id": "demo:aurelio", "name": "AURELIO", "manifest": "products/demo-aurelio/product.development.json", "status": "experimental" },
+    { "id": "demo:valentino", "name": "VALENTINO", "manifest": "products/demo-valentino/product.development.json", "status": "experimental" },
+    { "id": "demo:lorenzo", "name": "LORENZO", "manifest": "products/demo-lorenzo/product.development.json", "status": "experimental" },
+    { "id": "demo:marcello", "name": "MARCELLO", "manifest": "products/demo-marcello/product.development.json", "status": "experimental" },
+    { "id": "demo:serena", "name": "SERENA", "manifest": "products/demo-serena/product.development.json", "status": "experimental" },
+    { "id": "demo:vittoria", "name": "VITTORIA", "manifest": "products/demo-vittoria/product.development.json", "status": "experimental" },
+    { "id": "reference:khronos", "name": "KHRONOS", "manifest": "products/sunglasses-khronos/product.json", "status": "development-reference" }
+  ]
+}

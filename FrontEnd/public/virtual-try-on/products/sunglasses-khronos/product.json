@@ -1,0 +1,39 @@
+{
+  "id": "sunglasses-khronos",
+  "name": "Khronos sunglasses (sample)",
+  "asset": {
+    "file": "SunglassesKhronos.glb",
+    "originM": [
+      0.00001,
+      0.0288,
+      -0.00563
+    ],
+    "rotationDeg": [
+      0,
+      0,
+      0
+    ]
+  },
+  "frame": {
+    "widthMm": 150.5
+  },
+  "fit": {
+    "offsetMm": [
+      0,
+      0,
+      0
+    ],
+    "tiltDeg": 8,
+    "scale": 1,
+    "anchorBlend": 0.3
+  },
+  "lens": {
+    "materialNames": [
+      "nose_pads",
+      "lens_interior",
+      "lens_exterior"
+    ],
+    "reflection": 1,
+    "reflectionLayer": true
+  }
+}

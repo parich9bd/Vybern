@@ -1,0 +1,43 @@
+{
+  "id": "demo:valentino",
+  "name": "VALENTINO",
+  "status": "experimental-visual-preview",
+  "sourceImages": [
+    "/images/demo-products/valentino.webp"
+  ],
+  "provenance": {
+    "frame": "manual silhouette reconstruction from authorised three-quarter catalogue image",
+    "temples": "estimated from visible hinge/temple evidence",
+    "measurements": "estimated; not physically verified"
+  },
+  "asset": {
+    "file": "valentino.experimental.glb",
+    "originM": [
+      0,
+      0,
+      0
+    ],
+    "rotationDeg": [
+      0,
+      0,
+      0
+    ]
+  },
+  "fit": {
+    "offsetMm": [
+      0,
+      0,
+      0
+    ],
+    "tiltDeg": 8,
+    "scale": 1,
+    "anchorBlend": 0.3
+  },
+  "lens": {
+    "tint": "#b7c2c0",
+    "opacity": 0.2,
+    "roughness": 0.05,
+    "reflection": 1,
+    "materialNames": []
+  }
+}
