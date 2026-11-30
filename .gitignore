@@ -37,6 +37,9 @@ pnpm-debug.log*
 /references/
 /FrontEnd/docs/
 
+# Local VTO audit artefacts
+/FrontEnd/scripts/blender/render_vto_asset_audit.py
+
 # Local tooling and caches
 **/.cache/
 **/.turbo/
