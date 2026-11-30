@@ -1,6 +1,6 @@
 # VYBERN EYEWEAR
 
-VYBERN EYEWEAR is an in-progress premium multilingual eyewear commerce platform. It combines a Fastify commerce API with a Next.js storefront designed for English, Persian, and German audiences. A real-time virtual try-on experience is planned, but is not implemented yet.
+VYBERN EYEWEAR is an in-progress premium multilingual eyewear commerce platform. It combines a Fastify commerce API with a Next.js storefront for English, Persian, and German audiences. It includes an experimental browser-based virtual try-on proof of concept; it is not ready for production fitting decisions.
 
 The project is under active development and is not production-ready.
 
@@ -23,7 +23,8 @@ The project is under active development and is not production-ready.
 - TypeScript (strict mode)
 - Tailwind CSS 4
 - next-intl
-- Vazirmatn for Persian typography
+- GSAP, Three.js and MediaPipe Tasks Vision
+- Local Doran and Vazirmatn typography assets
 
 ## Repository structure
 
@@ -32,30 +33,28 @@ BackEnd/   Fastify API, Prisma schema/migrations, tests and local Docker service
 FrontEnd/  Next.js storefront, design tokens, i18n and UI components
 ```
 
-`references/` is intentionally local-only. It contains the prior visual implementation used during development and is never required to run or deploy the project.
+Root-level research, audit and reference material is intentionally local-only. It is not needed to install, build or deploy the application.
 
 ## Current implementation status
 
-### Implemented
+### Implemented foundation
 
 - Fastify REST API foundation with health and readiness endpoints.
 - Multilingual public catalogue endpoints for products and categories.
 - Cookie-based OTP session authentication with CSRF protection for state-changing requests.
 - Cart, order, payment, shipping, discount, customer-address, media, settings and administration API modules.
 - Prisma migrations, PostgreSQL/Redis local development configuration and OpenAPI documentation.
-- Next.js App Router foundation with English (`en`), Persian (`fa`) and German (`de`) routes.
-- Persian RTL document direction and local Vazirmatn font loading.
-- Semantic frontend design tokens, reduced-motion handling and locale-aware metadata.
-- Reference-based VYBERN Header, announcement bar, real logo asset, mobile navigation and locale selector.
-- Customer account area with profile editing, OTP-backed sessions, order/payment history and an Iranian address book.
-- Customer avatar upload, replacement and removal. Files are content-validated JPEG, PNG or WebP assets stored outside PostgreSQL; only a server-controlled storage key is persisted.
-- Account navigation is keyboard-accessible and responsive; address validation uses inline, field-level server feedback without discarding entered values.
-- Administration uses server-side role and permission guards. The locale-aware dashboard consumes aggregated `/admin/dashboard` data; administrator provisioning is an operator-only CLI, never a public endpoint.
+- Next.js App Router storefront with locale routes for English (`en`), Persian (`fa`, RTL) and German (`de`).
+- Homepage, catalogue, product, account, search, services, boutique, care, collection and story routes.
+- Client-side cart, wishlist, toast, locale/region preference and cookie-consent interfaces.
+- A Fastify API with OTP sessions, CSRF protection, catalogue, cart, order, payment, shipping, discount, address, media, settings and administration modules.
+- Prisma migrations and local PostgreSQL/Redis development configuration.
+- Unit and integration test suites, strict TypeScript, ESLint and production build scripts.
 
-### Partially implemented
+### Experimental / incomplete
 
-- Header controls for catalogue, search, account, cart and virtual try-on are visually present but intentionally non-functional until their routes and frontend integrations are approved.
-- Backend commerce modules exist, but the storefront has not yet integrated them.
+- The virtual try-on route uses camera access, MediaPipe face landmarks and Three.js frame assets. Its product assets and fit calibration are experimental and must not be presented as optical advice or a production fitting guarantee.
+- The product and commerce interfaces use the current frontend integration layer; production payment provider, fulfilment operations and deployment hardening remain incomplete.
 
 ### Planned
 
@@ -63,7 +62,6 @@ FrontEnd/  Next.js storefront, design tokens, i18n and UI components
 - Product catalogue and product-detail interface.
 - Authentication, cart and checkout user interfaces.
 - Payment and order status frontend integration.
-- Real-time virtual try-on with camera, face landmarks and frame rendering.
 - End-to-end tests, performance work and deployment configuration.
 
 ## Backend API
@@ -151,8 +149,17 @@ Useful frontend checks:
 ```bash
 npm run typecheck
 npm run lint
+npm test
 npm run build
 ```
+
+`npm run build` uses the supported Webpack compiler for Next.js production builds. Start the resulting production server with:
+
+```bash
+npm run start
+```
+
+The experimental VTO asset checks can be run with `npm run validate:vto-assets`. The generation commands in `FrontEnd/package.json` are development tooling; do not run them unless deliberately regenerating the corresponding checked-in assets.
 
 ## Internationalisation
 
