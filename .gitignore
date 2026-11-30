@@ -30,4 +30,26 @@ pnpm-debug.log*
 
 # macOS
 .DS_Store
+
+# Local-only project material
+/docs/
+/eyewear-vto/
 /references/
+/FrontEnd/docs/
+
+# Local tooling and caches
+**/.cache/
+**/.turbo/
+**/.vercel/
+
+# Database artefacts
+**/pgdata/
+**/*.dump
+**/*.sql.gz
+**/*.sqlite
+**/*.sqlite3
+
+# Private credentials
+**/*.pem
+**/*.key
+**/*.p12
