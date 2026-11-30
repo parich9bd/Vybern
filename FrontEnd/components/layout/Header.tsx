@@ -10,6 +10,7 @@ import { apiUrl, AuthApiError, getCurrentUser, logout, type AuthUser } from '@/l
 import { AnnouncementBar } from './AnnouncementBar';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { DemoCartDrawer } from '@/components/cart/DemoCartDrawer';
+import { useRegionPreferences } from '@/components/region/RegionPreferenceProvider';
 import { demoCartItemCount, useDemoCart } from '@/lib/demo-cart';
 import { BagIcon, CheckIcon, ChevronIcon, CloseIcon, GlassesIcon, LanguagesIcon, LocationIcon, LogoutIcon, MenuIcon, OrdersIcon, SearchIcon, SettingsIcon, ShieldIcon, UserIcon } from './icons';
 import styles from './Header.module.css';
@@ -40,6 +41,7 @@ export default function Header() {
   const adminT = useTranslations('Admin');
   const locale = useLocale() as Locale;
   const pathname = usePathname();
+  const { openRegionPreferences } = useRegionPreferences();
   const router = useRouter();
   const [isLanguageOpen, setIsLanguageOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -231,6 +233,7 @@ export default function Header() {
 
             {isLanguageOpen && (
               <div className={styles.languageMenu} id={languageMenuId}>
+                <button className={styles.regionPreference} onClick={() => { setIsLanguageOpen(false); openRegionPreferences(); }} type="button">{t('regionPreferences')}</button>
                 <p className={styles.languageTitle}>{t('selectLanguage')}</p>
                 {languages.map((language) => (
                   <button

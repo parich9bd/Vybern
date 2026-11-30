@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import '../globals.css';
 import { routing } from '@/i18n/routing';
 import { ToastProvider } from '@/components/toast/ToastProvider';
+import { RegionPreferenceProvider } from '@/components/region/RegionPreferenceProvider';
 
 const doranDisplay = localFont({
   src: [
@@ -52,7 +53,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
     <html lang={locale} dir={direction} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('vybern-theme');document.documentElement.dataset.theme=t==='light'||t==='dark'?t:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}" }} /></head>
       <body className={locale === 'fa' ? doranDisplay.variable : undefined}>
-        <NextIntlClientProvider messages={messages}><ToastProvider>{children}</ToastProvider></NextIntlClientProvider>
+        <NextIntlClientProvider messages={messages}><RegionPreferenceProvider><ToastProvider>{children}</ToastProvider></RegionPreferenceProvider></NextIntlClientProvider>
       </body>
     </html>
   );

@@ -131,6 +131,7 @@
     "cartItemCount": "{count, plural, =0 {No items in shopping bag} one {# item in shopping bag} other {# items in shopping bag}}",
     "changeLanguage": "Change language",
     "selectLanguage": "SELECT LANGUAGE",
+    "regionPreferences": "Region & language preferences",
     "openMenu": "Open navigation menu",
     "closeMenu": "Close navigation menu",
     "mainNavigation": "Main navigation",
@@ -142,6 +143,18 @@
   "Theme": {
     "switchToLight": "Switch to light theme",
     "switchToDark": "Switch to dark theme"
+  },
+  "RegionPreference": {
+    "title": "WHERE WOULD YOU LIKE TO SHOP?",
+    "description": "Choose your language and storefront preference for a more considered VYBERN experience.",
+    "countryLabel": "Storefront region",
+    "globalStorefront": "International storefront",
+    "languageLabel": "Preferred language",
+    "currencyNotice": "Catalogue prices are currently shown in EUR. Regional shipping and payment availability are not configured here.",
+    "continue": "CONTINUE SHOPPING",
+    "dismiss": "Continue without saving a preference",
+    "close": "Close region preferences",
+    "reopen": "Region and language preferences"
   },
   "Shop": {
     "eyebrow": "THE VYBERN COLLECTION",

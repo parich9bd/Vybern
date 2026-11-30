@@ -143,6 +143,8 @@
 }
 
 .languageSwitcher { position: relative; }
+.regionPreference { background: transparent; border: 0; border-block-end: 1px solid color-mix(in srgb,var(--border) 80%,transparent); color: var(--accent); cursor: pointer; font: 600 .62rem/1.25 var(--font-navigation); inline-size: 100%; letter-spacing: .1em; padding: .65rem .85rem; text-align: start; text-transform: uppercase; }
+.regionPreference:hover, .regionPreference:focus-visible { background: color-mix(in srgb,var(--accent) 10%,transparent); }.regionPreference:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .accountSwitcher { position: relative; }
 
 .languageTrigger { gap: 0.35rem; padding: 0; font-size: 0.625rem; letter-spacing: 0.08rem; }
