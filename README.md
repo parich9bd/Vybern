@@ -153,6 +153,24 @@ npm test
 npm run build
 ```
 
+### End-to-end tests
+
+Playwright runs the storefront on port `3100` and a dedicated development API on
+port `3101`. It never uses the normal development database: set
+`E2E_DATABASE_URL` to the disposable `vybern_test` PostgreSQL database before
+running it. The global setup applies checked-in migrations and seeds the two
+development OTP accounts used by the browser tests.
+
+```bash
+cd FrontEnd
+E2E_DATABASE_URL='postgresql://<user>:<password>@127.0.0.1:5433/vybern_test?schema=public' npm run test:e2e
+```
+
+The E2E runner requires a locally installed Google Chrome and validates both
+desktop and iPhone-sized projects. Do not point `E2E_DATABASE_URL` at a shared,
+development or production database. Playwright reports, traces, screenshots and
+temporary media are deliberately ignored by Git.
+
 `npm run build` uses the supported Webpack compiler for Next.js production builds. Start the resulting production server with:
 
 ```bash
@@ -175,7 +193,7 @@ The storefront uses `next-intl` with English, Persian and German locale routes. 
 6. Shopping cart integration
 7. Checkout and order flow
 8. Real-time Virtual Try-On
-9. Testing, optimisation and deployment
+9. Optimisation and deployment
 
 Backend capabilities should be integrated only when the corresponding frontend phase is approved. A backend endpoint existing in this repository does not mean its customer-facing experience is complete.
 

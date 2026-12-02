@@ -45,6 +45,11 @@ pnpm-debug.log*
 **/.turbo/
 **/.vercel/
 
+# Playwright E2E artefacts
+**/playwright-report/
+**/test-results/
+**/.auth/
+
 # Database artefacts
 **/pgdata/
 **/*.dump
