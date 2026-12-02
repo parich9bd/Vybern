@@ -30,10 +30,12 @@ describe('Catalog and inventory administration integration', () => {
     const product = await service.createProduct({
       slug: `${suffix}-product`, sku: `${suffix}-sku`, categoryId, basePriceMinor: 250000, currency: 'IRR',
       specifications: { frameMaterial: 'acetate' },
-      translations: [{ locale: 'en', name: 'Admin test frame', description: 'A test frame' }, { locale: 'fa', name: 'فریم آزمایشی' }],
+      translations: [{ locale: 'en', name: 'Admin test frame', description: 'A test frame' }, { locale: 'fa', name: 'فریم آزمایشی' }, { locale: 'de', name: 'Testgestell' }],
     });
     productId = product.id;
     expect(product.status).toBe(ProductStatus.DRAFT);
+    await prisma.productImage.create({ data: { productId, url: '/images/admin-test.webp', position: 0 } });
+    variantId = (await service.createVariant(productId, { sku: `${suffix}-variant`, name: 'Noir / 52', colour: 'Noir', stockOnHand: 5 })).id;
     const published = await service.setProductStatus(productId, ProductStatus.ACTIVE);
     expect(published.status).toBe(ProductStatus.ACTIVE);
     const updated = await service.updateProduct(productId, { basePriceMinor: 275000, translations: [{ locale: 'de', name: 'Testgestell' }, { locale: 'en', name: 'Updated test frame' }] });
@@ -42,8 +44,6 @@ describe('Catalog and inventory administration integration', () => {
   });
 
   it('manages variants and records transaction-safe inventory adjustments', async () => {
-    const variant = await service.createVariant(productId, { sku: `${suffix}-variant`, name: 'Noir / 52', colour: 'Noir', stockOnHand: 5 });
-    variantId = variant.id;
     await service.updateVariant(variantId, { priceMinor: 280000, isActive: true });
     const receipt = await service.adjustInventory(variantId, actorId, { type: 'RECEIPT', quantityDelta: 4, reason: 'Initial stock receipt' });
     expect(receipt).toMatchObject({ stockOnHand: 9, availableQuantity: 9 });

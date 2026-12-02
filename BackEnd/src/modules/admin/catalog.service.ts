@@ -52,6 +52,22 @@ export class CatalogAdminService {
   }
 
   async setProductStatus(id: string, status: ProductStatus) {
+    if (status === ProductStatus.ACTIVE) {
+      const product = await this.prisma.product.findUnique({
+        where: { id },
+        include: {
+          category: { select: { isActive: true } },
+          translations: { select: { locale: true, name: true } },
+          images: { select: { id: true } },
+          variants: { where: { isActive: true }, select: { id: true } },
+        },
+      });
+      if (!product) throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found');
+      const locales = new Set(product.translations.filter((translation) => translation.name.trim()).map((translation) => translation.locale));
+      if (!product.category.isActive || !['en', 'fa', 'de'].every((locale) => locales.has(locale)) || product.images.length === 0 || product.variants.length === 0) {
+        throw new AppError(400, 'PRODUCT_NOT_READY_TO_PUBLISH', 'Products require an active category, English, Persian and German names, at least one image, and an active variant before publishing');
+      }
+    }
     const result = await this.prisma.product.updateMany({ where: { id }, data: { status } });
     if (result.count !== 1) throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found');
     return this.prisma.product.findUniqueOrThrow({ where: { id } });

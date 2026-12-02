@@ -21,7 +21,7 @@ export function errorPayload(error: unknown): { statusCode: number; body: object
   if (error instanceof AppError) {
     return { statusCode: error.statusCode, body: { error: { code: error.code, message: error.message } } };
   }
-  if (typeof error === 'object' && error !== null && 'validation' in error && 'statusCode' in error) {
+  if (typeof error === 'object' && error !== null && 'statusCode' in error) {
     const statusCode = (error as { statusCode: unknown }).statusCode;
     if (typeof statusCode === 'number' && statusCode >= 400 && statusCode < 500) {
       return { statusCode, body: { error: { code: 'VALIDATION_ERROR', message: 'Invalid request' } } };

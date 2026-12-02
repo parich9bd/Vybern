@@ -106,6 +106,8 @@ export class ProductService {
   async list(query: ProductListQuery) {
     const where: Prisma.ProductWhereInput = {
       status: ProductStatus.ACTIVE,
+      images: { some: {} },
+      variants: { some: { isActive: true } },
       ...(query.category ? { category: { slug: query.category, isActive: true } } : {}),
       ...(query.featured === undefined ? {} : { isFeatured: query.featured }),
     };
@@ -144,7 +146,7 @@ export class ProductService {
 
   async bySlug(slug: string, locale: SupportedLocale) {
     const product = await this.prisma.product.findFirst({
-      where: { slug, status: ProductStatus.ACTIVE },
+      where: { slug, status: ProductStatus.ACTIVE, images: { some: {} }, variants: { some: { isActive: true } } },
       include: productInclude(locale),
     });
     if (!product) throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found');
