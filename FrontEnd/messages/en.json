@@ -22,7 +22,15 @@
     "pendingOrders": "Pending orders",
     "recentOrders": "Recent orders",
     "topProducts": "Top-selling products",
-    "noData": "No data is available for this period."
+    "noData": "No data is available for this period.",
+    "signInRequired": "Sign in to continue",
+    "signInDescription": "Sign in with an administrator account to access VYBERN Control.",
+    "signIn": "Sign in",
+    "accessDeniedDescription": "Your account is signed in, but it does not have permission to manage the catalogue.",
+    "loadError": "We could not load administration",
+    "loadErrorDescription": "Please check your connection and try again.",
+    "retry": "Try again",
+    "noProducts": "There are no products yet. Create the first product below."
   },
   "Otp": {
     "retryIn": "Try again in {seconds}s"

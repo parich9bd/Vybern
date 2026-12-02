@@ -22,7 +22,15 @@
     "pendingOrders": "Offene Bestellungen",
     "recentOrders": "Letzte Bestellungen",
     "topProducts": "Meistverkaufte Produkte",
-    "noData": "Für diesen Zeitraum sind keine Daten verfügbar."
+    "noData": "Für diesen Zeitraum sind keine Daten verfügbar.",
+    "signInRequired": "Anmelden, um fortzufahren",
+    "signInDescription": "Melden Sie sich mit einem Administratorkonto an, um auf VYBERN Control zuzugreifen.",
+    "signIn": "Anmelden",
+    "accessDeniedDescription": "Ihr Konto ist angemeldet, verfügt jedoch nicht über die Berechtigung, den Katalog zu verwalten.",
+    "loadError": "Administration konnte nicht geladen werden",
+    "loadErrorDescription": "Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "retry": "Erneut versuchen",
+    "noProducts": "Es gibt noch keine Produkte. Erstellen Sie unten das erste Produkt."
   },
   "Otp": {
     "retryIn": "Erneut versuchen in {seconds}s"

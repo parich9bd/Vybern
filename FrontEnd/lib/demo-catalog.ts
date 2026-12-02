@@ -68,6 +68,7 @@ export function demoCatalog(locale: 'en' | 'fa' | 'de'): CatalogProduct[] {
     category: { slug: 'optical', name: opticalLabels[locale] },
     images: [{ url: product.image, alt: `${product.name} ${opticalLabels[locale]}`, altText: { en: `${product.name} optical eyewear`, fa: `عینک طبی ${product.name}`, de: `${product.name} optische Brille` }, position: 0 }],
     variants: product.variants.map((variant) => ({ sku: `${product.id}-${variant.id}`, name: colourLabels[variant.colour][locale], colour: colourLabels[variant.colour][locale], price: { amountMinor: variant.amountMinor, currency: 'EUR' }, availableQuantity: variant.available ? 1 : 0, available: variant.available })),
+    tryOn: { available: true, modelUrl: null, modelFormat: null, dimensionsMm: { frameWidth: null, lensWidth: null, bridgeWidth: null, templeLength: null }, calibration: null },
     source: 'demo' as const,
   }));
   const accessories = demoAccessories.map((accessory) => ({
@@ -79,6 +80,7 @@ export function demoCatalog(locale: 'en' | 'fa' | 'de'): CatalogProduct[] {
     category: { slug: 'accessories', name: accessoryLabels[locale] },
     images: [{ url: accessory.image, alt: `${accessoryNames[accessory.key][locale]} ${accessoryLabels[locale]}`, altText: { en: `${accessoryNames[accessory.key].en} accessories`, fa: `لوازم جانبی ${accessoryNames[accessory.key].fa}`, de: `${accessoryNames[accessory.key].de} Accessoires` }, position: 0 }],
     variants: accessory.variants.map((variant) => ({ sku: `${accessory.id}-${variant.id}`, name: accessoryColourLabels[variant.colour][locale], colour: accessoryColourLabels[variant.colour][locale], price: { amountMinor: variant.amountMinor, currency: 'EUR' }, availableQuantity: variant.available ? 1 : 0, available: variant.available })),
+    tryOn: { available: false, modelUrl: null, modelFormat: null, dimensionsMm: { frameWidth: null, lensWidth: null, bridgeWidth: null, templeLength: null }, calibration: null },
     source: 'demo-accessory' as const,
   }));
   return [...eyewear, ...accessories];

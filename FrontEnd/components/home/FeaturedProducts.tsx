@@ -6,21 +6,16 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { getFeaturedCatalog, productImageUrl, type CatalogProduct } from '@/lib/catalog-client';
-import { demoFeaturedProducts, type DemoColourKey } from '@/lib/demo-featured-products';
 import { useWishlist } from '@/lib/wishlist';
 import { addDemoCartItem } from '@/lib/demo-cart';
 import { useToast } from '@/components/toast/ToastProvider';
 import { BagIcon, CheckIcon, GlassesIcon } from '@/components/layout/icons';
 import styles from './FeaturedProducts.module.css';
 
-// This prototype has an intentionally local development catalogue. Production
-// deployments can disable it explicitly once the Backend catalogue is live.
-const allowDemoOnApiFailure = process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_ENABLE_DEMO_CATALOG !== 'false';
-
 type CardVariant = Readonly<{ id: string; label: string; swatch?: string; amountMinor: number; originalAmountMinor?: number; available: boolean }>;
 type CardReview = Readonly<{ id: string; name: string; rating: number }>;
 type CardRating = Readonly<{ average: number; count: number; reviews: readonly CardReview[] }>;
-type CardProduct = Readonly<{ id: string; name: string; category: string; image: { src: string; alt: string; remote: boolean }; secondaryImage?: { src: string; remote: boolean }; variants: CardVariant[]; href?: string; demo: boolean; rating?: CardRating }>;
+type CardProduct = Readonly<{ id: string; name: string; category: string; image: { src: string; alt: string; remote: boolean }; secondaryImage?: { src: string; remote: boolean }; variants: CardVariant[]; href?: string; demo: boolean; tryOnAvailable: boolean; rating?: CardRating }>;
 
 function formatPrice(amountMinor: number, currency: string, locale: string) {
   return new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0 }).format(amountMinor / 100);
@@ -41,15 +36,8 @@ function realProductCard(product: CatalogProduct, locale: string): CardProduct {
     id: product.id, name: product.name ?? 'VYBERN', category: product.category.name ?? product.category.slug,
     image: image ? { src: productImageUrl(image.url), alt: image.altText?.[locale as 'en' | 'fa' | 'de'] ?? image.alt ?? product.name ?? '', remote: true } : { src: '', alt: '', remote: false },
     ...(secondary ? { secondaryImage: { src: productImageUrl(secondary.url), remote: true } } : {}),
-    variants: product.variants.map((variant) => ({ id: variant.sku, label: variant.colour ?? variant.name, amountMinor: variant.price.amountMinor, available: variant.available })), href: `/${locale}/shop/${product.slug}`, demo: false,
+    variants: product.variants.map((variant) => ({ id: variant.sku, label: variant.colour ?? variant.name, amountMinor: variant.price.amountMinor, available: variant.available })), href: `/${locale}/shop/${product.slug}`, demo: false, tryOnAvailable: product.tryOn.available,
   };
-}
-
-function demoProductCards(t: ReturnType<typeof useTranslations<'FeaturedProducts'>>): CardProduct[] {
-  return demoFeaturedProducts.map((product) => ({
-    id: product.id, name: product.name, category: t(`categories.${product.category}`), image: { src: product.image, alt: t('demoImageAlt', { name: product.name }), remote: false }, demo: true, rating: product.rating,
-    variants: product.variants.map((variant) => ({ id: variant.id, label: t(`colours.${variant.colour satisfies DemoColourKey}`), swatch: variant.swatch, amountMinor: variant.amountMinor, ...(variant.originalAmountMinor ? { originalAmountMinor: variant.originalAmountMinor } : {}), available: variant.available })),
-  }));
 }
 
 function FeaturedCard({ locale, product }: Readonly<{ locale: string; product: CardProduct }>) {
@@ -126,15 +114,14 @@ export function FeaturedProducts() {
   const t = useTranslations('FeaturedProducts');
   const locale = useLocale();
   const [products, setProducts] = useState<CatalogProduct[]>([]);
-  const [state, setState] = useState<'loading' | 'ready' | 'preview' | 'error'>('loading');
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
 
   useEffect(() => {
     let active = true;
-    getFeaturedCatalog(locale).then((result) => { if (active) { setProducts(result.data); setState('ready'); } }).catch(() => { if (active) setState(allowDemoOnApiFailure ? 'preview' : 'error'); });
+    getFeaturedCatalog(locale).then((result) => { if (active) { setProducts(result.data); setState('ready'); } }).catch(() => { if (active) setState('error'); });
     return () => { active = false; };
   }, [locale]);
 
-  const demo = state === 'preview' || (state === 'ready' && products.length === 0);
-  const cards = demo ? demoProductCards(t) : products.map((product) => realProductCard(product, locale));
-  return <section aria-labelledby="featured-products-heading" className={styles.section} dir="ltr"><header className={styles.header} dir={locale === 'fa' ? 'rtl' : 'ltr'}><p>{t('eyebrow')}</p><h2 id="featured-products-heading">{t('title')}</h2><span>{t('description')}</span>{demo && <small>{t('previewCollection')}</small>}</header>{state === 'loading' && <p className={styles.state}>{t('loading')}</p>}{state === 'error' && <p className={styles.state}>{t('unavailable')}</p>}{(state === 'ready' || state === 'preview') && <div className={styles.grid}>{cards.map((product) => <FeaturedCard key={product.id} locale={locale} product={product} />)}</div>}<Link className={styles.explore} href={`/${locale}/shop`}>{t('exploreAll')} <span aria-hidden="true">→</span></Link></section>;
+  const cards = products.map((product) => realProductCard(product, locale));
+  return <section aria-labelledby="featured-products-heading" className={styles.section} dir="ltr"><header className={styles.header} dir={locale === 'fa' ? 'rtl' : 'ltr'}><p>{t('eyebrow')}</p><h2 id="featured-products-heading">{t('title')}</h2><span>{t('description')}</span></header>{state === 'loading' && <p className={styles.state}>{t('loading')}</p>}{state === 'error' && <p className={styles.state}>{t('unavailable')}</p>}{state === 'ready' && <div className={styles.grid}>{cards.map((product) => <FeaturedCard key={product.id} locale={locale} product={product} />)}</div>}<Link className={styles.explore} href={`/${locale}/shop`}>{t('exploreAll')} <span aria-hidden="true">→</span></Link></section>;
 }

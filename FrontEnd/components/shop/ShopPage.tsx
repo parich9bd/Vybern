@@ -70,7 +70,7 @@ function ProductCard({ locale, product }: Readonly<{ locale: string; product: Ca
         {secondary && <Image alt="" aria-hidden="true" className={styles.secondaryImage} fill sizes="(max-width: 620px) 50vw, (max-width: 960px) 50vw, 33vw" src={productImageUrl(secondary.url)} unoptimized />}
       </> : <span>{t('imageUnavailable')}</span>}</Link>
       <button aria-label={wishlist ? t('removeFromWishlist', { name: product.name ?? t('untitledProduct') }) : t('addToWishlist', { name: product.name ?? t('untitledProduct') })} aria-pressed={wishlist} className={styles.wishlist} data-shop-wishlist onClick={toggleWishlistWithToast} type="button"><HeartIcon filled={wishlist} /></button>
-      {product.category.slug !== 'accessories' && <Link aria-label={cartT('virtualTryOn', { name: product.name ?? t('untitledProduct') })} className="shop-try-on" href={`/${locale}/virtual-try-on?product=${encodeURIComponent(product.id)}`}><GlassesIcon /></Link>}
+      {product.tryOn.available && <Link aria-label={cartT('virtualTryOn', { name: product.name ?? t('untitledProduct') })} className="shop-try-on" href={`/${locale}/virtual-try-on?product=${encodeURIComponent(product.id)}`}><GlassesIcon /></Link>}
     </div>
     <div className={styles.cardMeta} data-shop-meta>
       <p>{product.category.name ?? product.category.slug}</p>
