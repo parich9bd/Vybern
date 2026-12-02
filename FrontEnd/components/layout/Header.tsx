@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
@@ -10,9 +10,11 @@ import { apiUrl, AuthApiError, getCurrentUser, logout, type AuthUser } from '@/l
 import { AnnouncementBar } from './AnnouncementBar';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { DemoCartDrawer } from '@/components/cart/DemoCartDrawer';
+import { ProductSearch } from '@/components/search/ProductSearch';
 import { useRegionPreferences } from '@/components/region/RegionPreferenceProvider';
 import { demoCartItemCount, useDemoCart } from '@/lib/demo-cart';
-import { BagIcon, CheckIcon, ChevronIcon, CloseIcon, GlassesIcon, LanguagesIcon, LocationIcon, LogoutIcon, MenuIcon, OrdersIcon, SearchIcon, SettingsIcon, ShieldIcon, UserIcon } from './icons';
+import { useWishlistItems } from '@/lib/wishlist';
+import { BagIcon, CheckIcon, ChevronIcon, CloseIcon, GlassesIcon, HeartIcon, LanguagesIcon, LocationIcon, LogoutIcon, MenuIcon, OrdersIcon, SearchIcon, SettingsIcon, ShieldIcon, UserIcon } from './icons';
 import styles from './Header.module.css';
 
 const languages: ReadonlyArray<{ code: Locale; label: string; native: string }> = [
@@ -21,28 +23,14 @@ const languages: ReadonlyArray<{ code: Locale; label: string; native: string }> 
   { code: 'de', label: 'Deutsch', native: 'DE' },
 ];
 
-type PendingActionProps = Readonly<{
-  label: string;
-  children: ReactNode;
-  className?: string;
-}>;
-
-function PendingAction({ label, children, className }: PendingActionProps) {
-  return (
-    <button aria-disabled="true" className={`${styles.action} ${className ?? ''}`} title={label} type="button">
-      {children}
-    </button>
-  );
-}
-
 export default function Header() {
   const t = useTranslations('Header');
   const accountT = useTranslations('Account');
   const adminT = useTranslations('Admin');
   const locale = useLocale() as Locale;
   const pathname = usePathname();
-  const { openRegionPreferences } = useRegionPreferences();
   const router = useRouter();
+  const { openRegionPreferences, persistLanguagePreference } = useRegionPreferences();
   const [isLanguageOpen, setIsLanguageOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAuthenticationOpen, setIsAuthenticationOpen] = useState(false);
@@ -51,8 +39,13 @@ export default function Header() {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [accountError, setAccountError] = useState<string | null>(null);
   const [isDemoCartOpen, setIsDemoCartOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const demoCartItems = useDemoCart();
   const demoCartCount = demoCartItemCount(demoCartItems);
+  const catalogWishlist = useWishlistItems();
+  const demoWishlist = useWishlistItems('demo');
+  const accessoryWishlist = useWishlistItems('demo-accessories');
+  const wishlistCount = new Set([...catalogWishlist, ...demoWishlist, ...accessoryWishlist]).size;
   const accountButtonRef = useRef<HTMLButtonElement>(null);
   const accountSwitcherRef = useRef<HTMLDivElement>(null);
   const languageSwitcherRef = useRef<HTMLDivElement>(null);
@@ -62,6 +55,7 @@ export default function Header() {
   const languageMenuId = 'vybern-language-menu';
   const accountMenuId = 'vybern-account-menu';
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -69,6 +63,7 @@ export default function Header() {
         setIsLanguageOpen(false);
         setIsMobileMenuOpen(false);
         setIsAccountOpen(false);
+        setIsSearchOpen(false);
       }
     };
 
@@ -122,6 +117,7 @@ export default function Header() {
 
   const changeLocale = (nextLocale: Locale) => {
     setIsLanguageOpen(false);
+    persistLanguagePreference(nextLocale);
     if (nextLocale !== locale) router.replace(pathname, { locale: nextLocale });
   };
 
@@ -165,8 +161,8 @@ export default function Header() {
 
         <nav aria-label={t('mainNavigation')} className={styles.desktopNavigation}>
           <Link className={styles.action} href="/shop">{t('shop')}</Link>
-          <PendingAction label={t('collections')}>{t('collections')}</PendingAction>
-          <PendingAction label={t('story')}>{t('story')}</PendingAction>
+          <Link className={styles.action} href="/collections">{t('collections')}</Link>
+          <Link className={styles.action} href="/our-story">{t('story')}</Link>
         </nav>
 
         <Link aria-label={t('home')} className={styles.logo} href="/">
@@ -178,7 +174,8 @@ export default function Header() {
             <BagIcon />
             <span aria-hidden="true" className={styles.cartCount}>{demoCartCount}</span>
           </button>
-          <PendingAction label={t('search')}><SearchIcon /></PendingAction>
+          <Link aria-label={t('wishlistItemCount', { count: wishlistCount })} className={`${styles.action} ${styles.wishlist}`} href="/wishlist"><HeartIcon /><span aria-hidden="true" className={styles.cartCount}>{wishlistCount}</span></Link>
+          <button aria-label={t('search')} className={styles.action} onClick={() => setIsSearchOpen(true)} ref={searchButtonRef} type="button"><SearchIcon /></button>
           <Link aria-label={t('virtualTryOn')} className={`${styles.action} ${styles.tryOn}`} href="/virtual-try-on"><GlassesIcon /><span>{t('virtualTryOn')}</span></Link>
           <div className={styles.accountSwitcher} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setIsAccountOpen(false); }} onPointerEnter={keepAccountOpen} onPointerLeave={(event) => { if (event.pointerType === 'mouse') closeAccountSoon(); }} ref={accountSwitcherRef}>
             <button
@@ -233,8 +230,8 @@ export default function Header() {
 
             {isLanguageOpen && (
               <div className={styles.languageMenu} id={languageMenuId}>
-                <button className={styles.regionPreference} onClick={() => { setIsLanguageOpen(false); openRegionPreferences(); }} type="button">{t('regionPreferences')}</button>
                 <p className={styles.languageTitle}>{t('selectLanguage')}</p>
+                <button className={styles.regionPreference} onClick={() => { setIsLanguageOpen(false); openRegionPreferences(); }} type="button">{t('regionPreferences')}</button>
                 {languages.map((language) => (
                   <button
                     aria-current={locale === language.code ? 'true' : undefined}
@@ -260,8 +257,9 @@ export default function Header() {
       <aside aria-label={t('mainNavigation')} className={isMobileMenuOpen ? styles.mobileNavigationOpen : styles.mobileNavigation} id={menuId}>
         <nav aria-label={t('mainNavigation')} className={styles.mobileNavigationContent}>
           <Link className={styles.action} href="/shop" onClick={() => setIsMobileMenuOpen(false)}><SearchIcon />{t('shop')}</Link>
-          <PendingAction label={t('collections')}><GlassesIcon />{t('collections')}</PendingAction>
-          <PendingAction label={t('story')}><UserIcon />{t('story')}</PendingAction>
+          <Link className={styles.action} href="/collections" onClick={() => setIsMobileMenuOpen(false)}><GlassesIcon />{t('collections')}</Link>
+          <Link className={styles.action} href="/our-story" onClick={() => setIsMobileMenuOpen(false)}><UserIcon />{t('story')}</Link>
+          <button className={styles.action} onClick={() => { setIsMobileMenuOpen(false); setIsSearchOpen(true); }} type="button"><SearchIcon />{t('search')}</button>
           <Link className={styles.action} href="/virtual-try-on" onClick={() => setIsMobileMenuOpen(false)}><GlassesIcon />{t('virtualTryOn')}</Link>
           <button className={styles.action} onClick={() => { setIsMobileMenuOpen(false); setIsDemoCartOpen(true); }} type="button"><BagIcon />{t('cart')} <span className={styles.drawerCartCount}>{demoCartCount}</span></button>
           <div className={styles.drawerTheme}><span>THEME</span><ThemeToggle className={styles.action} /></div>
@@ -275,6 +273,7 @@ export default function Header() {
         returnFocusRef={accountButtonRef}
       />
       <DemoCartDrawer isOpen={isDemoCartOpen} onClose={() => setIsDemoCartOpen(false)} />
+      <ProductSearch isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} returnFocusRef={searchButtonRef} />
     </div>
   );
 }

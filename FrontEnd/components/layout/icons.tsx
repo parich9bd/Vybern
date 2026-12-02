@@ -18,6 +18,10 @@ export function BagIcon(props: IconProps) {
   return <Icon {...props}><path d="M5 8.5h14l-1 11H6l-1-11Z" /><path d="M9 9V6a3 3 0 0 1 6 0v3" /></Icon>;
 }
 
+export function HeartIcon(props: IconProps) {
+  return <Icon {...props}><path d="M20.8 4.8a5.5 5.5 0 0 0-7.8 0L12 5.9l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.4a5.5 5.5 0 0 0 0-7.8Z" /></Icon>;
+}
+
 export function MenuIcon(props: IconProps) {
   return <Icon {...props}><path d="M4 7h16M4 12h16M4 17h16" /></Icon>;
 }

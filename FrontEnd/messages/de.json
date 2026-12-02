@@ -129,6 +129,7 @@
     "logoutError": "Die Abmeldung ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
     "cart": "Warenkorb",
     "cartItemCount": "{count, plural, =0 {Keine Artikel im Warenkorb} one {# Artikel im Warenkorb} other {# Artikel im Warenkorb}}",
+    "wishlistItemCount": "{count, plural, =0 {Wunschliste, keine gespeicherten Produkte} one {Wunschliste, # gespeichertes Produkt} other {Wunschliste, # gespeicherte Produkte}}",
     "changeLanguage": "Sprache ändern",
     "selectLanguage": "SPRACHE AUSWÄHLEN",
     "regionPreferences": "Region- und Spracheinstellungen",
@@ -154,7 +155,16 @@
     "continue": "EINKAUF FORTSETZEN",
     "dismiss": "Ohne gespeicherte Präferenz fortfahren",
     "close": "Regionseinstellungen schließen",
-    "reopen": "Region- und Spracheinstellungen"
+    "reopen": "Region- und Spracheinstellungen",
+    "consentTitle": "IHRE PRIVATSPHÄRE, IHRE WAHL.",
+    "consentDescription": "Wir nutzen notwendige Technologien, um VYBERN sicher und funktionsfähig zu halten. Optionale Kategorien bleiben deaktiviert, bis Sie sie wählen.",
+    "managePreferences": "PRÄFERENZEN VERWALTEN",
+    "acceptAll": "ALLE AKZEPTIEREN",
+    "rejectOptional": "OPTIONALE ABLEHNEN",
+    "savePreferences": "PRÄFERENZEN SPEICHERN",
+    "withdraw": "EINWILLIGUNG WIDERRUFEN",
+    "consentVersion": "Einwilligungsversion {version}",
+    "categories": {"necessary":{"title":"Unbedingt erforderlich","description":"Erforderlich für Sicherheit, Sitzungsintegrität und den grundlegenden Storefront-Betrieb."},"functional":{"title":"Funktional","description":"Speichert nicht notwendige Darstellungspräferenzen."},"analytics":{"title":"Analyse","description":"Hilft uns, die aggregierte Nutzung zu verstehen. Es ist kein Analysedienst aktiv."},"marketing":{"title":"Marketing","description":"Unterstützt Marketingmessungen. Es ist kein Marketingdienst aktiv."}}
   },
   "Shop": {
     "eyebrow": "DIE VYBERN KOLLEKTION",
@@ -170,6 +180,7 @@
     "productCount": "{count, plural, =0 {Keine Fassungen} one {# Fassung} other {# Fassungen}}",
     "loading": "Kollektion wird geladen…",
     "unavailable": "Die Kollektion ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut.",
+    "developmentCatalogue": "Der Entwicklungskatalog wird angezeigt, während die lokale API nicht verfügbar ist.",
     "empty": "Keine Fassung entspricht dieser Auswahl.",
     "imageUnavailable": "Bild nicht verfügbar",
     "untitledProduct": "VYBERN Fassung",
@@ -183,6 +194,8 @@
     "selectColour": "{colour} auswählen",
     "addToWishlist": "{name} zur Wunschliste hinzufügen",
     "removeFromWishlist": "{name} von der Wunschliste entfernen",
+    "addedToWishlistToast": "{name} wurde zur Wunschliste hinzugefügt.",
+    "removedFromWishlistToast": "{name} wurde von der Wunschliste entfernt.",
     "paginationLabel": "Kollektionseiten",
     "previous": "Zurück",
     "next": "Weiter",
@@ -306,6 +319,8 @@
     "viewProduct": "{name} ansehen",
     "addToWishlist": "{name} zur Wunschliste hinzufügen",
     "removeFromWishlist": "{name} von der Wunschliste entfernen",
+    "addedToWishlistToast": "{name} wurde zur Wunschliste hinzugefügt.",
+    "removedFromWishlistToast": "{name} wurde von der Wunschliste entfernt.",
     "colourOptions": "Verfügbare Farben",
     "selectColour": "{colour} auswählen",
     "available": "Verfügbar",
@@ -412,6 +427,8 @@
     "viewProductLabel": "{name} ansehen",
     "addToWishlist": "{name} zur Wunschliste hinzufügen",
     "removeFromWishlist": "{name} von der Wunschliste entfernen",
+    "addedToWishlistToast": "{name} wurde zur Wunschliste hinzugefügt.",
+    "removedFromWishlistToast": "{name} wurde von der Wunschliste entfernt.",
     "colourOptions": "Farboptionen",
     "selectColour": "{colour} auswählen",
     "demoImageAlt": "Vorschaubild für {name}",
@@ -453,6 +470,8 @@
   "VirtualTryOn": {
     "ctaEyebrow": "VYBERN ERLEBEN",
     "ctaTitle": "IHR GESTELL. IHRE PERSPEKTIVE.",
+    "ctaTitleFirst": "IHR GESTELL.",
+    "ctaTitleSecond": "IHRE PERSPEKTIVE.",
     "ctaAction": "VIRTUELLE ANPROBE STARTEN",
     "eyebrow": "VYBERN VIRTUELLES ATELIER",
     "title": "SEHEN SIE DAS GESTELL IN BEWEGUNG.",
@@ -490,6 +509,28 @@
       "model": "Das lokale Gesichtstracking-Modell konnte nicht vorbereitet werden. Bitte erneut versuchen.",
       "webgl": "WebGL ist nicht verfügbar oder wurde unterbrochen. Starten Sie die Erfahrung erneut."
     }
+  },
+  "OurStory": {
+    "metadata": { "title": "Unsere Geschichte", "description": "Die Designphilosophie und Bildwelt von VYBERN Eyewear." },
+    "hero": { "eyebrow": "VYBERN EYEWEAR", "title": "EIN BLICK ÜBER DAS GEWÖHNLICHE HINAUS.", "body": "Eine Brille ist mehr als das, wodurch Sie sehen. Sie ist die Art, wie Sie sich entscheiden, die Welt zu sehen.", "imageAlt": "Editorial-Porträt mit einer von VYBERN inspirierten Brille" },
+    "philosophy": { "eyebrow": "DIE PHILOSOPHIE", "title": "EINE FASSUNG FÜR IHRE SICHTWEISE.", "body": "Wir verstehen Brillen als bewussten Teil des persönlichen Ausdrucks: ausgewogen in der Proportion, selbstbewusst im Charakter und gedacht für mehr als einen flüchtigen Moment.", "imageAlt": "Champagnergoldene Brille auf skulpturalem Stein" },
+    "design": { "eyebrow": "DIE KUNST DES DESIGNS", "title": "FORM, MATERIAL, LICHT.", "body": "Jede Linie beginnt mit dem Verhältnis zwischen Gesicht, Silhouette und Licht. Unsere visuelle Sprache setzt auf Klarheit, Haptik und dauerhafte Proportion.", "imageAlt": "Konzeptioneller Brillendesign-Tisch mit Skizzen und Materialien" },
+    "details": { "eyebrow": "JEDES DETAIL ZÄHLT", "title": "DIE LEISE ARBEIT DER PRÄZISION.", "body": "Stege, Scharniere, Ränder und Oberflächen verleihen einer Fassung ihre Präsenz. Wir betrachten diese Details als visuelle Studie, ohne mehr zu behaupten als das Produkt selbst.", "imageAlt": "Makrodetail eines Acetat-Scharniers und Metallbügels" },
+    "perspective": { "eyebrow": "EINE ANDERE PERSPEKTIVE", "title": "WAS SIE TRAGEN, KANN IHR AUFTRETEN VERÄNDERN.", "body": "Eine Fassung definiert keinen Menschen. Sie kann einem vertrauten Ausdruck jedoch eine neue Linie, eine neue Balance und etwas mehr Absicht geben.", "imageAlt": "Mode-Editorial-Porträt mit dunkler optischer Brille" },
+    "technology": { "eyebrow": "DESIGN TRIFFT TECHNOLOGIE", "title": "ZUM ENTDECKEN GEMACHT.", "body": "VYBERN entwickelt durchdachte digitale Wege, eine Fassung zu entdecken. Die virtuelle Anprobe ist eine sich entwickelnde Erfahrung, die beim Erkunden hilft, ohne eine zertifizierte physische Passgenauigkeit zu versprechen.", "imageAlt": "Konzeptionelle Brille im Übergang von Wireframe zu fertiger Fassung" },
+    "closing": { "eyebrow": "ENTDECKEN SIE IHRE PERSPEKTIVE", "title": "FINDEN SIE DIE FASSUNG, DIE SICH NACH IHNEN ANFÜHLT.", "body": "Entdecken Sie die Kollektion und schaffen Sie Raum für eine andere Sichtweise.", "actionsLabel": "VYBERN-Kollektionen entdecken", "explore": "Kollektion entdecken", "optical": "Optische Fassungen", "sunglasses": "Sonnenbrillen entdecken", "imageAlt": "Luxusbrille auf einem Steinsockel" }
+  },
+  "Search": {
+    "eyebrow": "VYBERN-SUCHE", "close": "Suche schließen", "inputLabel": "VYBERN-Kollektion durchsuchen", "placeholder": "Ihre Fassung finden", "submit": "Suchen", "loading": "Kollektion wird durchsucht…", "error": "Die Suche ist momentan nicht verfügbar. Bitte versuchen Sie es erneut.", "empty": "Noch keine passenden Ergebnisse.", "resultsLabel": "Suchvorschläge", "suggestions": "Vorgeschlagene Fassungen", "viewAll": "Alle Ergebnisse", "recent": "Letzte Suchen", "recentEmpty": "Ihre letzten Suchen erscheinen hier.", "clear": "Löschen", "discover": "Nach Material oder Silhouette", "suggestionTerms": { "valentino": "Valentino", "titanium": "Titan", "tortoiseshell": "Schildpatt", "optical": "Optische Brillen" }, "pageEyebrow": "SUCHERGEBNISSE", "pageTitle": "IHRE SUCHE, MIT BEDACHT.", "resultCount": "{count, plural, =0 {Keine Ergebnisse} one {# Ergebnis} other {# Ergebnisse}} für „{query}“", "queryMissing": "Geben Sie einen Suchbegriff ein, um die Kollektion zu entdecken.", "viewProduct": "{name} ansehen", "productImage": "Produktbild"
+  },
+  "Collections": {
+    "metadata": { "title": "Kollektionen", "description": "Kuratiere Brillenperspektiven von VYBERN." },
+    "hero": { "eyebrow": "VYBERN EYEWEAR", "title": "DIE KOLLEKTIONEN", "body": "Unverwechselbar im Design. Geprägt von Perspektive.", "explore": "Kollektionen entdecken", "imageAlt": "Von VYBERN inspirierte Brille in einer dunklen Steingalerie" },
+    "explorer": { "eyebrow": "KURATIERTE PERSPEKTIVEN", "title": "ENTDECKEN SIE EINE SICHTWEISE.", "intro": "Diese redaktionellen Perspektiven helfen beim Erkunden des aktuellen VYBERN-Katalogs; sie sind keine separaten Lagerkollektionen.", "navigationLabel": "Kollektionsperspektiven", "discover": "Edit entdecken" },
+    "perspectives": { "timeless": { "title": "ZEITLOSE ESSENTIALS", "body": "Feine Proportionen und ruhige Wärme für den Alltag.", "imageAlt": "Champagnergoldene Fassung in einem sonnenhellen Steininterieur" }, "acetate": { "title": "SKULPTURALES ACETAT", "body": "Ausdrucksstarkes Volumen, reiche Tiefe und eine Silhouette mit Präsenz.", "imageAlt": "Schildpatt-Acetatfassung auf dunklem Marmor" }, "metals": { "title": "VEREDELTE METALLE", "body": "Leichtigkeit, Klarheit und eine präzise gezeichnete Linie.", "imageAlt": "Gebürstete Silberfassung in anthrazitfarbener Architektur" }, "bold": { "title": "STARKE PERSPEKTIVEN", "body": "Selbstbewusste Geometrie für einen entschiedeneren Auftritt.", "imageAlt": "Modeporträt mit markanter schwarzer Brille" } },
+    "signatures": { "eyebrow": "SIGNATURE-DESIGNS", "title": "DREI WEGE, EINE LINIE ZU IHREM EIGENEN ZU MACHEN.", "aurelio": "Champagnermetall", "valentino": "Mitternachtsacetat", "vittoria": "Espresso-Ausdruck" },
+    "signatureImageAlt": "{name} VYBERN-Demo-Brillenmodell", "styles": { "eyebrow": "IHREN STIL ENTDECKEN", "title": "BEGINNEN SIE MIT DEM GEFÜHL.", "label": "ENTDECKEN" },
+    "closing": { "eyebrow": "FINDEN SIE IHRE PERSPEKTIVE", "title": "DIE NÄCHSTE FASSUNG WARTET.", "action": "Alle Brillen entdecken", "imageAlt": "Zwei luxuriöse optische Fassungen auf Steinsockeln" }
   },
   "ServicePages": {
     "requestLabel": "SERVICEANFRAGE",
@@ -555,5 +596,9 @@
         "help": "Ich brauche Unterstützung"
       }
     }
-  }
+  },
+  "Boutique": {"hero":{"eyebrow":"VYBERN EYEWEAR","title":"EIN RUHIGERER WEG ZUR RICHTIGEN FASSUNG.","body":"Ein editorischer Blick auf persönliches Styling, sorgfältige Anpassung und die Details, die einer Fassung ihren Charakter geben.","alt":"Warmer, editorischer Brillenboutique-Innenraum"},"intro":{"eyebrow":"DAS BOUTIQUE-ERLEBNIS","title":"BEDACHT, OHNE EILE.","body":"Ein Boutique-Erlebnis ist ein Moment, um genau hinzusehen: auf Silhouette, Balance und Materialien im Licht."},"consultation":{"eyebrow":"PERSÖNLICHE PERSPEKTIVE","title":"JEDES DETAIL NÄHER BETRACHTET.","body":"Entdecken Sie eine Fassung in ruhiger, haptischer Umgebung und nehmen Sie sich Zeit für Proportionen, die sich nach Ihnen anfühlen.","alt":"Stilberatung mit einer Brillenfassung"},"styling":{"title":"PERSÖNLICHES STYLING","body":"Ein bedachtes Gespräch über Form, Ton und alltäglichen Charakter."},"fitting":{"title":"FASSUNGSANPASSUNG","body":"Ein genauer Blick auf Komfort, Balance und den Sitz einer Fassung."},"craft":{"title":"HANDWERK & DETAIL","body":"Materialien, Scharniere und Oberflächen verdienen mehr als einen flüchtigen Blick."},"action":"KOLLEKTION ENTDECKEN"},
+  "EyewearCare": {"hero":{"eyebrow":"VYBERN EYEWEAR","title":"PFLEGE, BEDACHT.","body":"Ein praktisches Ritual, damit Ihre tägliche Fassung klar, angenehm und geschützt bleibt.","alt":"Brillenpflege auf dunklem Stein"},"intro":{"eyebrow":"DAS ALLTAGSRITUAL","title":"EIN WENIG PFLEGE WIRKT WEIT.","body":"Die richtigen Gewohnheiten schützen Gläser, bewahren Oberflächen und halten eine Lieblingsfassung bereit."},"ritual":{"eyebrow":"REINIGUNG, SCHRITT FÜR SCHRITT","title":"SANFT REINIGEN.","alt":"Hände reinigen eine Brille sorgfältig mit einem Mikrofasertuch"},"steps":{"hands":"Waschen und trocknen Sie Ihre Hände, bevor Sie die Fassung anfassen.","rinse":"Spülen Sie die Gläser vorsichtig mit lauwarmem Wasser, um lose Partikel zu entfernen.","clean":"Verwenden Sie einen Reiniger für optische Gläser nach dessen Anleitung und reinigen Sie sanft.","dry":"Trocknen Sie mit einem sauberen Mikrofasertuch ohne Druck."},"materials":{"eyebrow":"MATERIALIEN & DETAILS","title":"PFLEGEN SIE, WAS SIE AUSMACHT."},"topics":{"handling":{"title":"FASSUNG HANDHABEN","body":"Setzen Sie eine Fassung mit beiden Händen auf und ab und vermeiden Sie die Gläser."},"storage":{"title":"SICHER AUFBEWAHREN","body":"Bewahren Sie die Brille im Schutzetui auf, nie mit den Gläsern nach unten."},"acetate":{"title":"ACETAT","body":"Sanft mit einem sauberen Tuch abwischen und von dauerhafter Hitze fernhalten."},"metal":{"title":"METALL & TITAN","body":"Nach Feuchtigkeit trocknen und Scharnier oder Bügel niemals mit Kraft bewegen."},"lenses":{"title":"GLÄSER & BESCHICHTUNGEN","body":"Keine Haushaltsglasreiniger, Papiertücher oder scheuernden Tücher verwenden."}},"do":{"title":"EMPFOHLEN","body":"Zuerst abspülen, ein sauberes Mikrofasertuch nutzen und die Fassung im Etui aufbewahren."},"dont":{"title":"VERMEIDEN","body":"Brillen nicht starker Hitze aussetzen, nicht mit den Gläsern ablegen und keine scharfen Haushaltschemikalien nutzen."},"faq":{"eyebrow":"PFLEGEFRAGEN","title":"DIE NÜTZLICHEN DETAILS.","items":{"cleaner":{"q":"Darf ich Haushaltsglasreiniger verwenden?","a":"Nein. Verwenden Sie ausschließlich einen für Brillen bestimmten Reiniger und beachten Sie dessen Anleitung."},"heat":{"q":"Darf die Fassung im heißen Auto liegen?","a":"Vermeiden Sie dauerhafte Hitze. Sie kann Materialien, Beschichtungen und Passform beeinträchtigen."},"service":{"q":"Wann sollte ich eine professionelle Anpassung suchen?","a":"Wenn die Fassung schief, locker oder unbequem ist, lassen Sie sie von einer optischen Fachperson prüfen."}}},"closing":{"eyebrow":"DER LETZTE SCHLIFF","title":"VOLLENDEN SIE IHR PFLEGERITUAL.","action":"ACCESSOIRES ENTDECKEN"}},
+  "Footer": {"statement":"Anders gestaltet. Eine neue Perspektive auf Brillen.","region":"Storefront-Region","explore":"VYBERN entdecken","services":"Kundenservice","about":"Über VYBERN","legal":"Rechtliches & Datenschutz","follow":"Folgen Sie der Welt von VYBERN","payments":"Zahlungsmethoden","paymentPreview":"Nur Entwicklungsvorschau — keine Annahmeerklärung.","rights":"Alle Rechte vorbehalten.","privacy":"Datenschutz","terms":"Bedingungen","cookieSettings":"Cookie-Einstellungen","optical":"Optische Fassungen","sunglasses":"Sonnenbrillen","collections":"Unsere Kollektionen","accessories":"Accessoires","virtualTryOn":"Virtuelle Anprobe","story":"Unsere Geschichte","eyewearCare":"Brillenpflege","boutique":"Unsere Boutique finden","account":"Mein Konto","eyeExam":"Sehtest","lensUpgrade":"Linsen-Upgrade"},
+  "Wishlist": {"eyebrow":"FÜR SPÄTER GESPEICHERT","title":"IHRE WUNSCHLISTE.","description":"Eine ausgewählte Zusammenstellung von Fassungen und Details, die Sie wiedersehen möchten.","viewProduct":"{name} ansehen","available":"Verfügbar","soldOut":"Ausverkauft","remove":"{name} von der Wunschliste entfernen","removeAction":"Entfernen","removedFromWishlistToast":"{name} wurde von Ihrer Wunschliste entfernt.","addToBag":"In die Tasche","emptyTitle":"Ihre Wunschliste ist leer","emptyBody":"Speichern Sie eine Fassung oder ein Accessoire für später.","continueShopping":"Weiter einkaufen"}
 }

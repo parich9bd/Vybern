@@ -1,0 +1,10 @@
+'use client';
+
+import Image from 'next/image';
+import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
+import styles from './CareGuide.module.css';
+
+const steps = ['hands', 'rinse', 'clean', 'dry'] as const; const topics = ['handling', 'storage', 'acetate', 'metal', 'lenses'] as const; const faq = ['cleaner', 'heat', 'service'] as const;
+export function CareGuide() { const t = useTranslations('EyewearCare'); const [open, setOpen] = useState<string | null>(null); return <><section className={styles.intro}><p>{t('intro.eyebrow')}</p><h2>{t('intro.title')}</h2><span>{t('intro.body')}</span></section><section className={styles.ritual}><div className={styles.copy}><p>{t('ritual.eyebrow')}</p><h2>{t('ritual.title')}</h2><ol>{steps.map((step, index) => <li key={step}><b>{String(index + 1).padStart(2, '0')}</b><span>{t(`steps.${step}`)}</span></li>)}</ol></div><div className={styles.image}><Image alt={t('ritual.alt')} fill sizes="(max-width: 760px) 100vw, 50vw" src="/images/eyewear-care/care-cleaning-ritual-v1.webp"/></div></section><section className={styles.topics}><p>{t('materials.eyebrow')}</p><h2>{t('materials.title')}</h2><div>{topics.map((topic) => <article key={topic}><h3>{t(`topics.${topic}.title`)}</h3><p>{t(`topics.${topic}.body`)}</p></article>)}</div></section><section className={styles.doDont}><article><h2>{t('do.title')}</h2><p>{t('do.body')}</p></article><article><h2>{t('dont.title')}</h2><p>{t('dont.body')}</p></article></section><section className={styles.faq}><p>{t('faq.eyebrow')}</p><h2>{t('faq.title')}</h2>{faq.map((item) => <article key={item}><button aria-expanded={open === item} onClick={() => setOpen((value) => value === item ? null : item)} type="button"><span>{t(`faq.items.${item}.q`)}</span><span aria-hidden="true">{open === item ? '−' : '+'}</span></button>{open === item && <p>{t(`faq.items.${item}.a`)}</p>}</article>)}</section><section className={styles.closing}><p>{t('closing.eyebrow')}</p><h2>{t('closing.title')}</h2><Link href="/shop?category=accessories">{t('closing.action')} <span aria-hidden="true">→</span></Link></section></>; }

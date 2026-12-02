@@ -10,10 +10,12 @@ import { demoFeaturedProducts, type DemoColourKey } from '@/lib/demo-featured-pr
 import { useWishlist } from '@/lib/wishlist';
 import { addDemoCartItem } from '@/lib/demo-cart';
 import { useToast } from '@/components/toast/ToastProvider';
-import { BagIcon, CheckIcon } from '@/components/layout/icons';
+import { BagIcon, CheckIcon, GlassesIcon } from '@/components/layout/icons';
 import styles from './FeaturedProducts.module.css';
 
-const allowDemoOnApiFailure = process.env.NODE_ENV === 'development';
+// This prototype has an intentionally local development catalogue. Production
+// deployments can disable it explicitly once the Backend catalogue is live.
+const allowDemoOnApiFailure = process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_ENABLE_DEMO_CATALOG !== 'false';
 
 type CardVariant = Readonly<{ id: string; label: string; swatch?: string; amountMinor: number; originalAmountMinor?: number; available: boolean }>;
 type CardReview = Readonly<{ id: string; name: string; rating: number }>;
@@ -22,6 +24,10 @@ type CardProduct = Readonly<{ id: string; name: string; category: string; image:
 
 function formatPrice(amountMinor: number, currency: string, locale: string) {
   return new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0 }).format(amountMinor / 100);
+}
+
+function formatDiscount(value: number, locale: string) {
+  return new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(value / 100);
 }
 
 function HeartIcon({ selected }: Readonly<{ selected: boolean }>) {
@@ -105,9 +111,13 @@ function FeaturedCard({ locale, product }: Readonly<{ locale: string; product: C
       window.setTimeout(() => setIsAdding(false), 200);
     }
   };
+  const toggleWishlistWithToast = () => {
+    toggle();
+    toast.success(t(wished ? 'removedFromWishlistToast' : 'addedToWishlistToast', { name: product.name }));
+  };
 
-  return <article className={styles.card} ref={cardRef}>
-    <div className={styles.image}>{product.href ? <Link aria-label={t('viewProduct', { name: product.name })} className={styles.imageLink} href={product.href}>{content}</Link> : <div className={styles.imageLink}>{content}</div>}{discount !== null && <span className={`${styles.discountMeter} ${discountEntered ? styles.discountMeterEntered : ''}`} style={{ '--discount-level': `${discount}%` } as CSSProperties}><span className={styles.discountFill} /><span className={styles.discountLabel}>−{discount}%</span><span className={styles.discountOffer}>{t('offer')}</span></span>}<div className={styles.wishlistTab}><Link aria-label={t('virtualTryOn', { name: product.name })} className={styles.tryOn} href={`/${locale}/virtual-try-on?product=${encodeURIComponent(product.id)}`} onClick={(event) => event.stopPropagation()} title={t('virtualTryOn', { name: product.name })}><GlassesIcon /></Link><button aria-label={wished ? t('removeFromWishlist', { name: product.name }) : t('addToWishlist', { name: product.name })} aria-pressed={wished} className={styles.wishlist} onClick={toggle} type="button"><HeartIcon selected={wished} /></button></div></div>
+  return <article className={styles.card} dir={locale === 'fa' ? 'rtl' : 'ltr'} ref={cardRef}>
+    <div className={styles.image}>{product.href ? <Link aria-label={t('viewProduct', { name: product.name })} className={styles.imageLink} href={product.href}>{content}</Link> : <div className={styles.imageLink}>{content}</div>}{discount !== null && <span className={`${styles.discountMeter} ${discountEntered ? styles.discountMeterEntered : ''}`} style={{ '--discount-level': `${discount}%` } as CSSProperties}><span className={styles.discountFill} /><span className={styles.discountLabel}>−{formatDiscount(discount, locale)}</span><span className={styles.discountOffer}>{t('offer')}</span></span>}<div className={styles.cardActions}><Link aria-label={t('virtualTryOn', { name: product.name })} className={styles.tryOn} href={`/${locale}/virtual-try-on?product=${encodeURIComponent(product.id)}`} onClick={(event) => event.stopPropagation()} title={t('virtualTryOn', { name: product.name })}><GlassesIcon /></Link><button aria-label={wished ? t('removeFromWishlist', { name: product.name }) : t('addToWishlist', { name: product.name })} aria-pressed={wished} className={styles.wishlist} onClick={(event) => { event.preventDefault(); event.stopPropagation(); toggleWishlistWithToast(); }} title={wished ? t('removeFromWishlist', { name: product.name }) : t('addToWishlist', { name: product.name })} type="button"><HeartIcon selected={wished} /></button></div></div>
     <div className={styles.meta}><p>{product.category}</p><h3>{product.href ? <Link href={product.href}>{product.name}</Link> : product.name}</h3>{product.rating && <div className={styles.ratingWrap} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setReviewsOpen(false); }} onMouseEnter={() => setReviewsOpen(true)} onMouseLeave={() => setReviewsOpen(false)} ref={ratingRef}><button aria-controls={`reviews-${product.id}`} aria-expanded={reviewsOpen} aria-label={t('ratingButtonLabel', { name: product.name, rating: product.rating.average, count: product.rating.count })} className={styles.ratingButton} onClick={() => setReviewsOpen((open) => !open)} onFocus={() => setReviewsOpen(true)} type="button"><span aria-hidden="true" className={styles.ratingStar}>★</span><span>{new Intl.NumberFormat(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(product.rating.average)}</span><span className={styles.ratingCount}>({new Intl.NumberFormat(locale).format(product.rating.count)})</span></button>{reviewsOpen && <section aria-label={t('reviewPanelLabel', { name: product.name })} className={styles.reviewPanel} id={`reviews-${product.id}`} role="region"><p>{t('previewReviews')}</p>{product.rating.reviews.map((review, index) => <article className={styles.reviewBubble} key={review.id} style={{ '--review-delay': `${index * 120}ms` } as CSSProperties}><span aria-label={t('reviewStarLabel', { rating: review.rating })} className={styles.reviewStars}>{'★'.repeat(review.rating)}</span><q>{t(`reviews.${review.id}`)}</q><cite>— {review.name}</cite></article>)}<small>{t('demoReviewsNotice')}</small></section>}</div>}<div aria-label={t('colourOptions')} className={styles.swatches}>{product.variants.map((item) => <button aria-label={t('selectColour', { colour: item.label })} aria-pressed={item.id === selectedId} className={styles.swatch} key={item.id} onClick={() => setSelectedId(item.id)} style={item.swatch ? ({ '--swatch-colour': item.swatch } as CSSProperties) : undefined} title={item.label} type="button"><span>{item.swatch ? '' : item.label.slice(0, 1)}</span></button>)}</div><span className={styles.colourName}>{variant?.label}</span><div className={styles.price}><strong>{variant && formatPrice(variant.amountMinor, 'EUR', locale)}</strong>{variant?.originalAmountMinor && <del>{formatPrice(variant.originalAmountMinor, 'EUR', locale)}</del>}{variant && <span className={variant.available ? styles.available : styles.soldOut}>{variant.available ? t('available') : t('soldOut')}</span>}</div><button aria-describedby={`purchase-hint-${product.id}`} className={`${styles.purchaseAction} ${product.demo && variant?.available ? styles.purchaseActionActive : ''} ${wasAdded ? styles.purchaseActionAdded : ''}`} disabled={product.demo ? !variant?.available || isAdding : true} onClick={addToDemoBag} type="button"><span className={styles.purchaseActionLabel}>{purchaseLabel}</span><span aria-hidden="true" className={styles.purchaseActionIcon}>{wasAdded ? <CheckIcon /> : <BagIcon />}</span></button><span aria-live="polite" className={styles.visuallyHidden}>{isAdding ? t('addingToBag') : wasAdded ? t('addedToBag') : ''}</span><span className={styles.visuallyHidden} id={`purchase-hint-${product.id}`}>{purchaseHint}</span></div>
   </article>;
 }
@@ -126,5 +136,5 @@ export function FeaturedProducts() {
 
   const demo = state === 'preview' || (state === 'ready' && products.length === 0);
   const cards = demo ? demoProductCards(t) : products.map((product) => realProductCard(product, locale));
-  return <section aria-labelledby="featured-products-heading" className={styles.section} dir={locale === 'fa' ? 'rtl' : 'ltr'}><header className={styles.header}><p>{t('eyebrow')}</p><h2 id="featured-products-heading">{t('title')}</h2><span>{t('description')}</span>{demo && <small>{t('previewCollection')}</small>}</header>{state === 'loading' && <p className={styles.state}>{t('loading')}</p>}{state === 'error' && <p className={styles.state}>{t('unavailable')}</p>}{(state === 'ready' || state === 'preview') && <div className={styles.grid}>{cards.map((product) => <FeaturedCard key={product.id} locale={locale} product={product} />)}</div>}<Link className={styles.explore} href={`/${locale}/shop`}>{t('exploreAll')} <span aria-hidden="true">→</span></Link></section>;
+  return <section aria-labelledby="featured-products-heading" className={styles.section} dir="ltr"><header className={styles.header} dir={locale === 'fa' ? 'rtl' : 'ltr'}><p>{t('eyebrow')}</p><h2 id="featured-products-heading">{t('title')}</h2><span>{t('description')}</span>{demo && <small>{t('previewCollection')}</small>}</header>{state === 'loading' && <p className={styles.state}>{t('loading')}</p>}{state === 'error' && <p className={styles.state}>{t('unavailable')}</p>}{(state === 'ready' || state === 'preview') && <div className={styles.grid}>{cards.map((product) => <FeaturedCard key={product.id} locale={locale} product={product} />)}</div>}<Link className={styles.explore} href={`/${locale}/shop`}>{t('exploreAll')} <span aria-hidden="true">→</span></Link></section>;
 }

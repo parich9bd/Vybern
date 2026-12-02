@@ -1,0 +1,31 @@
+.page { overflow: clip; background: var(--background); color: var(--foreground); }
+.hero,.closing { isolation:isolate; min-block-size:min(760px,calc(100svh - var(--header-stack-height,0px))); position:relative; display:grid; align-items:end; overflow:hidden; }
+.heroImage,.closingImage { object-fit:cover; object-position:center; z-index:-2; }
+.heroShade { position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgb(13 12 11 / .8) 0%,rgb(13 12 11 / .45) 46%,rgb(13 12 11 / .04) 75%),linear-gradient(0deg,rgb(13 12 11 / .62),transparent 55%); }
+.heroContent,.closingContent { max-inline-size:44rem; padding:clamp(2rem,7vw,7rem); padding-block-end:clamp(3.5rem,8vw,7.5rem); color:#f7f0e6; }
+.heroContent p,.closingContent>p,.eyebrow { margin:0 0 1rem; color:#cfad78; font:600 .68rem var(--font-navigation); letter-spacing:.17em; text-transform:uppercase; }
+.heroContent h1,.closingContent h2,.copy h2 { max-inline-size:12ch; margin:0; font:400 clamp(3rem,7vw,7.25rem)/.88 var(--font-editorial); letter-spacing:-.055em; text-wrap:balance; }
+.heroContent span,.closingContent>span { display:block; max-inline-size:34rem; margin-block-start:1.4rem; font-size:clamp(1rem,1.5vw,1.18rem); line-height:1.7; }
+.section { display:grid; grid-template-columns:minmax(0,1fr) minmax(18rem,.85fr); gap:clamp(2rem,8vw,10rem); align-items:center; max-inline-size:88rem; margin-inline:auto; padding:clamp(4rem,10vw,11rem) clamp(1.25rem,6vw,5rem); }
+.copy { max-inline-size:34rem; }
+.copy h2 { max-inline-size:10ch; color:var(--foreground); font-size:clamp(2.4rem,5vw,5.4rem); }
+.copy>p:not(.eyebrow) { margin:1.5rem 0 0; color:var(--muted-foreground); font-size:clamp(.98rem,1.3vw,1.13rem); line-height:1.8; }
+.portrait,.wideImage { position:relative; min-block-size:clamp(22rem,43vw,39rem); margin:0; overflow:hidden; border-radius:1.25rem; background:var(--surface); }
+.portrait { min-block-size:clamp(28rem,52vw,45rem); }
+.portrait img,.wideImage img { object-fit:cover; transition:transform 700ms cubic-bezier(.22,1,.36,1); }
+.section:hover img { transform:scale(1.025); }
+.design { grid-template-columns:minmax(20rem,1.15fr) minmax(16rem,.7fr); }
+.details { grid-template-columns:minmax(16rem,.7fr) minmax(20rem,1.15fr); }
+.perspective { grid-template-columns:minmax(18rem,.8fr) minmax(16rem,.75fr); }
+.technology { grid-template-columns:minmax(16rem,.72fr) minmax(20rem,1.2fr); }
+.closing { min-block-size:clamp(34rem,70vw,52rem); align-items:center; margin-block-start:clamp(2rem,6vw,7rem); }
+.closingShade { position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgb(8 7 6 / .83),rgb(8 7 6 / .38) 54%,rgb(8 7 6 / .13)); }
+.closingContent { padding-block:clamp(4rem,9vw,8rem); }
+.actions { display:flex; flex-wrap:wrap; gap:.75rem; margin-block-start:2.1rem; }
+.actions a { min-block-size:2.8rem; display:inline-flex; align-items:center; padding-inline:1.15rem; border:1px solid rgb(207 173 120 / .72); color:#f7f0e6; font:600 .65rem var(--font-navigation); letter-spacing:.12em; text-decoration:none; text-transform:uppercase; transition:background 220ms ease,color 220ms ease; }
+.actions a:hover,.actions a:focus-visible { background:#cfad78; color:#211b17; }
+html[dir='rtl'] .heroContent,html[dir='rtl'] .closingContent,html[dir='rtl'] .copy { text-align:right; }
+html[dir='rtl'] .heroContent p,html[dir='rtl'] .closingContent>p,html[dir='rtl'] .eyebrow,html[dir='rtl'] .actions a { font-family:var(--font-persian); letter-spacing:0; text-transform:none; }
+html[dir='rtl'] .heroContent h1,html[dir='rtl'] .closingContent h2,html[dir='rtl'] .copy h2 { font-family:var(--font-doran-display),var(--font-persian); letter-spacing:0; line-height:1.12; }
+@media (max-width:760px) { .hero,.closing { min-block-size:calc(100svh - var(--header-stack-height,0px)); }.heroShade{background:linear-gradient(0deg,rgb(13 12 11 / .88),rgb(13 12 11 / .15) 78%)}.heroContent,.closingContent{padding:1.5rem; padding-block-end:3rem}.section,.design,.details,.perspective,.technology{grid-template-columns:1fr;gap:1.6rem;padding:4rem 1.25rem}.design .wideImage,.details .wideImage,.technology .wideImage{order:-1}.portrait{min-block-size:min(125vw,34rem)}.wideImage{min-block-size:min(66vw,24rem)}.copy h2{max-inline-size:12ch}.section:hover img{transform:none}.actions{display:grid}.actions a{justify-content:center}.closing{margin-block-start:0}.closingImage{object-position:60% center} }
+@media (prefers-reduced-motion:reduce){.portrait img,.wideImage img,.actions a{transition:none}}

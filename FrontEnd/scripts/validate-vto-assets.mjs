@@ -4,17 +4,17 @@ import * as THREE from 'three';
 
 const root = resolve(import.meta.dirname, '..');
 const products = [
-  { id: 'demo:aurelio', manifest: 'public/virtual-try-on/products/demo-aurelio/product.development.json', expectedWidthRangeMm: [115, 165], required: true },
-  { id: 'demo:lorenzo', manifest: 'public/virtual-try-on/products/demo-lorenzo/product.development.json', expectedWidthRangeMm: [115, 165], required: true },
-  { id: 'demo:marcello', manifest: 'public/virtual-try-on/products/demo-marcello/product.development.json', expectedWidthRangeMm: [115, 165], required: true },
-  { id: 'demo:serena', manifest: 'public/virtual-try-on/products/demo-serena/product.development.json', expectedWidthRangeMm: [115, 165], required: true },
-  { id: 'demo:vittoria', manifest: 'public/virtual-try-on/products/demo-vittoria/product.development.json', expectedWidthRangeMm: [115, 165], required: true },
+  { id: 'demo:aurelio', manifest: 'public/virtual-try-on/products/demo-aurelio/product.development.json', expectedWidthRangeMm: [115, 165], active: true },
+  { id: 'demo:lorenzo', manifest: 'public/virtual-try-on/products/demo-lorenzo/product.development.json', expectedWidthRangeMm: [115, 165], active: true },
+  { id: 'demo:marcello', manifest: 'public/virtual-try-on/products/demo-marcello/product.development.json', expectedWidthRangeMm: [115, 165], active: true },
+  { id: 'demo:serena', manifest: 'public/virtual-try-on/products/demo-serena/product.development.json', expectedWidthRangeMm: [115, 165], active: true },
+  { id: 'demo:vittoria', manifest: 'public/virtual-try-on/products/demo-vittoria/product.development.json', expectedWidthRangeMm: [115, 165], active: true },
   { id: 'demo:vittoria-candidate', manifest: 'public/virtual-try-on/products/demo-vittoria/product.blender-candidate.json', expectedWidthRangeMm: [115, 175], required: false },
   {
     id: 'demo:valentino-refined',
     manifest: 'public/virtual-try-on/products/demo-valentino/product.development.json',
     expectedWidthRangeMm: [115, 165],
-    required: true,
+    active: true,
   },
   {
     id: 'demo:valentino-candidate',
@@ -32,7 +32,7 @@ const products = [
     id: 'reference:khronos',
     manifest: 'public/virtual-try-on/products/sunglasses-khronos/product.json',
     expectedWidthRangeMm: [115, 165],
-    required: true,
+    active: true,
   },
 ];
 
@@ -188,7 +188,7 @@ for (const product of products) {
   const [widthMm] = report.frameFrontDimensionsMm ?? report.dimensionsMm;
   const validWidth = widthMm >= product.expectedWidthRangeMm[0] && widthMm <= product.expectedWidthRangeMm[1];
   const valid = report.finitePositions && report.meshCount > 0 && report.triangleCount > 0 && validWidth && mappingMatches && assetIsUnique;
-  failed ||= product.required && !valid;
+  failed ||= product.active === true && !valid;
   console.log(JSON.stringify({
     product: product.id,
     manifest: product.manifest,
@@ -200,7 +200,7 @@ for (const product of products) {
     fit: manifest.fit ?? null,
     ...report,
     widthValidationMm: product.expectedWidthRangeMm,
-    required: product.required,
+    active: product.active === true,
     valid,
   }, null, 2));
 }

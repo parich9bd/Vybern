@@ -129,6 +129,7 @@
     "logoutError": "We could not sign you out. Please try again.",
     "cart": "Shopping bag",
     "cartItemCount": "{count, plural, =0 {No items in shopping bag} one {# item in shopping bag} other {# items in shopping bag}}",
+    "wishlistItemCount": "{count, plural, =0 {Wishlist, no saved products} one {Wishlist, # saved product} other {Wishlist, # saved products}}",
     "changeLanguage": "Change language",
     "selectLanguage": "SELECT LANGUAGE",
     "regionPreferences": "Region & language preferences",
@@ -154,7 +155,16 @@
     "continue": "CONTINUE SHOPPING",
     "dismiss": "Continue without saving a preference",
     "close": "Close region preferences",
-    "reopen": "Region and language preferences"
+    "reopen": "Region and language preferences",
+    "consentTitle": "YOUR PRIVACY, YOUR CHOICE.",
+    "consentDescription": "We use essential technologies to keep VYBERN secure and working. Optional categories stay off unless you choose them.",
+    "managePreferences": "MANAGE PREFERENCES",
+    "acceptAll": "ACCEPT ALL",
+    "rejectOptional": "REJECT OPTIONAL",
+    "savePreferences": "SAVE PREFERENCES",
+    "withdraw": "WITHDRAW CONSENT",
+    "consentVersion": "Consent version {version}",
+    "categories": {"necessary":{"title":"Strictly necessary","description":"Required for security, session integrity and essential storefront operation."},"functional":{"title":"Functional","description":"Remembers non-essential presentation preferences."},"analytics":{"title":"Analytics","description":"Helps us understand aggregate storefront use. No analytics service is active."},"marketing":{"title":"Marketing","description":"Supports marketing measurement. No marketing service is active."}}
   },
   "Shop": {
     "eyebrow": "THE VYBERN COLLECTION",
@@ -170,6 +180,7 @@
     "productCount": "{count, plural, =0 {No frames} one {# frame} other {# frames}}",
     "loading": "Loading collection…",
     "unavailable": "The collection is temporarily unavailable. Please try again shortly.",
+    "developmentCatalogue": "Development catalogue shown while the local API is unavailable.",
     "empty": "No frames match this selection.",
     "imageUnavailable": "Image unavailable",
     "untitledProduct": "VYBERN frame",
@@ -183,6 +194,8 @@
     "selectColour": "Select {colour}",
     "addToWishlist": "Add {name} to wishlist",
     "removeFromWishlist": "Remove {name} from wishlist",
+    "addedToWishlistToast": "{name} added to your wishlist.",
+    "removedFromWishlistToast": "{name} removed from your wishlist.",
     "paginationLabel": "Collection pages",
     "previous": "Previous",
     "next": "Next",
@@ -306,6 +319,8 @@
     "viewProduct": "View {name}",
     "addToWishlist": "Add {name} to wishlist",
     "removeFromWishlist": "Remove {name} from wishlist",
+    "addedToWishlistToast": "{name} added to your wishlist.",
+    "removedFromWishlistToast": "{name} removed from your wishlist.",
     "colourOptions": "Available colours",
     "selectColour": "Select {colour}",
     "available": "Available",
@@ -412,6 +427,8 @@
     "viewProductLabel": "View {name}",
     "addToWishlist": "Add {name} to wishlist",
     "removeFromWishlist": "Remove {name} from wishlist",
+    "addedToWishlistToast": "{name} added to your wishlist.",
+    "removedFromWishlistToast": "{name} removed from your wishlist.",
     "colourOptions": "Colour options",
     "selectColour": "Select {colour}",
     "demoImageAlt": "Preview image for {name}",
@@ -453,6 +470,8 @@
   "VirtualTryOn": {
     "ctaEyebrow": "EXPERIENCE VYBERN",
     "ctaTitle": "YOUR FRAME. YOUR PERSPECTIVE.",
+    "ctaTitleFirst": "YOUR FRAME.",
+    "ctaTitleSecond": "YOUR PERSPECTIVE.",
     "ctaAction": "ENTER VIRTUAL TRY-ON",
     "eyebrow": "VYBERN VIRTUAL ATELIER",
     "title": "SEE THE FRAME IN MOTION.",
@@ -490,6 +509,28 @@
       "model": "The local face-tracking model could not be prepared. Please retry.",
       "webgl": "WebGL is unavailable or was interrupted. Restart the experience."
     }
+  },
+  "OurStory": {
+    "metadata": { "title": "Our Story", "description": "The design philosophy and visual world of VYBERN Eyewear." },
+    "hero": { "eyebrow": "VYBERN EYEWEAR", "title": "VISION BEYOND THE ORDINARY.", "body": "Eyewear is more than what you see through. It is how you choose to see the world.", "imageAlt": "Editorial portrait wearing refined VYBERN-inspired eyewear" },
+    "philosophy": { "eyebrow": "THE PHILOSOPHY", "title": "A FRAME FOR YOUR POINT OF VIEW.", "body": "We see eyewear as an intentional part of personal expression: considered in proportion, confident in character and made to live beyond a passing moment.", "imageAlt": "Champagne-gold optical frame on sculptural stone" },
+    "design": { "eyebrow": "THE ART OF DESIGN", "title": "FORM, MATERIAL, LIGHT.", "body": "Every line begins with the relationship between a face, a silhouette and the light it meets. Our visual language favours clarity, tactility and enduring proportion.", "imageAlt": "Conceptual eyewear design desk with sketches and materials" },
+    "details": { "eyebrow": "EVERY DETAIL MATTERS", "title": "THE QUIET WORK OF PRECISION.", "body": "Bridges, hinges, rims and finishes are where a frame earns its presence. We explore these details as a visual study, without making claims beyond the product itself.", "imageAlt": "Macro detail of acetate eyewear hinge and metal temple" },
+    "perspective": { "eyebrow": "A DIFFERENT PERSPECTIVE", "title": "WHAT YOU WEAR CAN CHANGE THE WAY YOU ARRIVE.", "body": "A frame does not define a person. It can, however, give a familiar expression a new line, a new balance and a little more intention.", "imageAlt": "Fashion editorial portrait wearing dark optical eyewear" },
+    "technology": { "eyebrow": "DESIGN MEETS TECHNOLOGY", "title": "MADE TO BE EXPLORED.", "body": "VYBERN is building thoughtful digital ways to discover a frame. Virtual Try-On remains an evolving experience, designed to help you explore rather than promise a certified physical fit.", "imageAlt": "Conceptual eyewear transitioning from wireframe to finished frame" },
+    "closing": { "eyebrow": "DISCOVER YOUR PERSPECTIVE", "title": "FIND THE FRAME THAT FEELS LIKE YOURS.", "body": "Explore the collection and make space for a different point of view.", "actionsLabel": "Explore VYBERN collections", "explore": "Explore the collection", "optical": "Discover optical frames", "sunglasses": "Discover sunglasses", "imageAlt": "Luxury eyewear on a stone pedestal" }
+  },
+  "Search": {
+    "eyebrow": "VYBERN SEARCH", "close": "Close search", "inputLabel": "Search the VYBERN catalogue", "placeholder": "Find your frame", "submit": "Search", "loading": "Searching the collection…", "error": "Search is unavailable right now. Please try again.", "empty": "No considered matches yet.", "resultsLabel": "Search suggestions", "suggestions": "Suggested frames", "viewAll": "View all results", "recent": "Recent searches", "recentEmpty": "Your recent searches will appear here.", "clear": "Clear", "discover": "Explore by material or silhouette", "suggestionTerms": { "valentino": "Valentino", "titanium": "Titanium", "tortoiseshell": "Tortoiseshell", "optical": "Optical glasses" }, "pageEyebrow": "SEARCH RESULTS", "pageTitle": "YOUR SEARCH, CONSIDERED.", "resultCount": "{count, plural, =0 {No results} one {# result} other {# results}} for “{query}”", "queryMissing": "Enter a search term to explore the collection.", "viewProduct": "View {name}", "productImage": "Product image"
+  },
+  "Collections": {
+    "metadata": { "title": "Collections", "description": "Curated eyewear perspectives from VYBERN." },
+    "hero": { "eyebrow": "VYBERN EYEWEAR", "title": "THE COLLECTIONS", "body": "Distinct by design. Defined by perspective.", "explore": "Explore collections", "imageAlt": "Sculptural VYBERN-inspired eyewear in a dark stone gallery" },
+    "explorer": { "eyebrow": "CURATED PERSPECTIVES", "title": "DISCOVER A POINT OF VIEW.", "intro": "These are editorial ways to explore the current VYBERN catalogue, not separate inventory collections.", "navigationLabel": "Collection perspectives", "discover": "Discover the edit" },
+    "perspectives": { "timeless": { "title": "TIMELESS ESSENTIALS", "body": "Fine proportions and quiet warmth for an everyday point of view.", "imageAlt": "Champagne-gold optical frame in a sunlit stone interior" }, "acetate": { "title": "SCULPTURAL ACETATE", "body": "Expressive volume, rich depth and a silhouette that holds the room.", "imageAlt": "Tortoiseshell acetate frame on dark marble" }, "metals": { "title": "REFINED METALS", "body": "Lightness, clarity and a precisely drawn line.", "imageAlt": "Brushed silver metal frame in charcoal architecture" }, "bold": { "title": "BOLD PERSPECTIVES", "body": "Confident geometry for a more decisive arrival.", "imageAlt": "Fashion portrait in bold black eyewear" } },
+    "signatures": { "eyebrow": "SIGNATURE DESIGNS", "title": "THREE WAYS TO MAKE A LINE YOUR OWN.", "aurelio": "Champagne metal", "valentino": "Midnight acetate", "vittoria": "Espresso expression" },
+    "signatureImageAlt": "{name} VYBERN demo eyewear model", "styles": { "eyebrow": "DISCOVER YOUR STYLE", "title": "START WITH THE FEELING.", "label": "EXPLORE" },
+    "closing": { "eyebrow": "FIND YOUR PERSPECTIVE", "title": "THE NEXT FRAME IS WAITING.", "action": "Explore all eyewear", "imageAlt": "Two luxury optical frames on stone pedestals" }
   },
   "ServicePages": {
     "requestLabel": "SERVICE REQUEST",
@@ -555,5 +596,28 @@
         "help": "I need assistance"
       }
     }
-  }
+  },
+  "Boutique": {
+    "hero": {"eyebrow":"VYBERN EYEWEAR","title":"A QUIETER WAY TO DISCOVER A FRAME.","body":"An editorial look at personal styling, considered fitting and the details that give a frame its character.","alt":"Warm, editorial eyewear boutique interior"},
+    "intro": {"eyebrow":"THE BOUTIQUE EXPERIENCE","title":"CONSIDERED, WITHOUT THE RUSH.","body":"A boutique experience is a moment to look closely: at silhouette, balance and the materials that meet the light."},
+    "consultation": {"eyebrow":"PERSONAL PERSPECTIVE","title":"A CLOSER LOOK AT EVERY DETAIL.","body":"Explore a frame in a calm, tactile setting and take time with the proportions that feel most like you.","alt":"A styling consultation with an eyewear frame"},
+    "styling": {"title":"PERSONAL STYLING","body":"A considered conversation around shape, tone and everyday character."},
+    "fitting": {"title":"FRAME FITTING","body":"A closer look at comfort, balance and the way a frame sits."},
+    "craft": {"title":"CRAFT & DETAIL","body":"Materials, hinges and finishes deserve more than a passing glance."},
+    "action":"EXPLORE THE COLLECTION"
+  },
+  "EyewearCare": {
+    "hero": {"eyebrow":"VYBERN EYEWEAR","title":"CARE, CONSIDERED.","body":"A practical ritual for keeping the frame you reach for every day clear, comfortable and protected.","alt":"Eyewear care essentials on dark stone"},
+    "intro": {"eyebrow":"THE EVERYDAY RITUAL","title":"A LITTLE CARE GOES A LONG WAY.","body":"The right habits protect lenses, preserve finishes and keep a favourite frame ready for the next day."},
+    "ritual": {"eyebrow":"CLEANING, STEP BY STEP","title":"A GENTLER WAY TO CLEAN.","alt":"Hands carefully cleaning eyeglasses with a microfibre cloth"},
+    "steps": {"hands":"Wash and dry your hands before handling the frame.","rinse":"Rinse lenses under a gentle stream of lukewarm water to remove loose particles.","clean":"Apply a cleaner intended for optical lenses, following its label, then clean gently.","dry":"Use a clean microfibre cloth, moving lightly without pressure."},
+    "materials": {"eyebrow":"MATERIALS & DETAILS","title":"CARE FOR WHAT MAKES IT YOURS."},
+    "topics": {"handling":{"title":"FRAME HANDLING","body":"Use both hands to put a frame on or take it off, and avoid touching the lenses."},"storage":{"title":"SAFE STORAGE","body":"Keep eyewear in its protective case when it is not being worn, never lenses-down."},"acetate":{"title":"ACETATE","body":"Wipe gently with a clean cloth and keep acetate away from sustained heat."},"metal":{"title":"METAL & TITANIUM","body":"Dry the frame after moisture and never force a hinge or temple into position."},"lenses":{"title":"LENSES & COATINGS","body":"Avoid household glass cleaners, paper tissues and any abrasive cloth."}},
+    "do": {"title":"DO","body":"Rinse first, use a clean microfibre cloth and store your frame in its protective case."},
+    "dont": {"title":"DON’T","body":"Leave eyewear in high heat, place lenses face-down or use harsh household chemicals."},
+    "faq": {"eyebrow":"CARE QUESTIONS","title":"THE USEFUL DETAILS.","items":{"cleaner":{"q":"Can I use household glass cleaner?","a":"No. Use a cleaner specifically intended for eyewear and follow its instructions."},"heat":{"q":"Can I leave my frame in a hot car?","a":"Avoid sustained heat. It can affect frame materials, lens coatings and fit."},"service":{"q":"When should I seek professional adjustment?","a":"If a frame becomes uneven, loose or uncomfortable, ask an optical professional to assess it."}}},
+    "closing": {"eyebrow":"THE FINISHING TOUCH","title":"COMPLETE YOUR CARE RITUAL.","action":"EXPLORE ACCESSORIES"}
+  },
+  "Footer": {"statement":"Designed to be different. A new perspective on eyewear.","region":"Storefront region","explore":"Explore VYBERN","services":"Client services","about":"About VYBERN","legal":"Legal & privacy","follow":"Follow the world of VYBERN","payments":"Payment methods","paymentPreview":"Development preview only — not an acceptance statement.","rights":"All rights reserved.","privacy":"Privacy","terms":"Terms","cookieSettings":"Cookie settings","optical":"Optical eyewear","sunglasses":"Sunglasses","collections":"Our collections","accessories":"Accessories","virtualTryOn":"Virtual try-on","story":"Our story","eyewearCare":"Eyewear care","boutique":"Find our boutique","account":"My account","eyeExam":"Eye examination","lensUpgrade":"Lens upgrade"},
+  "Wishlist": {"eyebrow":"SAVED FOR LATER","title":"YOUR WISHLIST.","description":"A considered selection of frames and details you want to revisit.","viewProduct":"View {name}","available":"Available","soldOut":"Sold out","remove":"Remove {name} from wishlist","removeAction":"Remove","removedFromWishlistToast":"{name} removed from your wishlist.","addToBag":"Add to Bag","emptyTitle":"Your wishlist is empty","emptyBody":"Save a frame or accessory to keep it close for later.","continueShopping":"Continue shopping"}
 }

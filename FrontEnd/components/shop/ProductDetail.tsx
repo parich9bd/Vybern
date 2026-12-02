@@ -32,11 +32,11 @@ export function ProductDetail() {
   const availableVariants = product.variants.filter((variant) => variant.available);
   const lowestPrice = availableVariants.reduce((lowest, variant) => Math.min(lowest, variant.price.amountMinor), product.price.amountMinor);
 
-  return <main className={styles.page} dir={locale === 'fa' ? 'rtl' : 'ltr'}>
-    <Link className={styles.back} href={`/${locale}/shop`}>{t('backToCollection')}</Link>
+  return <main className={styles.page} dir="ltr">
+    <Link className={styles.back} dir={locale === 'fa' ? 'rtl' : 'ltr'} href={`/${locale}/shop`}>{t('backToCollection')}</Link>
     <article className={styles.product}>
       <div className={styles.image}>{image ? <Image alt={image.altText?.[locale as 'en' | 'fa' | 'de'] ?? image.alt ?? product.name ?? ''} fill sizes="(max-width: 760px) 100vw, 50vw" src={productImageUrl(image.url)} unoptimized /> : <span>{t('imageUnavailable')}</span>}</div>
-      <div className={styles.content}><p>{product.category.name ?? product.category.slug}</p><h1>{product.name ?? t('untitledProduct')}</h1>{product.description && <div className={styles.description}>{product.description}</div>}<strong>{formatPrice(lowestPrice, product.price.currency, locale)}</strong>{product.variants.length > 0 && <section><h2>{t('availableVariants')}</h2><ul>{product.variants.map((variant) => <li key={variant.sku}><span>{variant.colour ?? variant.name}</span><span>{formatPrice(variant.price.amountMinor, variant.price.currency, locale)}</span><em>{variant.available ? t('available') : t('soldOut')}</em></li>)}</ul></section>}</div>
+      <div className={styles.content} dir={locale === 'fa' ? 'rtl' : 'ltr'}><p>{product.category.name ?? product.category.slug}</p><h1>{product.name ?? t('untitledProduct')}</h1>{product.description && <div className={styles.description}>{product.description}</div>}<strong>{formatPrice(lowestPrice, product.price.currency, locale)}</strong>{product.variants.length > 0 && <section><h2>{t('availableVariants')}</h2><ul>{product.variants.map((variant) => <li key={variant.sku}><span>{variant.colour ?? variant.name}</span><span>{formatPrice(variant.price.amountMinor, variant.price.currency, locale)}</span><em>{variant.available ? t('available') : t('soldOut')}</em></li>)}</ul></section>}</div>
     </article>
   </main>;
 }

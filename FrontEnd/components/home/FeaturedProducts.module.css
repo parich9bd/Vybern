@@ -3,14 +3,13 @@
   color: var(--foreground);
   padding: clamp(4.5rem, 8vw, 7.5rem) clamp(1.25rem, 6vw, 7rem) clamp(5rem, 8vw, 7rem);
 }
-
 .header {
   display: grid;
   gap: 0.7rem;
-  justify-items: start;
+  justify-items: center;
   margin: 0 auto clamp(2.25rem, 4vw, 3.5rem);
   max-inline-size: 42rem;
-  text-align: start;
+  text-align: center;
 }
 
 .header p,
@@ -193,27 +192,21 @@ html[data-theme='light'] .card {
   animation: discount-label-reveal 180ms ease 1000ms forwards;
 }
 
-.wishlistTab {
+.cardActions {
   align-items: center;
-  --tab-concave-radius: clamp(1.15rem, 1.8vw, 1.5rem);
-  background: #f7f0e6;
-  border-radius: 0 0 clamp(1.15rem, 1.8vw, 1.5rem) clamp(1.15rem, 1.8vw, 1.5rem);
+  bottom: 0.85rem;
   display: flex;
-  height: clamp(3rem, 4vw, 3.625rem);
-  justify-content: center;
-  -webkit-mask-image: radial-gradient(circle var(--tab-concave-radius) at 0 0, transparent calc(var(--tab-concave-radius) - 1px), #000 var(--tab-concave-radius));
-  mask-image: radial-gradient(circle var(--tab-concave-radius) at 0 0, transparent calc(var(--tab-concave-radius) - 1px), #000 var(--tab-concave-radius));
+  direction: ltr;
+  gap: 0.625rem;
   position: absolute;
-  right: 0;
-  top: 100%;
-  width: clamp(5.125rem, 6.7vw, 6rem);
+  right: 0.85rem;
   z-index: 3;
 }
 
 .wishlist {
   align-items: center;
-  background: transparent;
-  border: 1px solid transparent;
+  background: #f7f0e6;
+  border: 1px solid color-mix(in srgb, var(--accent) 52%, #d8c5a4);
   border-radius: 50%;
   color: var(--accent);
   cursor: pointer;
@@ -221,37 +214,40 @@ html[data-theme='light'] .card {
   height: 2.75rem;
   justify-content: center;
   position: relative;
-  transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+  transition: background 250ms ease, border-color 250ms ease, color 250ms ease, transform 250ms ease;
   width: 2.75rem;
   z-index: 2;
 }
 
 .tryOn {
   align-items: center;
-  background: transparent;
-  border: 1px solid transparent;
+  background: #f7f0e6;
+  border: 1px solid color-mix(in srgb, var(--accent) 52%, #d8c5a4);
   border-radius: 50%;
   color: var(--accent);
+  cursor: pointer;
   display: inline-flex;
   height: 2.75rem;
   justify-content: center;
-  transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+  transition: background 250ms ease, border-color 250ms ease, color 250ms ease, transform 250ms ease;
   width: 2.75rem;
 }
 
-.tryOn:hover, .tryOn:focus-visible { background: color-mix(in srgb, var(--accent) 14%, transparent); border-color: color-mix(in srgb, var(--accent) 34%, transparent); transform: scale(1.05); }
-.tryOn svg { height: 1.05rem; width: 1.05rem; }
+.tryOn:hover, .tryOn:focus-visible { background: color-mix(in srgb, var(--accent) 12%, #f7f0e6); border-color: var(--accent); transform: translateY(-1px); }
+.tryOn:active, .wishlist:active { transform: translateY(0) scale(.96); }
+.tryOn svg { height: 1.25rem; width: 1.25rem; }
 
 .wishlist:hover,
 .wishlist:focus-visible {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
-  transform: scale(1.05);
+  background: color-mix(in srgb, var(--accent) 12%, #f7f0e6);
+  border-color: var(--accent);
+  transform: translateY(-1px);
 }
 
 .wishlist[aria-pressed='true'] { color: #681f32; }
 
 .wishlist:focus-visible,
+.tryOn:focus-visible,
 .swatch:focus-visible,
 .ratingButton:focus-visible,
 .purchaseAction:focus-visible,
@@ -261,7 +257,7 @@ html[data-theme='light'] .card {
 }
 
 .wishlist svg {
-  height: 1.05rem;
+  height: 1.25rem;
   stroke: currentColor;
   stroke-width: 1.65;
   width: 1.05rem;
@@ -272,7 +268,7 @@ html[data-theme='light'] .card {
   flex: 1;
   flex-direction: column;
   min-inline-size: 0;
-  padding: clamp(3.9rem, 5vw, 4.65rem) clamp(1rem, 1.7vw, 1.35rem) clamp(1rem, 1.7vw, 1.35rem);
+  padding: clamp(1rem, 1.7vw, 1.35rem);
   position: relative;
 }
 
@@ -575,7 +571,7 @@ html[dir='rtl'] .purchaseActionActive { letter-spacing: 0; }
   .grid { gap: 0.75rem; }
   .card { border-radius: 0.65rem; }
   .image { border-radius: 0.59rem 0.59rem 0 0; }
-  .meta { padding: 3.5rem 0.85rem 0.85rem; }
+  .meta { padding: 0.85rem; }
   .meta h3 { font-size: 1.16rem; }
   .meta > p { font-size: 0.58rem; }
   .swatches { gap: 0.35rem; margin-block: 0.75rem 0.35rem; }
@@ -588,8 +584,8 @@ html[dir='rtl'] .purchaseActionActive { letter-spacing: 0; }
   .purchaseAction { font-size: 0.65rem; letter-spacing: 0.06em; min-block-size: 3rem; padding-inline: 0.3rem; }
   .purchaseActionActive { min-block-size: 3rem; }
   .purchaseActionIcon { right: 0.7rem; }
-  .wishlistTab { --tab-concave-radius: 1rem; border-radius: 0 0 1rem 1rem; height: clamp(2.75rem, 10vw, 3rem); width: clamp(3.75rem, 16vw, 4.5rem); }
-  .wishlist { height: 2.75rem; width: 2.75rem; }
+  .cardActions { bottom: 0.65rem; gap: 0.625rem; right: 0.65rem; }
+  .wishlist, .tryOn { height: 2.75rem; width: 2.75rem; }
   .discountMeter { inline-size: clamp(1.625rem, 8vw, 2rem); left: 0.55rem; }
   .discountLabel { font-size: 0.46rem; inset-block-start: 0.13rem; padding: 0; }
   .discountOffer { font-size: 0.42rem; min-block-size: 1.05rem; padding: 0.16rem 0.4rem 0.16rem 0.32rem; }
@@ -603,6 +599,7 @@ html[dir='rtl'] .purchaseActionActive { letter-spacing: 0; }
   .primaryImage,
   .secondaryImage,
   .wishlist,
+  .tryOn,
   .swatch,
   .explore span { transition: none; }
   .discountFill { transform: scaleY(1); }

@@ -47,7 +47,71 @@ export type CanonicalModel = Readonly<{
     positions: Float32Array;
     indices: Uint32Array;
 }>;
+
+export type LensConfig = NonNullable<ProductManifest['lens']>;
 const DEG = Math.PI / 180;
+
+export function isLensMaterial(material: THREE.Material, materialNames: readonly string[] = []) {
+    const names = materialNames.map((name) => name.toLowerCase());
+    if (names.length > 0) return names.some((name) => material.name.toLowerCase().includes(name));
+    return material instanceof THREE.MeshPhysicalMaterial && material.transmission > 0
+        || /lens|glass/.test(material.name.toLowerCase());
+}
+
+export function createOpticalLensMaterial(original: THREE.MeshPhysicalMaterial, config?: LensConfig) {
+    const transmission = original.transmission;
+    const lens = new THREE.MeshPhysicalMaterial({
+        name: original.name,
+        color: config?.tint ?? original.color,
+        map: original.map,
+        normalMap: original.normalMap,
+        normalScale: original.normalScale,
+        roughnessMap: original.roughnessMap,
+        aoMap: original.aoMap,
+        alphaMap: original.alphaMap,
+        transparent: true,
+        opacity: config?.opacity ?? (transmission > 0 ? THREE.MathUtils.clamp(1 - transmission * .9, .08, .95) : original.opacity),
+        roughness: config?.roughness ?? Math.min(original.roughness, .08),
+        metalness: 0,
+        clearcoat: 1,
+        clearcoatRoughness: .03,
+        ior: original.ior || 1.5,
+        depthWrite: false,
+        side: THREE.FrontSide,
+        envMapIntensity: config?.reflection ?? 1,
+    });
+    if (original.iridescence > 0) {
+        lens.iridescence = original.iridescence;
+        lens.iridescenceIOR = original.iridescenceIOR;
+        lens.iridescenceThicknessMinimum = original.iridescenceThicknessMinimum;
+        lens.iridescenceThicknessMaximum = original.iridescenceThicknessMaximum;
+        lens.iridescenceMap = original.iridescenceMap;
+        lens.iridescenceThicknessMap = original.iridescenceThicknessMap;
+    }
+    return lens;
+}
+
+export function createLensReflectionMaterial(config?: LensConfig) {
+    return new THREE.MeshStandardMaterial({
+        color: 0x000000,
+        roughness: Math.min(config?.roughness ?? .04, .1),
+        metalness: 0,
+        transparent: true,
+        opacity: Math.min(.18, Math.max(.06, config?.opacity ?? .12)),
+        blending: THREE.CustomBlending,
+        blendEquation: THREE.AddEquation,
+        blendSrc: THREE.OneFactor,
+        blendDst: THREE.OneFactor,
+        // The transparent canvas is composited over the camera video. Reflection may add RGB,
+        // but must never make an otherwise-clear lens opaque by adding alpha.
+        blendEquationAlpha: THREE.AddEquation,
+        blendSrcAlpha: THREE.ZeroFactor,
+        blendDstAlpha: THREE.OneFactor,
+        depthWrite: false,
+        side: THREE.FrontSide,
+        envMapIntensity: (config?.reflection ?? 1) * 1.6,
+    });
+}
 export function parseCanonicalObj(text: string): CanonicalModel {
     const positions: number[] = [];
     const indices: number[] = [];
@@ -147,12 +211,15 @@ export class ProductAssets {
         const rotation = manifest.asset.rotationDeg ?? [0, 0, 0];
         model.rotation.set(rotation[0] * DEG, rotation[1] * DEG, rotation[2] * DEG, 'YXZ');
         model.userData.manifest = manifest;
-        this.applyLensMaterials(gltf.scene, manifest);
+        const lensMeshes = this.applyLensMaterials(gltf.scene, manifest);
         gltf.scene.traverse((node) => {
             if (!(node instanceof THREE.Mesh)) return;
             node.frustumCulled = false;
             node.renderOrder = this.isLensMesh(node, manifest) ? 2 : 1;
         });
+        if (manifest.lens?.reflectionLayer !== false) {
+            lensMeshes.forEach((mesh) => this.addLensReflectionLayer(mesh, manifest));
+        }
 
         const entry = { manifest, model };
         this.cache.set(manifestPath, entry);
@@ -160,21 +227,18 @@ export class ProductAssets {
     }
 
     private isLensMesh(node: THREE.Mesh, manifest: ProductManifest) {
-        const names = (manifest.lens?.materialNames ?? []).map((name) => name.toLowerCase());
+        const names = manifest.lens?.materialNames ?? [];
         const materials = Array.isArray(node.material) ? node.material : [node.material];
-        return materials.some((material) => names.length > 0
-            ? names.some((name) => material.name.toLowerCase().includes(name))
-            : /lens|glass/.test(material.name.toLowerCase()));
+        return materials.some((material) => isLensMaterial(material, names));
     }
     private applyLensMaterials(
         root: THREE.Object3D,
         manifest: ProductManifest
-    ) {
+    ): THREE.Mesh[] {
         const config = manifest.lens;
-        const names = (config?.materialNames ?? []).map(
-            (name) => name.toLowerCase()
-        );
+        const names = config?.materialNames ?? [];
 
+        const lensMeshes: THREE.Mesh[] = [];
         root.traverse((node) => {
             if (!(node instanceof THREE.Mesh)) return;
 
@@ -183,36 +247,27 @@ export class ProductAssets {
                 ? original
                 : [original];
 
+            let containsLens = false;
             const converted = materials.map((current) => {
-                const name = current.name.toLowerCase();
-
-                const isLens = names.length > 0
-                    ? names.some((item) => name.includes(item))
-                    : /lens|glass/.test(name);
-
-                if (!isLens) return current;
-
-                return new THREE.MeshPhysicalMaterial({
-                    name: current.name,
-                    color: config?.tint ?? current.color,
-                    map: current.map,
-                    transparent: true,
-                    opacity: this.renderMode === 'photorealistic' ? Math.min(config?.opacity ?? .12, .16) : config?.opacity ?? 0.55,
-                    roughness: this.renderMode === 'photorealistic' ? Math.max(config?.roughness ?? .04, .045) : config?.roughness ?? 0.04,
-                    metalness: 0,
-                    clearcoat: this.renderMode === 'photorealistic' ? .35 : 1,
-                    clearcoatRoughness: this.renderMode === 'photorealistic' ? .12 : .03,
-                    ior: this.renderMode === 'photorealistic' ? 1.52 : 1.5,
-                    depthWrite: false,
-                    side: THREE.FrontSide,
-                    envMapIntensity: config?.reflection ?? 1,
-                });
+                if (!isLensMaterial(current, names)) return current;
+                containsLens = true;
+                return createOpticalLensMaterial(current as THREE.MeshPhysicalMaterial, config);
             });
 
             node.material = Array.isArray(original)
                 ? converted
                 : converted[0];
+            if (containsLens) lensMeshes.push(node);
         });
+        return lensMeshes;
+    }
+    private addLensReflectionLayer(mesh: THREE.Mesh, manifest: ProductManifest) {
+        const reflection = createLensReflectionMaterial(manifest.lens);
+        const layer = new THREE.Mesh(mesh.geometry, reflection);
+        layer.name = '__vto_lens_reflection__';
+        layer.renderOrder = 3;
+        layer.frustumCulled = false;
+        mesh.add(layer);
     }
     dispose() { this.cache.forEach(({ model }) => model.traverse((o) => { if (o instanceof THREE.Mesh) {
         o.geometry.dispose();
