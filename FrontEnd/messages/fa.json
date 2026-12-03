@@ -4,6 +4,10 @@
     "description": "زیربنای سنجیده‌ای برای وایبِرن آی‌وِر."
   },
   "Admin": {
+    "backToStore": "بازگشت به فروشگاه",
+    "myAccount": "حساب من",
+    "signOut": "خروج",
+    "signingOut": "در حال خروج…",
     "control": "کنترل مدیریت",
     "dashboard": "داشبورد",
     "products": "محصولات",

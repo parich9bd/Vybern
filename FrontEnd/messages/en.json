@@ -4,6 +4,10 @@
     "description": "A considered foundation for VYBERN Eyewear."
   },
   "Admin": {
+    "backToStore": "Back to Store",
+    "myAccount": "My Account",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
     "control": "Admin Control",
     "dashboard": "Dashboard",
     "products": "Products",

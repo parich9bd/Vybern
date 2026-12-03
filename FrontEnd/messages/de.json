@@ -4,6 +4,10 @@
     "description": "Ein durchdachtes Fundament für VYBERN Eyewear."
   },
   "Admin": {
+    "backToStore": "Zurück zum Shop",
+    "myAccount": "Mein Konto",
+    "signOut": "Abmelden",
+    "signingOut": "Abmeldung…",
     "control": "Admin-Steuerung",
     "dashboard": "Dashboard",
     "products": "Produkte",
