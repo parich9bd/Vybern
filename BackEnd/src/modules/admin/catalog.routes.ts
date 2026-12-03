@@ -6,7 +6,7 @@ import { CatalogAdminService } from './catalog.service.js';
 import { createCategorySchema, createProductSchema, createVariantSchema, inventoryAdjustSchema, paramsSchema, updateCategorySchema, updateProductSchema, updateVariantSchema, variantParamsSchema } from './catalog.schemas.js';
 
 export async function catalogAdminRoutes(app: FastifyInstance): Promise<void> {
-  const catalog = new CatalogAdminService(app.prisma);
+  const catalog = new CatalogAdminService(app.prisma, app.mediaStorage);
   const audit = new AuditService(app.prisma);
 
   app.get('/admin/categories', { schema: { tags: ['Administration'], security: [{ cookieAuth: [] }] } }, async (request) => {

@@ -48,6 +48,7 @@ pnpm-debug.log*
 # Playwright E2E artefacts
 **/playwright-report/
 **/test-results/
+**/.next-e2e/
 **/.auth/
 
 # Database artefacts

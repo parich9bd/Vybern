@@ -23,7 +23,10 @@ async function publicRequest<T>(path: string, signal?: AbortSignal): Promise<T> 
 }
 
 export function productImageUrl(path: string): string {
-  return path.startsWith('http') || path.startsWith('/images/') ? path : `${apiBaseUrl}${path.startsWith('/') ? path : `/${path}`}`;
+  if (path.startsWith('http') || path.startsWith('/images/')) return path;
+  // ProductImage URLs are API-rooted (`/api/v1/media/...`), whereas apiBaseUrl
+  // already includes `/api/v1`. Join them to the backend origin, not the API base.
+  return `${new URL(apiBaseUrl).origin}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
 export function getCatalog(locale: string, category: string, sort: 'newest' | 'price_asc' | 'price_desc', page = 1, query?: string, signal?: AbortSignal): Promise<CatalogResult> {

@@ -1,6 +1,7 @@
 import { InventoryMovementType, Prisma, PrismaClient, ProductStatus } from '@prisma/client';
 import { AppError } from '../../lib/errors.js';
 import type { z } from 'zod';
+import type { MediaStorage } from '../media/media.storage.js';
 import type { createCategorySchema, createProductSchema, createVariantSchema, inventoryAdjustSchema, updateCategorySchema, updateProductSchema, updateVariantSchema } from './catalog.schemas.js';
 
 type CreateProduct = z.infer<typeof createProductSchema>;
@@ -9,7 +10,7 @@ type CreateVariant = z.infer<typeof createVariantSchema>;
 type UpdateVariant = z.infer<typeof updateVariantSchema>;
 
 export class CatalogAdminService {
-  constructor(private readonly prisma: PrismaClient) {}
+  constructor(private readonly prisma: PrismaClient, private readonly mediaStorage?: MediaStorage) {}
 
   async createCategory(input: z.infer<typeof createCategorySchema>) {
     return this.prisma.category.create({ data: { slug: input.slug, position: input.position, translations: { create: input.translations } } });
@@ -58,7 +59,7 @@ export class CatalogAdminService {
         include: {
           category: { select: { isActive: true } },
           translations: { select: { locale: true, name: true } },
-          images: { select: { id: true } },
+          images: { select: { id: true, mediaAsset: { select: { storageKey: true } } } },
           variants: { where: { isActive: true }, select: { id: true } },
         },
       });
@@ -66,6 +67,14 @@ export class CatalogAdminService {
       const locales = new Set(product.translations.filter((translation) => translation.name.trim()).map((translation) => translation.locale));
       if (!product.category.isActive || !['en', 'fa', 'de'].every((locale) => locales.has(locale)) || product.images.length === 0 || product.variants.length === 0) {
         throw new AppError(400, 'PRODUCT_NOT_READY_TO_PUBLISH', 'Products require an active category, English, Persian and German names, at least one image, and an active variant before publishing');
+      }
+      if (this.mediaStorage) {
+        const mediaStorage = this.mediaStorage;
+        try {
+          await Promise.all(product.images.flatMap((image) => image.mediaAsset ? [mediaStorage.read(image.mediaAsset.storageKey)] : []));
+        } catch {
+          throw new AppError(400, 'PRODUCT_IMAGE_UNAVAILABLE', 'Products cannot be published while an uploaded image is missing or inaccessible');
+        }
       }
     }
     const result = await this.prisma.product.updateMany({ where: { id }, data: { status } });

@@ -107,6 +107,14 @@ export async function mediaRoutes(app: FastifyInstance): Promise<void> {
   app.get('/media/:mediaId/content', { schema: { tags: ['Media'], summary: 'Serve media referenced by an active product' } }, async (request, reply) => {
     const { mediaId } = mediaParamsSchema.parse(request.params);
     const content = await service.contentForPublicProduct(mediaId);
-    return reply.type(content.contentType).header('cache-control', 'public, max-age=3600').send(content.contents);
+    // Product media is deliberately public once its product is active. The storefront is
+    // served from a separate origin in development (and may be on a CDN in production),
+    // so Helmet's default `same-origin` resource policy would make Chrome reject a valid
+    // image before it reaches the decoder.
+    return reply
+      .type(content.contentType)
+      .header('cache-control', 'public, max-age=3600')
+      .header('cross-origin-resource-policy', 'cross-origin')
+      .send(content.contents);
   });
 }

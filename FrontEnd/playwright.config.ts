@@ -34,7 +34,7 @@ export default defineConfig({
       url: `http://127.0.0.1:${frontendPort}/en`,
       reuseExistingServer: false,
       timeout: 60_000,
-      env: { NEXT_PUBLIC_API_URL: `http://127.0.0.1:${apiPort}/api/v1` },
+      env: { NEXT_PUBLIC_API_URL: `http://127.0.0.1:${apiPort}/api/v1`, NEXT_DIST_DIR: '.next-e2e' },
     },
   ],
 });

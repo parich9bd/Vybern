@@ -90,6 +90,10 @@ describe('Media library integration', () => {
     const reordered = await app.inject({ method: 'PATCH', url: `/api/v1/admin/products/${productId}/images/order`, headers: { cookie: cookie(), 'x-csrf-token': csrfToken }, payload: { imageIds: [secondImageId, firstImageId] } });
     expect(reordered.statusCode).toBe(200);
     expect(reordered.json().data[0].id).toBe(secondImageId);
+    const publicContent = await app.inject({ method: 'GET', url: `/api/v1/media/${firstMediaId}/content` });
+    expect(publicContent.statusCode).toBe(200);
+    expect(publicContent.headers['content-type']).toBe('image/png');
+    expect(publicContent.headers['cross-origin-resource-policy']).toBe('cross-origin');
     const protectedDeletion = await app.inject({ method: 'DELETE', url: `/api/v1/admin/media/${firstMediaId}`, headers: { cookie: cookie(), 'x-csrf-token': csrfToken } });
     expect(protectedDeletion.statusCode).toBe(409);
     const unusedPayload = multipart('unused.png', png(9));
