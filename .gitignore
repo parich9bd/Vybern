@@ -49,6 +49,7 @@ pnpm-debug.log*
 **/playwright-report/
 **/test-results/
 **/.next-e2e/
+ADMIN_PLATFORM_CHECKLIST.md
 **/.auth/
 
 # Database artefacts

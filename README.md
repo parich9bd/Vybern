@@ -2,7 +2,7 @@
 
 VYBERN EYEWEAR is an in-progress premium multilingual eyewear commerce platform. It combines a Fastify commerce API with a Next.js storefront for English, Persian, and German audiences. It includes an experimental browser-based virtual try-on proof of concept; it is not ready for production fitting decisions.
 
-The project is under active development and is not production-ready.
+The project is under active development and is not production-ready. The validated local test environment is not a production deployment or a substitute for operational review.
 
 ## Technology
 
@@ -37,12 +37,15 @@ Root-level research, audit and reference material is intentionally local-only. I
 
 ## Current implementation status
 
-### Implemented foundation
+### Commerce and administration platform
 
 - Fastify REST API foundation with health and readiness endpoints.
 - Multilingual public catalogue endpoints for products and categories.
 - Cookie-based OTP session authentication with CSRF protection for state-changing requests.
 - Cart, order, payment, shipping, discount, customer-address, media, settings and administration API modules.
+- A permission-protected administration platform for products, variants, inventory, categories, collections, promotions, orders, customers, payments, shipping, staff, reviews, support, reports, audit data, settings, CMS and marketing/newsletter operations.
+- Multilingual storefront CMS sections, collection management, review moderation and customer-support workflows.
+- Dashboard and reporting endpoints backed by persisted data, with range-aware operational metrics and CSV exports that neutralise spreadsheet formula values.
 - Prisma migrations, PostgreSQL/Redis local development configuration and OpenAPI documentation.
 - Next.js App Router storefront with locale routes for English (`en`), Persian (`fa`, RTL) and German (`de`).
 - Homepage, catalogue, product, account, search, services, boutique, care, collection and story routes.
@@ -51,18 +54,16 @@ Root-level research, audit and reference material is intentionally local-only. I
 - Prisma migrations and local PostgreSQL/Redis development configuration.
 - Unit and integration test suites, strict TypeScript, ESLint and production build scripts.
 
-### Experimental / incomplete
+### Production limitations and experimental functionality
 
 - The virtual try-on route uses camera access, MediaPipe face landmarks and Three.js frame assets. Its product assets and fit calibration are experimental and must not be presented as optical advice or a production fitting guarantee.
-- The product and commerce interfaces use the current frontend integration layer; production payment provider, fulfilment operations and deployment hardening remain incomplete.
+- Payments use the configured mock provider in local and E2E environments. A production payment provider, credentials, webhook verification and operational reconciliation are still required.
+- Newsletter subscriptions and campaigns are persisted, but delivery, open and click processing require a configured external email provider; they are intentionally not simulated as production delivery.
+- Fulfilment operations and deployment runbooks still require an operator-owned production process.
 
-### Planned
+### Validation status
 
-- Cinematic Hero and scroll experience.
-- Product catalogue and product-detail interface.
-- Authentication, cart and checkout user interfaces.
-- Payment and order status frontend integration.
-- End-to-end tests, performance work and deployment configuration.
+The local release workflow has passed backend tests, frontend tests, production builds and serial desktop/mobile Playwright matrices against an isolated `vybern_test` database. This does not constitute visual sign-off, security certification or production deployment.
 
 ## Backend API
 
@@ -128,6 +129,7 @@ Useful backend checks:
 npm run typecheck
 npm run lint
 npm test
+npm run build
 ```
 
 ### Frontend
@@ -170,6 +172,13 @@ The E2E runner requires a locally installed Google Chrome and validates both
 desktop and iPhone-sized projects. Do not point `E2E_DATABASE_URL` at a shared,
 development or production database. Playwright reports, traces, screenshots and
 temporary media are deliberately ignored by Git.
+
+For deterministic release verification, run the projects serially after setting the guarded test URL:
+
+```bash
+npx playwright test --project=desktop --workers=1
+npx playwright test --project=mobile --workers=1
+```
 
 `npm run build` uses the supported Webpack compiler for Next.js production builds. Start the resulting production server with:
 
