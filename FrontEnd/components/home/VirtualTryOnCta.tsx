@@ -7,6 +7,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Link } from '@/i18n/navigation';
 import styles from './VirtualTryOnCta.module.css';
+import { useStorefrontCms } from '@/lib/storefront-cms';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -14,6 +15,7 @@ export function VirtualTryOnCta() {
   const t = useTranslations('VirtualTryOn');
   const locale = useLocale();
   const sectionRef = useRef<HTMLElement>(null);
+  const { section: cms } = useStorefrontCms(locale, 'home.virtual-try-on');
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -44,9 +46,9 @@ export function VirtualTryOnCta() {
     </div>
     <div className={styles.light} aria-hidden="true" />
     <div className={styles.copy} data-vto-copy dir={locale === 'fa' ? 'rtl' : 'ltr'}>
-      <p>{t('ctaEyebrow')}</p>
-      <h2 id="virtual-try-on-cta-title"><span>{t('ctaTitleFirst')}</span><span>{t('ctaTitleSecond')}</span></h2>
-      <Link href="/virtual-try-on"><span>{t('ctaAction')}</span> <b aria-hidden="true">→</b></Link>
+      <p>{cms?.ctaLabel ?? t('ctaEyebrow')}</p>
+      <h2 id="virtual-try-on-cta-title"><span>{cms?.heading ?? t('ctaTitleFirst')}</span><span>{cms?.body ?? t('ctaTitleSecond')}</span></h2>
+      <Link href={cms?.ctaHref ?? '/virtual-try-on'}><span>{cms?.ctaLabel ?? t('ctaAction')}</span> <b aria-hidden="true">→</b></Link>
     </div>
   </section>;
 }

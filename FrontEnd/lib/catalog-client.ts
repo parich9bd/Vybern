@@ -12,6 +12,10 @@ export type CatalogProduct = Readonly<{
 }>;
 
 export type CatalogCategory = Readonly<{ slug: string; name: string | null }>;
+export type ProductReview = Readonly<{ id: string; rating: number; title: string | null; body: string; verifiedPurchase: boolean; authorName: string; createdAt: string }>;
+export type ProductReviewResult = Readonly<{ data: ProductReview[]; meta: { page: number; limit: number; total: number; totalPages: number; averageRating: number | null } }>;
+export type StorefrontCollection = Readonly<{ slug: string; name: string | null; description: string | null; coverImageUrl: string | null; products: Array<{ slug: string; name: string | null; imageUrl: string | null }> }>;
+export type StorefrontCmsSection = Readonly<{ key: string; imageUrl: string | null; heading: string | null; body: string | null; ctaLabel: string | null; ctaHref: string | null; seoTitle: string | null; seoDescription: string | null }>;
 export type CatalogResult = Readonly<{ data: CatalogProduct[]; meta: { page: number; limit: number; total: number; totalPages: number; source?: 'catalog' | 'demo' } }>;
 
 const apiBaseUrl = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api/v1').replace(/\/$/, '');
@@ -50,6 +54,15 @@ export function getCatalogCategories(locale: string): Promise<{ data: CatalogCat
   return publicRequest<{ data: CatalogCategory[] }>(`/categories?locale=${encodeURIComponent(locale)}`);
 }
 
+export function getStorefrontCollections(locale: string, signal?: AbortSignal): Promise<{ data: StorefrontCollection[] }> {
+  return publicRequest<{ data: StorefrontCollection[] }>(`/collections?locale=${encodeURIComponent(locale)}`, signal);
+}
+export function getStorefrontCms(locale: string): Promise<{ data: StorefrontCmsSection[] }> { return publicRequest('/cms?locale=' + encodeURIComponent(locale)); }
+
 export function getProduct(slug: string, locale: string): Promise<{ data: CatalogProduct }> {
   return publicRequest<{ data: CatalogProduct }>(`/products/${encodeURIComponent(slug)}?locale=${encodeURIComponent(locale)}`);
+}
+
+export function getProductReviews(slug: string, signal?: AbortSignal): Promise<ProductReviewResult> {
+  return publicRequest<ProductReviewResult>(`/products/${encodeURIComponent(slug)}/reviews`, signal);
 }

@@ -13,6 +13,7 @@ import { useWishlist } from '@/lib/wishlist';
 import { useToast } from '@/components/toast/ToastProvider';
 import { BagIcon, CheckIcon } from '@/components/layout/icons';
 import styles from './AccessoriesShowcase.module.css';
+import { useStorefrontCms } from '@/lib/storefront-cms';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -93,6 +94,7 @@ export function AccessoriesShowcase({ limit = 2 }: AccessoriesShowcaseProps) {
   const root = useRef<HTMLElement>(null);
   const [products, setProducts] = useState<CatalogProduct[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const { section: cms } = useStorefrontCms(locale, 'home.accessories');
   const cards: Accessory[] = products.length ? realAccessories(products, locale) : demoAccessories.map((item) => ({ ...item, name: t(`products.${item.key satisfies DemoAccessoryKey}.name`), description: t(`products.${item.key satisfies DemoAccessoryKey}.description`), imagePosition: 'center', demo: true, variants: item.variants.map((variant) => ({ ...variant, label: t(`colours.${variant.colour satisfies DemoAccessoryColour}`) })) }));
   const visibleCards = cards.slice(0, limit);
 
@@ -127,16 +129,16 @@ export function AccessoriesShowcase({ limit = 2 }: AccessoriesShowcaseProps) {
     <div className={styles.composition}>
       <div className={styles.shopArea} dir={locale === 'fa' ? 'rtl' : 'ltr'}>
         <header className={styles.heading} data-accessories-heading>
-          <p>{t('eyebrow')}</p><h2 id="accessories-showcase-title">{t('title')}</h2><span>{t('description')}</span>
+          <p>{cms?.ctaLabel ?? t('eyebrow')}</p><h2 id="accessories-showcase-title">{cms?.heading ?? t('title')}</h2><span>{cms?.body ?? t('description')}</span>
           {products.length === 0 && state === 'ready' && <small>{t('previewCollection')}</small>}
         </header>
         <div className={styles.grid} aria-busy={state === 'loading'}>{visibleCards.map((accessory) => <AccessoryCard accessory={accessory} key={accessory.id} locale={locale} />)}</div>
-        <Link className={styles.exploreMore} href={`/${locale}/shop?category=accessories`}>
-          <span>{t('exploreMore')}</span><span aria-hidden="true" className={styles.exploreArrow}>↗</span>
+        <Link className={styles.exploreMore} href={cms?.ctaHref ?? `/${locale}/shop?category=accessories`}>
+          <span>{cms?.ctaLabel ?? t('exploreMore')}</span><span aria-hidden="true" className={styles.exploreArrow}>↗</span>
         </Link>
       </div>
       <figure className={styles.capsuleArea} data-accessories-capsule dir={locale === 'fa' ? 'rtl' : 'ltr'}>
-        <div className={styles.capsule}><Image alt={t('campaignImageAlt')} fill sizes="(max-width: 760px) 72vw, 30vw" src="/images/accessories/campaign.webp" /></div>
+        <div className={styles.capsule}><Image alt={cms?.heading ?? t('campaignImageAlt')} fill sizes="(max-width: 760px) 72vw, 30vw" src={cms?.imageUrl ?? "/images/accessories/campaign.webp"} unoptimized={Boolean(cms?.imageUrl)} /></div>
         <figcaption className={styles.capsuleCaption}>{t('imageCaption')}</figcaption>
       </figure>
     </div>

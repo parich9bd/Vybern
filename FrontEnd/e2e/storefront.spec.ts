@@ -9,17 +9,36 @@ test('OTP login persists, logout clears the session, and non-admin access is den
   await expect(page.getByRole('button', { name: 'Account menu' })).toBeVisible();
   await page.goto('/en/admin/products');
   await expect(page.getByText(/administrative access is required/i)).toBeVisible();
-  await page.getByRole('button', { name: /my account|account/i }).click();
-  await page.getByRole('button', { name: /sign out|logout/i }).click();
+  await page.goto('/en/account');
+  await expect(page.getByRole('button', { name: 'Account menu' })).toBeVisible();
+  const accountMenu = page.getByRole('button', { name: 'Account menu' });
+  await accountMenu.focus();
+  await page.keyboard.press('Enter');
+  await expect(accountMenu).toHaveAttribute('aria-expanded', 'true');
+  const signOut = page.getByRole('menuitem', { name: /log ?out|sign out/i });
+  await expect(signOut).toBeVisible();
+  await signOut.focus();
+  await expect(signOut).toBeFocused();
+  const logoutResponse = page.waitForResponse((response) => response.url().endsWith('/auth/logout') && response.request().method() === 'POST');
+  await page.keyboard.press('Enter');
+  const response = await logoutResponse;
+  expect(response.request().headers()['x-csrf-token']).toBeTruthy();
+  expect(response.status()).toBe(204);
+  await expect(page.getByRole('button', { name: 'My account', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Account menu' })).toBeHidden();
+  await expect.poll(() => page.evaluate(async () => (await fetch('http://127.0.0.1:3101/api/v1/auth/me', { credentials: 'include' })).status)).toBe(401);
+  await page.goto('/en/account');
+  await expect(page.getByText(/could not load your account/i)).toBeVisible();
   await page.goto('/en/admin/products');
-  await expect(page.getByText(/sign in required/i)).toBeVisible();
+  await expect(page.getByText(/sign in to continue/i)).toBeVisible();
 });
 
 test('admin product form supports translated draft creation, image preview and publication', async ({ page }) => {
   await page.goto('/en');
   await dismissRegionWelcome(page);
-  await signInWithDevelopmentOtp(page, '+989100000001');
+  await signInWithDevelopmentOtp(page, '+989100000008');
   await page.goto('/en/admin/products');
+  await page.getByRole('link', { name: 'Create product' }).click();
   await expect(page.getByRole('heading', { name: 'Create product' })).toBeVisible();
   const suffix = Date.now().toString(36);
   await page.getByLabel('English name').fill(`E2E Frame ${suffix}`);
@@ -48,7 +67,7 @@ test('admin product form supports translated draft creation, image preview and p
 test('admin utility navigation returns to the localised storefront and signs out securely', async ({ page }) => {
   await page.goto('/de');
   await dismissRegionWelcome(page);
-  await signInWithDevelopmentOtp(page, '+989100000001');
+  await signInWithDevelopmentOtp(page, '+989100000009');
   await page.goto('/de/admin');
   await expect(page.getByRole('link', { name: 'Zurück zum Shop' }).first()).toBeVisible();
   await page.getByRole('link', { name: 'Zurück zum Shop' }).first().click();

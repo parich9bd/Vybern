@@ -1,9 +1,10 @@
 'use client';
 
 import Image from 'next/image';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import { getStorefrontCollections, productImageUrl, type StorefrontCollection } from '@/lib/catalog-client';
 import styles from './CollectionsExperience.module.css';
 
 type Perspective = Readonly<{ key: 'timeless' | 'acetate' | 'metals' | 'bold'; image: string; editorial: string; query: string }>;
@@ -23,7 +24,11 @@ export function CollectionsExperience() {
   const t = useTranslations('Collections');
   const locale = useLocale();
   const [activeIndex, setActiveIndex] = useState(0);
-  const active = perspectives[activeIndex] as Perspective;
+  const [persisted, setPersisted] = useState<StorefrontCollection[]>([]);
+  useEffect(() => { const controller = new AbortController(); void getStorefrontCollections(locale, controller.signal).then((response) => { setPersisted(response.data); setActiveIndex(0); }).catch(() => { /* The established editorial experience remains available if the API is offline. */ }); return () => controller.abort(); }, [locale]);
+  const collectionMode = persisted.length > 0;
+  const activeCollection = persisted[activeIndex];
+  const active = perspectives[activeIndex % perspectives.length] as Perspective;
   return <main className={styles.page} dir="ltr">
     <section className={styles.hero}>
       <Image alt={t('hero.imageAlt')} fill priority sizes="100vw" src="/images/collections/hero-collections.webp" />
@@ -35,14 +40,16 @@ export function CollectionsExperience() {
       <header><p>{t('explorer.eyebrow')}</p><h2 id="explorer-heading">{t('explorer.title')}</h2><span>{t('explorer.intro')}</span></header>
       <div className={styles.explorerGrid}>
         <div aria-label={t('explorer.navigationLabel')} className={styles.selector} role="tablist">
-          {perspectives.map((item, index) => <button aria-controls={`perspective-${item.key}`} aria-selected={activeIndex === index} className={activeIndex === index ? styles.selectorActive : undefined} id={`perspective-tab-${item.key}`} key={item.key} onClick={() => setActiveIndex(index)} onFocus={() => setActiveIndex(index)} onMouseEnter={() => setActiveIndex(index)} role="tab" type="button"><span>{String(index + 1).padStart(2, '0')}</span>{t(`perspectives.${item.key}.title`)}</button>)}
+          {(collectionMode ? persisted : perspectives).map((item, index) => <button aria-controls={`perspective-${collectionMode ? (item as StorefrontCollection).slug : (item as Perspective).key}`} aria-selected={activeIndex === index} className={activeIndex === index ? styles.selectorActive : undefined} id={`perspective-tab-${collectionMode ? (item as StorefrontCollection).slug : (item as Perspective).key}`} key={collectionMode ? (item as StorefrontCollection).slug : (item as Perspective).key} onClick={() => setActiveIndex(index)} onFocus={() => setActiveIndex(index)} onMouseEnter={() => setActiveIndex(index)} role="tab" type="button"><span>{String(index + 1).padStart(2, '0')}</span>{collectionMode ? ((item as StorefrontCollection).name ?? (item as StorefrontCollection).slug) : t(`perspectives.${(item as Perspective).key}.title`)}</button>)}
         </div>
-        <div className={styles.campaign} id={`perspective-${active.key}`} role="tabpanel">
-          {perspectives.map((item, index) => <div aria-hidden={activeIndex !== index} className={activeIndex === index ? styles.campaignActive : styles.campaignImage} key={item.key}><Image alt={activeIndex === index ? t(`perspectives.${item.key}.imageAlt`) : ''} fill sizes="(max-width: 820px) 100vw, 64vw" src={item.image} /></div>)}
-          <div className={styles.campaignCopy} dir={locale === 'fa' ? 'rtl' : 'ltr'}><p>{String(activeIndex + 1).padStart(2, '0')} / 04</p><h3>{t(`perspectives.${active.key}.title`)}</h3><span>{t(`perspectives.${active.key}.body`)}</span><Link href={`/shop?q=${active.query}`}>{t('explorer.discover')} <b aria-hidden="true">↗</b></Link></div>
+        <div className={styles.campaign} id={`perspective-${collectionMode ? activeCollection?.slug : active.key}`} role="tabpanel">
+          {collectionMode ? persisted.map((item, index) => <div aria-hidden={activeIndex !== index} className={activeIndex === index ? styles.campaignActive : styles.campaignImage} key={item.slug}>{(item.coverImageUrl ?? item.products[0]?.imageUrl) && <img alt={activeIndex === index ? (item.name ?? item.slug) : ''} src={productImageUrl(item.coverImageUrl ?? item.products[0]?.imageUrl ?? '')} />}</div>) : perspectives.map((item, index) => <div aria-hidden={activeIndex !== index} className={activeIndex === index ? styles.campaignActive : styles.campaignImage} key={item.key}><Image alt={activeIndex === index ? t(`perspectives.${item.key}.imageAlt`) : ''} fill sizes="(max-width: 820px) 100vw, 64vw" src={item.image} /></div>)}
+          <div className={styles.campaignCopy} dir={locale === 'fa' ? 'rtl' : 'ltr'}><p>{String(activeIndex + 1).padStart(2, '0')} / {collectionMode ? persisted.length : '04'}</p><h3>{collectionMode ? (activeCollection?.name ?? activeCollection?.slug) : t(`perspectives.${active.key}.title`)}</h3><span>{collectionMode ? activeCollection?.description : t(`perspectives.${active.key}.body`)}</span><Link href={collectionMode ? `/shop?q=${activeCollection?.products.map((product) => product.slug).join(' ') ?? ''}` : `/shop?q=${active.query}`}>{t('explorer.discover')} <b aria-hidden="true">↗</b></Link></div>
         </div>
       </div>
     </section>
+
+    {collectionMode && <section aria-label="Collection products" className={styles.styles}><div className={styles.styleGrid}>{activeCollection?.products.map((product) => <Link className={styles.styleCard} href={`/shop?q=${product.slug}`} key={product.slug}>{product.imageUrl && <img alt={product.name ?? product.slug} src={productImageUrl(product.imageUrl)} />}<span><small>{activeCollection.name}</small><strong>{product.name ?? product.slug}</strong><b aria-hidden="true">↗</b></span></Link>)}</div></section>}
 
     <section aria-labelledby="signature-heading" className={styles.signatures}>
       <header><p>{t('signatures.eyebrow')}</p><h2 id="signature-heading">{t('signatures.title')}</h2></header>

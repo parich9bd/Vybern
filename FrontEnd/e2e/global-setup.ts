@@ -13,11 +13,12 @@ export default async function globalSetup() {
   try {
     const current = await prisma.$queryRaw<Array<{ current_database: string }>>`SELECT current_database()`;
     if (current[0]?.current_database !== 'vybern_test') throw new Error('Refusing to seed a non-E2E database.');
-    await prisma.user.upsert({
-      where: { phone: '+989100000001' },
-      update: { role: UserRole.SUPER_ADMIN },
-      create: { phone: '+989100000001', role: UserRole.SUPER_ADMIN },
-    });
+    // `boutique` is a reserved storefront key. Remove only this E2E-owned fixture
+    // so interrupted runs cannot make the next isolated lifecycle run collide.
+    await prisma.cmsSection.deleteMany({ where: { key: 'boutique' } });
+    await Promise.all(['+989100000001', '+989100000003', '+989100000004', '+989100000005', '+989100000006', '+989100000007', '+989100000008', '+989100000009'].map((phone) => prisma.user.upsert({
+      where: { phone }, update: { role: UserRole.SUPER_ADMIN, status: 'ACTIVE' }, create: { phone, role: UserRole.SUPER_ADMIN },
+    })));
     await prisma.user.upsert({
       where: { phone: '+989100000002' },
       update: { role: UserRole.CUSTOMER },

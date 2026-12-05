@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { getCmsSection } from '@/lib/storefront-cms-server';
 import styles from './OurStory.module.css';
 
 type OurStoryProps = Readonly<{ locale: string }>;
@@ -16,16 +17,16 @@ const assets = {
 } as const;
 
 export async function OurStory({ locale }: OurStoryProps) {
-  const t = await getTranslations({ locale, namespace: 'OurStory' });
+  const [t, cms] = await Promise.all([getTranslations({ locale, namespace: 'OurStory' }), getCmsSection(locale, 'our-story')]);
 
   return <main className={styles.page} dir="ltr">
     <section className={styles.hero}>
-      <Image alt={t('hero.imageAlt')} className={styles.heroImage} fill priority sizes="100vw" src={assets.hero} />
+      <Image alt={cms?.heading ?? t('hero.imageAlt')} className={styles.heroImage} fill priority sizes="100vw" src={cms?.imageUrl ?? assets.hero} unoptimized={Boolean(cms?.imageUrl)} />
       <div className={styles.heroShade} />
       <div className={styles.heroContent}>
-        <p>{t('hero.eyebrow')}</p>
-        <h1>{t('hero.title')}</h1>
-        <span>{t('hero.body')}</span>
+        <p>{cms?.ctaLabel ?? t('hero.eyebrow')}</p>
+        <h1>{cms?.heading ?? t('hero.title')}</h1>
+        <span>{cms?.body ?? t('hero.body')}</span>
       </div>
     </section>
 
@@ -82,7 +83,7 @@ export async function OurStory({ locale }: OurStoryProps) {
         <h2>{t('closing.title')}</h2>
         <span>{t('closing.body')}</span>
         <nav aria-label={t('closing.actionsLabel')} className={styles.actions}>
-          <Link href="/shop">{t('closing.explore')}</Link>
+          <Link href={cms?.ctaHref ?? '/shop'}>{cms?.ctaLabel ?? t('closing.explore')}</Link>
           <Link href="/shop">{t('closing.optical')}</Link>
           <Link href={{ pathname: '/shop', query: { category: 'sunglasses' } }}>{t('closing.sunglasses')}</Link>
         </nav>

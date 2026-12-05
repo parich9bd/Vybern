@@ -49,7 +49,6 @@ export default function Header() {
   const accountButtonRef = useRef<HTMLButtonElement>(null);
   const accountSwitcherRef = useRef<HTMLDivElement>(null);
   const languageSwitcherRef = useRef<HTMLDivElement>(null);
-  const accountCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const languageCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const menuId = 'vybern-mobile-navigation';
   const languageMenuId = 'vybern-language-menu';
@@ -71,21 +70,13 @@ export default function Header() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  useEffect(() => () => { if (accountCloseTimer.current) clearTimeout(accountCloseTimer.current); if (languageCloseTimer.current) clearTimeout(languageCloseTimer.current); }, []);
+  useEffect(() => () => { if (languageCloseTimer.current) clearTimeout(languageCloseTimer.current); }, []);
 
   useEffect(() => {
     document.body.classList.toggle('modalOpen', isMobileMenuOpen);
     return () => document.body.classList.remove('modalOpen');
   }, [isMobileMenuOpen]);
 
-  const keepAccountOpen = () => {
-    if (accountCloseTimer.current) clearTimeout(accountCloseTimer.current);
-    if (authUser) setIsAccountOpen(true);
-  };
-  const closeAccountSoon = () => {
-    if (accountCloseTimer.current) clearTimeout(accountCloseTimer.current);
-    accountCloseTimer.current = setTimeout(() => setIsAccountOpen(false), 180);
-  };
   const keepLanguageOpen = () => { if (languageCloseTimer.current) clearTimeout(languageCloseTimer.current); setIsLanguageOpen(true); };
   const closeLanguageSoon = (pointerType?: string) => { if (pointerType && pointerType !== 'mouse') return; if (languageCloseTimer.current) clearTimeout(languageCloseTimer.current); languageCloseTimer.current = setTimeout(() => setIsLanguageOpen(false), 180); };
 
@@ -177,7 +168,7 @@ export default function Header() {
           <Link aria-label={t('wishlistItemCount', { count: wishlistCount })} className={`${styles.action} ${styles.wishlist}`} href="/wishlist"><HeartIcon /><span aria-hidden="true" className={styles.cartCount}>{wishlistCount}</span></Link>
           <button aria-label={t('search')} className={styles.action} onClick={() => setIsSearchOpen(true)} ref={searchButtonRef} type="button"><SearchIcon /></button>
           <Link aria-label={t('virtualTryOn')} className={`${styles.action} ${styles.tryOn}`} href="/virtual-try-on"><GlassesIcon /><span>{t('virtualTryOn')}</span></Link>
-          <div className={styles.accountSwitcher} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setIsAccountOpen(false); }} onPointerEnter={keepAccountOpen} onPointerLeave={(event) => { if (event.pointerType === 'mouse') closeAccountSoon(); }} ref={accountSwitcherRef}>
+          <div className={styles.accountSwitcher} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setIsAccountOpen(false); }} ref={accountSwitcherRef}>
             <button
               aria-controls={authUser ? accountMenuId : undefined}
               aria-expanded={authUser ? isAccountOpen : undefined}
@@ -189,7 +180,6 @@ export default function Header() {
                 if (authUser) setIsAccountOpen((open) => !open);
                 else setIsAuthenticationOpen(true);
               }}
-              onFocus={keepAccountOpen}
               ref={accountButtonRef}
               type="button"
             >
@@ -198,7 +188,7 @@ export default function Header() {
             </button>
             {authUser && isAccountOpen && (
               <div className={styles.accountMenu} id={accountMenuId} role="menu">
-                <div className={styles.accountIdentity}>{authUser.avatarUrl ? <img alt="" src={apiUrl(authUser.avatarUrl)} /> : <span>{accountName.slice(0, 2).toUpperCase()}</span>}<p><strong>{accountName}</strong><small dir="ltr">{authUser.phone}</small></p></div>
+                <div className={styles.accountIdentity}>{authUser.avatarUrl ? <Image alt="" height={40} src={apiUrl(authUser.avatarUrl)} unoptimized width={40} /> : <span>{accountName.slice(0, 2).toUpperCase()}</span>}<p><strong>{accountName}</strong><small dir="ltr">{authUser.phone}</small></p></div>
                 {accountError && <p aria-live="polite" className={styles.accountError}>{accountError}</p>}
                 <div className={styles.accountLinks}>
                   <Link onClick={() => setIsAccountOpen(false)} role="menuitem" href="/account/profile"><UserIcon />{accountT('profile')}</Link>

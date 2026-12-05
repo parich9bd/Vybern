@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { CookieSettingsButton, RegionPreferenceButton } from '@/components/region/RegionPreferenceButton';
 import { FooterNavigation } from './FooterNavigation';
+import { getCmsSections } from '@/lib/storefront-cms-server';
 import styles from './Footer.module.css';
 
 const paymentBrands = ['visa', 'mastercard', 'american-express', 'paypal', 'apple-pay', 'google-pay', 'shop-pay', 'klarna'] as const;
@@ -26,15 +27,20 @@ function SocialIcon({ name }: { name: typeof socialProfiles[number][1] }) {
 
 export default async function Footer() {
   const locale = await getLocale();
-  const t = await getTranslations('Footer');
+  const [t, cms] = await Promise.all([getTranslations('Footer'), getCmsSections(locale)]);
+  const section = (key: string) => cms.find((item) => item.key === key);
+  const footer = section('footer');
+  const social = section('social-links');
+  const contact = section('contact');
+  const legal = section('legal');
   const groups = [
     { title: t('explore'), items: [[t('optical'), '/shop?category=optical'], [t('sunglasses'), '/shop?category=sunglasses'], [t('collections'), '/collections'], [t('accessories'), '/shop?category=accessories'], [t('virtualTryOn'), '/virtual-try-on']] },
     { title: t('services'), items: [[t('eyewearCare'), '/eyewear-care'], [t('boutique'), '/boutique'], [t('eyeExam'), '/services/eye-exam'], [t('lensUpgrade'), '/services/lens-upgrade'], [t('account'), '/account']] },
     { title: t('about'), items: [[t('story'), '/our-story'], [t('collections'), '/collections'], [t('boutique'), '/boutique']] },
   ] as const;
   const previewPayments = process.env.NODE_ENV === 'development';
-  const configuredProfiles = Object.fromEntries(socialProfiles.map(([label, name]) => [name, process.env[`NEXT_PUBLIC_SOCIAL_${name.toUpperCase()}`]?.trim()]));
+  const configuredProfiles = Object.fromEntries(socialProfiles.map(([, name]) => [name, process.env[`NEXT_PUBLIC_SOCIAL_${name.toUpperCase()}`]?.trim()]));
   const textDirection = locale === 'fa' ? 'rtl' : 'ltr';
-  const visibleProfiles = socialProfiles.filter(([, name]) => previewPayments || configuredProfiles[name]);
-  return <footer className={styles.footer} dir="ltr"><div className={styles.inner}><div className={styles.top}><section className={styles.brandColumn} dir={textDirection}><Link className={styles.brand} href="/">VYBERN <i>EYEWEAR</i></Link><p>{t('statement')}</p><RegionPreferenceButton>{t('region')} · {locale.toUpperCase()}</RegionPreferenceButton></section><FooterNavigation direction={textDirection} groups={groups} /><section className={styles.privacy} dir={textDirection}><h2>{t('legal')}</h2><CookieSettingsButton>{t('cookieSettings')}</CookieSettingsButton></section></div>{previewPayments && <section aria-label={t('payments')} className={styles.paymentPreview}><div dir={textDirection}><h2>{t('payments')}</h2><p>{t('paymentPreview')}</p></div><div className={styles.payments}>{paymentBrands.map((name) => <span key={name} style={{ background: '#fff' }}><Image alt={name.replaceAll('-', ' ')} height={24} src={`/icons/payments/${name}.svg`} width={48} /></span>)}</div></section>}{visibleProfiles.length > 0 && <nav aria-label="Social media" className={styles.socials}>{visibleProfiles.map(([label, name]) => configuredProfiles[name] ? <a aria-label={label} className={`${styles.social} ${styles[name]}`} href={configuredProfiles[name]} key={name} rel="noreferrer" target="_blank"><SocialIcon name={name} /></a> : <span aria-label={`${label} preview`} className={`${styles.social} ${styles[name]}`} key={name}><SocialIcon name={name} /></span>)}</nav>}<div className={styles.legal} dir={textDirection}><span>© {new Date().getFullYear()} VYBERN EYEWEAR. {t('rights')}</span></div></div></footer>;
+  const visibleProfiles = social?.ctaHref ? [['CMS', 'instagram'] as const] : socialProfiles.filter(([, name]) => previewPayments || configuredProfiles[name]);
+  return <footer className={styles.footer} dir="ltr"><div className={styles.inner}><div className={styles.top}><section className={styles.brandColumn} dir={textDirection}><Link className={styles.brand} href="/">VYBERN <i>EYEWEAR</i></Link><p>{footer?.body ?? t('statement')}</p><RegionPreferenceButton>{footer?.heading ?? t('region')} · {locale.toUpperCase()}</RegionPreferenceButton></section><FooterNavigation direction={textDirection} groups={groups} /><section className={styles.privacy} dir={textDirection}><h2>{legal?.heading ?? t('legal')}</h2><Link href="/faq">{section('faq')?.heading ?? 'FAQ'}</Link><Link href="/legal">{legal?.ctaLabel ?? t('privacy')}</Link><CookieSettingsButton>{t('cookieSettings')}</CookieSettingsButton>{contact && <address><strong>{contact.heading}</strong><a href={contact.ctaHref ?? undefined}>{contact.ctaLabel ?? contact.body}</a></address>}</section></div>{previewPayments && <section aria-label={t('payments')} className={styles.paymentPreview}><div dir={textDirection}><h2>{t('payments')}</h2><p>{t('paymentPreview')}</p></div><div className={styles.payments}>{paymentBrands.map((name) => <span key={name} style={{ background: '#fff' }}><Image alt={name.replaceAll('-', ' ')} height={24} src={`/icons/payments/${name}.svg`} width={48} /></span>)}</div></section>}{visibleProfiles.length > 0 && <nav aria-label={social?.heading ?? 'Social media'} className={styles.socials}>{visibleProfiles.map(([, name]) => { const href = social?.ctaHref ?? configuredProfiles[name]; const label = social?.ctaLabel ?? name; return href ? <a aria-label={label} className={`${styles.social} ${styles[name]}`} href={href} key={name} rel="noreferrer" target="_blank"><SocialIcon name={name} /></a> : <span aria-label={`${label} preview`} className={`${styles.social} ${styles[name]}`} key={name}><SocialIcon name={name} /></span>; })}</nav>}<div className={styles.legal} dir={textDirection}><span>© {new Date().getFullYear()} VYBERN EYEWEAR. {footer?.ctaLabel ?? t('rights')}</span></div></div></footer>;
 }

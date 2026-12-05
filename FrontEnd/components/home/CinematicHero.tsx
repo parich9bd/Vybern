@@ -7,6 +7,7 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import styles from './CinematicHero.module.css';
+import { getStorefrontCms } from '@/lib/catalog-client';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -27,12 +28,14 @@ export function CinematicHero() {
   const detailOpenRef = useRef(false);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [typedDescription, setTypedDescription] = useState('');
+  const [cmsHero, setCmsHero] = useState<{ heading: string | null; body: string | null; imageUrl: string | null } | null>(null);
+  useEffect(() => { void getStorefrontCms(locale).then((response) => setCmsHero(response.data.find((section) => section.key === 'home.hero') ?? null)).catch(() => {}); }, [locale]);
   const scenes = sceneAssets.map((src, index) => {
     const key = `s${index + 1}` as const;
     const common = {
-      src,
+      src: index === 0 && cmsHero?.imageUrl ? cmsHero.imageUrl : src,
       eyebrow: t(`${key}.eyebrow`),
-      title: t(`${key}.title`),
+      title: index === 0 && cmsHero?.heading ? cmsHero.heading : t(`${key}.title`),
       highlight: t(`${key}.highlight`),
       label: t(`${key}.label`),
       alt: t(`${key}.alt`),
@@ -44,7 +47,7 @@ export function CinematicHero() {
       ...common,
       kind: 'editorial' as const,
       supportingLead: t(`${key}.supportingLead`),
-      supportingDetail: t(`${key}.supportingDetail`),
+      supportingDetail: index === 0 && cmsHero?.body ? cmsHero.body : t(`${key}.supportingDetail`),
       pyramid: [
         t(`${key}.pyramid1`),
         t(`${key}.pyramid2`),

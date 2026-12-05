@@ -2,13 +2,15 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { apiUrl, AuthApiError } from '@/lib/auth-client';
 import { DashboardIcon, LocationIcon, OrdersIcon, SettingsIcon, UserIcon } from '@/components/layout/icons';
 import { deleteAddress, getAddresses, getOrder, getOrders, getPayments, getProfile, removeAvatar, saveAddress, updateProfile, uploadAvatar, type AddressInput, type CustomerAddress, type CustomerOrder, type CustomerPayment, type CustomerProfile } from '@/lib/account-client';
 import styles from './AccountArea.module.css';
+import { SupportTickets } from './SupportTickets';
 
-export type AccountSection = 'overview' | 'profile' | 'orders' | 'addresses' | 'settings' | 'order-detail';
+export type AccountSection = 'overview' | 'profile' | 'orders' | 'addresses' | 'support' | 'settings' | 'order-detail';
 type Props = Readonly<{ section: AccountSection; orderId?: string }>;
 
 const emptyAddress: AddressInput = { firstName: '', lastName: '', phone: '', addressLine1: '', addressLine2: '', city: '', province: 'Tehran', postalCode: '', isDefault: false };
@@ -32,7 +34,7 @@ export function AccountArea({ section, orderId }: Props) {
   }, []);
 
   const navigation = useMemo(() => [
-    ['overview', '/account', t('overview'), <DashboardIcon key="overview" />], ['profile', '/account/profile', t('profile'), <UserIcon key="profile" />], ['orders', '/account/orders', t('orders'), <OrdersIcon key="orders" />], ['addresses', '/account/addresses', t('addresses'), <LocationIcon key="addresses" />], ['settings', '/account/settings', t('settings'), <SettingsIcon key="settings" />],
+    ['overview', '/account', t('overview'), <DashboardIcon key="overview" />], ['profile', '/account/profile', t('profile'), <UserIcon key="profile" />], ['orders', '/account/orders', t('orders'), <OrdersIcon key="orders" />], ['addresses', '/account/addresses', t('addresses'), <LocationIcon key="addresses" />], ['support', '/account/support', t('support'), <UserIcon key="support" />], ['settings', '/account/settings', t('settings'), <SettingsIcon key="settings" />],
   ] as const, [t]);
 
   if (loading) return <main className={styles.state}><p>{t('loading')}</p></main>;
@@ -43,11 +45,12 @@ export function AccountArea({ section, orderId }: Props) {
       : section === 'order-detail' && orderId ? <OrderDetail orderId={orderId} />
         : section === 'addresses' ? <Addresses profile={profile} />
           : section === 'settings' ? <Settings profile={profile} />
+            : section === 'support' ? <SupportTickets />
             : <Overview profile={profile} />;
 
   return <main className={styles.page} dir={locale === 'fa' ? 'rtl' : 'ltr'}>
     <aside className={styles.sidebar}>
-      <div className={styles.profileSummary}>{profile.avatarUrl ? <img alt="" className={styles.avatar} src={apiUrl(profile.avatarUrl)} /> : <span className={styles.avatar}>{initials(profile)}</span>}<div><p>{profile.firstName || profile.lastName ? `${profile.firstName ?? ''} ${profile.lastName ?? ''}`.trim() : t('customer')}</p><span dir="ltr">{profile.phone}</span></div></div>
+      <div className={styles.profileSummary}>{profile.avatarUrl ? <Image alt="" className={styles.avatar} height={64} src={apiUrl(profile.avatarUrl)} unoptimized width={64} /> : <span className={styles.avatar}>{initials(profile)}</span>}<div><p>{profile.firstName || profile.lastName ? `${profile.firstName ?? ''} ${profile.lastName ?? ''}`.trim() : t('customer')}</p><span dir="ltr">{profile.phone}</span></div></div>
       <nav aria-label={t('accountNavigation')} className={styles.navigation}>{navigation.map(([key, href, label, icon]) => <Link aria-current={section === key || (section === 'order-detail' && key === 'orders') ? 'page' : undefined} className={section === key || (section === 'order-detail' && key === 'orders') ? styles.active : undefined} href={href} key={key}>{icon}<span>{label}</span></Link>)}</nav>
     </aside>
     <section className={styles.content}>{content}</section>
@@ -67,7 +70,7 @@ function Profile({ profile, onSaved }: { profile: CustomerProfile; onSaved: (pro
   const [avatarState, setAvatarState] = useState<'idle' | 'uploading' | 'error'>('idle');
   const changeAvatar = async (file?: File) => { if (!file) return; setAvatarState('uploading'); try { await uploadAvatar(file); onSaved(await getProfile()); setAvatarState('idle'); } catch { setAvatarState('error'); } };
   const clearAvatar = async () => { setAvatarState('uploading'); try { await removeAvatar(); onSaved(await getProfile()); setAvatarState('idle'); } catch { setAvatarState('error'); } };
-  return <><p className={styles.eyebrow}>{t('profile')}</p><h1>{t('personalDetails')}</h1><div className={styles.avatarEditor}>{profile.avatarUrl ? <img alt="" className={styles.avatarLarge} src={apiUrl(profile.avatarUrl)} /> : <span className={styles.avatarLarge}>{initials(profile)}</span>}<label className={styles.uploadLabel}>{avatarState === 'uploading' ? avatarT('uploading') : avatarT('upload')}<input accept="image/jpeg,image/png,image/webp" disabled={avatarState === 'uploading'} onChange={(event) => { void changeAvatar(event.target.files?.[0]); event.currentTarget.value = ''; }} type="file" /></label>{profile.avatarUrl && <button disabled={avatarState === 'uploading'} onClick={() => void clearAvatar()} type="button">{avatarT('remove')}</button>}{avatarState === 'error' && <p className={styles.error}>{avatarT('error')}</p>}</div><form className={styles.form} onSubmit={submit}><label>{t('firstName')}<input onChange={(event) => setFirstName(event.target.value)} value={firstName} /></label><label>{t('lastName')}<input onChange={(event) => setLastName(event.target.value)} value={lastName} /></label><label>{t('phone')}<input dir="ltr" disabled value={profile.phone} /><small>{t('phoneReadOnly')}</small></label>{state === 'error' && <p className={styles.error}>{t('saveError')}</p>}{state === 'saved' && <p className={styles.success}>{t('saved')}</p>}<button disabled={state === 'saving'} type="submit">{state === 'saving' ? t('saving') : t('saveChanges')}</button></form></>;
+  return <><p className={styles.eyebrow}>{t('profile')}</p><h1>{t('personalDetails')}</h1><div className={styles.avatarEditor}>{profile.avatarUrl ? <Image alt="" className={styles.avatarLarge} height={128} src={apiUrl(profile.avatarUrl)} unoptimized width={128} /> : <span className={styles.avatarLarge}>{initials(profile)}</span>}<label className={styles.uploadLabel}>{avatarState === 'uploading' ? avatarT('uploading') : avatarT('upload')}<input accept="image/jpeg,image/png,image/webp" disabled={avatarState === 'uploading'} onChange={(event) => { void changeAvatar(event.target.files?.[0]); event.currentTarget.value = ''; }} type="file" /></label>{profile.avatarUrl && <button disabled={avatarState === 'uploading'} onClick={() => void clearAvatar()} type="button">{avatarT('remove')}</button>}{avatarState === 'error' && <p className={styles.error}>{avatarT('error')}</p>}</div><form className={styles.form} onSubmit={submit}><label>{t('firstName')}<input onChange={(event) => setFirstName(event.target.value)} value={firstName} /></label><label>{t('lastName')}<input onChange={(event) => setLastName(event.target.value)} value={lastName} /></label><label>{t('phone')}<input dir="ltr" disabled value={profile.phone} /><small>{t('phoneReadOnly')}</small></label>{state === 'error' && <p className={styles.error}>{t('saveError')}</p>}{state === 'saved' && <p className={styles.success}>{t('saved')}</p>}<button disabled={state === 'saving'} type="submit">{state === 'saving' ? t('saving') : t('saveChanges')}</button></form></>;
 }
 
 function PaymentStatus({ payment }: { payment?: CustomerPayment }) {

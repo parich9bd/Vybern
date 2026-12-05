@@ -6,9 +6,23 @@ import { Link } from '@/i18n/navigation';
 import { AuthenticationModal } from '@/components/auth/AuthenticationModal';
 import { AuthApiError, authenticatedRequest } from '@/lib/auth-client';
 import styles from './AdminArea.module.css';
-import { ProductManager } from './ProductManager';
+import { ProductCatalogue } from './ProductCatalogue';
+import { PromotionManager } from './PromotionManager';
+import { OrderManager } from './OrderManager';
+import { CustomerManager } from './CustomerManager';
+import { InventoryManager } from './InventoryManager';
+import { CategoryManager } from './CategoryManager';
+import { PaymentManager } from './PaymentManager';
+import { ShippingManager } from './ShippingManager';
+import { CollectionManager } from './CollectionManager';
+import { StorefrontCmsManager } from './StorefrontCmsManager';
+import { MarketingManager } from './MarketingManager';
+import { SettingsManager } from './SettingsManager';
+import { StaffManager } from './StaffManager';
+import { ReviewManager } from './ReviewManager';
+import { SupportManager } from './SupportManager';
 
-const modules = { products: '/admin/products', categories: '/admin/categories', orders: '/admin/orders', customers: '/admin/customers', inventory: '/admin/inventory', payments: '/admin/payments', settings: '/admin/settings', notifications: '/admin/notification-outbox', audit: '/admin/audit-logs' } as const;
+const modules = { products: '/admin/products', promotions: '/admin/promotions', collections: '/admin/collections', cms: '/admin/cms', marketing: '/admin/marketing/campaigns', staff: '/admin/users', categories: '/admin/categories', orders: '/admin/orders', customers: '/admin/customers', support: '/admin/support/tickets', reviews: '/admin/reviews', inventory: '/admin/inventory', payments: '/admin/payments', shipping: '/admin/shipping-rates', settings: '/admin/settings', notifications: '/admin/notification-outbox', audit: '/admin/audit-logs' } as const;
 type Section = keyof typeof modules;
 function cell(value: unknown): string { if (value === null || value === undefined) return '—'; if (typeof value === 'string' || typeof value === 'number') return String(value); if (typeof value === 'boolean') return value ? 'Yes' : 'No'; if (Array.isArray(value)) return String(value.length); return '—'; }
 export function AdminModuleArea({ section }: { section: Section }) {
@@ -38,8 +52,23 @@ export function AdminModuleArea({ section }: { section: Section }) {
     return () => { cancelled = true; };
   }, [requestVersion, section]);
   const title = section === 'categories' ? 'Categories' : section === 'notifications' ? 'Notifications' : section === 'audit' ? 'Audit logs' : t(section);
+  if (section === 'products') return <ProductCatalogue />;
+  if (section === 'promotions') return <PromotionManager />;
+  if (section === 'orders') return <OrderManager />;
+  if (section === 'customers') return <CustomerManager />;
+  if (section === 'reviews') return <ReviewManager />;
+  if (section === 'support') return <SupportManager />;
+  if (section === 'inventory') return <InventoryManager />;
+  if (section === 'categories') return <CategoryManager />;
+  if (section === 'payments') return <PaymentManager />;
+  if (section === 'shipping') return <ShippingManager />;
+  if (section === 'collections') return <CollectionManager />;
+  if (section === 'cms') return <StorefrontCmsManager />;
+  if (section === 'marketing') return <MarketingManager />;
+  if (section === 'settings') return <SettingsManager />;
+  if (section === 'staff') return <StaffManager />;
   if (state === 'unauthenticated') return <><main className={styles.state}><h1>{t('signInRequired')}</h1><p>{t('signInDescription')}</p><button onClick={() => setSignInOpen(true)} ref={signInButtonRef} type="button">{t('signIn')}</button></main><AuthenticationModal isOpen={signInOpen} onAuthenticated={() => { setSignInOpen(false); reload(); }} onClose={() => setSignInOpen(false)} returnFocusRef={signInButtonRef} /></>;
   if (state === 'forbidden') return <main className={styles.state}><h1>{t('accessDenied')}</h1><p>{t('accessDeniedDescription')}</p></main>; if (state === 'error') return <main className={styles.state}><h1>{t('loadError')}</h1><p>{t('loadErrorDescription')}</p><button onClick={reload} type="button">{t('retry')}</button></main>; if (state === 'loading' || !rows) return <main className={styles.state}><p>{t('loading')}</p></main>;
   const columns = rows[0] ? Object.keys(rows[0]).filter((key) => !['id', 'translations', 'variants', 'specifications', 'customer', 'category', 'actor'].includes(key)).slice(0, 7) : [];
-  return <main className={styles.modulePage} dir={locale === 'fa' ? 'rtl' : 'ltr'}><Link className={styles.backLink} href="/admin">← {t('dashboard')}</Link><p className={styles.eyebrow}>{t('control')}</p><h1>{title}</h1>{section === 'products' && <ProductManager />}{rows.length === 0 ? <p className={styles.empty}>{section === 'products' ? t('noProducts') : t('noData')}</p> : <div className={styles.tableWrap}><table><thead><tr>{columns.map((column) => <th key={column}>{column}</th>)}</tr></thead><tbody>{rows.map((row, index) => <tr key={String(row.id ?? index)}>{columns.map((column) => <td key={column}>{cell(row[column])}</td>)}</tr>)}</tbody></table></div>}</main>;
+  return <main className={styles.modulePage} dir={locale === 'fa' ? 'rtl' : 'ltr'}><Link className={styles.backLink} href="/admin">← {t('dashboard')}</Link><p className={styles.eyebrow}>{t('control')}</p><h1>{title}</h1>{rows.length === 0 ? <p className={styles.empty}>{t('noData')}</p> : <div className={styles.tableWrap}><table><thead><tr>{columns.map((column) => <th key={column}>{column}</th>)}</tr></thead><tbody>{rows.map((row, index) => <tr key={String(row.id ?? index)}>{columns.map((column) => <td key={column}>{cell(row[column])}</td>)}</tr>)}</tbody></table></div>}</main>;
 }

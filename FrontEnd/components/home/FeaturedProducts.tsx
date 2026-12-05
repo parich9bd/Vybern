@@ -11,6 +11,7 @@ import { addDemoCartItem } from '@/lib/demo-cart';
 import { useToast } from '@/components/toast/ToastProvider';
 import { BagIcon, CheckIcon, GlassesIcon } from '@/components/layout/icons';
 import styles from './FeaturedProducts.module.css';
+import { useStorefrontCms } from '@/lib/storefront-cms';
 
 type CardVariant = Readonly<{ id: string; label: string; swatch?: string; amountMinor: number; originalAmountMinor?: number; available: boolean }>;
 type CardReview = Readonly<{ id: string; name: string; rating: number }>;
@@ -115,6 +116,7 @@ export function FeaturedProducts() {
   const locale = useLocale();
   const [products, setProducts] = useState<CatalogProduct[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const { section } = useStorefrontCms(locale, 'home.featured-products');
 
   useEffect(() => {
     let active = true;
@@ -123,5 +125,5 @@ export function FeaturedProducts() {
   }, [locale]);
 
   const cards = products.map((product) => realProductCard(product, locale));
-  return <section aria-labelledby="featured-products-heading" className={styles.section} dir="ltr"><header className={styles.header} dir={locale === 'fa' ? 'rtl' : 'ltr'}><p>{t('eyebrow')}</p><h2 id="featured-products-heading">{t('title')}</h2><span>{t('description')}</span></header>{state === 'loading' && <p className={styles.state}>{t('loading')}</p>}{state === 'error' && <p className={styles.state}>{t('unavailable')}</p>}{state === 'ready' && <div className={styles.grid}>{cards.map((product) => <FeaturedCard key={product.id} locale={locale} product={product} />)}</div>}<Link className={styles.explore} href={`/${locale}/shop`}>{t('exploreAll')} <span aria-hidden="true">→</span></Link></section>;
+  return <section aria-labelledby="featured-products-heading" className={styles.section} dir="ltr"><header className={styles.header} dir={locale === 'fa' ? 'rtl' : 'ltr'}><p>{section?.ctaLabel ?? t('eyebrow')}</p><h2 id="featured-products-heading">{section?.heading ?? t('title')}</h2><span>{section?.body ?? t('description')}</span></header>{state === 'loading' && <p className={styles.state}>{t('loading')}</p>}{state === 'error' && <p className={styles.state}>{t('unavailable')}</p>}{state === 'ready' && <div className={styles.grid}>{cards.map((product) => <FeaturedCard key={product.id} locale={locale} product={product} />)}</div>}<Link className={styles.explore} href={section?.ctaHref ?? `/${locale}/shop`}>{section?.ctaLabel ?? t('exploreAll')} <span aria-hidden="true">→</span></Link></section>;
 }

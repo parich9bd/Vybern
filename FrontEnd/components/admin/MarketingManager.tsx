@@ -1,0 +1,30 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { apiUrl, authenticatedRequest, getCsrfToken } from '@/lib/auth-client';
+import styles from './AdminArea.module.css';
+
+type Subscriber = { id: string; email: string; status: string; locale: string | null; consentVersion: string; subscribedAt: string };
+type Campaign = { id: string; status: 'DRAFT' | 'SCHEDULED' | 'ARCHIVED'; scheduledAt: string | null; translations: Array<{ locale: string; subject: string }> };
+type Analytics = { subscribers: { active: number; unsubscribed: number }; campaigns: number; events: { opened: number }; deliveryProvider: { detail: string } };
+type MarketingData = { subscribers: Subscriber[]; campaigns: Campaign[]; analytics: Analytics };
+
+async function loadMarketingData(search: string, status: string): Promise<MarketingData> {
+  const query = new URLSearchParams({ limit: '25', ...(search ? { search } : {}), ...(status ? { status } : {}) });
+  const [subscribers, campaigns, analytics] = await Promise.all([
+    authenticatedRequest<{ data: Subscriber[] }>(`/admin/marketing/subscribers?${query}`),
+    authenticatedRequest<{ data: Campaign[] }>('/admin/marketing/campaigns'),
+    authenticatedRequest<{ data: Analytics }>('/admin/marketing/analytics'),
+  ]);
+  return { subscribers: subscribers.data, campaigns: campaigns.data, analytics: analytics.data };
+}
+
+export function MarketingManager() {
+  const [subscribers, setSubscribers] = useState<Subscriber[]>([]); const [campaigns, setCampaigns] = useState<Campaign[]>([]); const [analytics, setAnalytics] = useState<Analytics | null>(null); const [search, setSearch] = useState(''); const [status, setStatus] = useState(''); const [error, setError] = useState<string | null>(null);
+  const applyData = (data: MarketingData) => { setSubscribers(data.subscribers); setCampaigns(data.campaigns); setAnalytics(data.analytics); setError(null); };
+  const reload = async () => { applyData(await loadMarketingData(search, status)); };
+  useEffect(() => { let active = true; void loadMarketingData(search, status).then((data) => { if (active) applyData(data); }).catch(() => { if (active) setError('Marketing data could not be loaded.'); }); return () => { active = false; }; }, [search, status]);
+  const create = async (event: React.FormEvent<HTMLFormElement>) => { event.preventDefault(); const formElement = event.currentTarget; const form = new FormData(formElement); const scheduled = String(form.get('scheduledAt') ?? ''); await authenticatedRequest('/admin/marketing/campaigns', { method: 'POST', headers: { 'content-type': 'application/json', 'x-csrf-token': getCsrfToken() ?? '' }, body: JSON.stringify({ status: scheduled ? 'SCHEDULED' : 'DRAFT', scheduledAt: scheduled || null, translations: ['en', 'fa', 'de'].map((locale) => ({ locale, subject: form.get(`${locale}-subject`), preview: form.get(`${locale}-preview`) || null, body: form.get(`${locale}-body`) })) }) }); formElement.reset(); await reload(); };
+  const archive = async (id: string) => { await authenticatedRequest(`/admin/marketing/campaigns/${id}/archive`, { method: 'POST', headers: { 'x-csrf-token': getCsrfToken() ?? '' } }); await reload(); };
+  return <main className={styles.modulePage}><p className={styles.eyebrow}>Marketing operations</p><h1>Marketing & newsletter</h1>{error && <p role="alert">{error}</p>}{analytics && <section className={styles.cards}><article><span>Active subscribers</span><strong>{analytics.subscribers.active}</strong></article><article><span>Unsubscribed</span><strong>{analytics.subscribers.unsubscribed}</strong></article><article><span>Campaigns</span><strong>{analytics.campaigns}</strong></article><article><span>Recorded opens</span><strong>{analytics.events.opened}</strong></article></section>}<p className={styles.empty}>{analytics?.deliveryProvider.detail}</p><section className={styles.grid}><div><h2>Subscribers</h2><label>Search subscribers<input onChange={(event) => setSearch(event.target.value)} value={search} /></label><label>Status<select onChange={(event) => setStatus(event.target.value)} value={status}><option value="">All</option><option value="SUBSCRIBED">Subscribed</option><option value="UNSUBSCRIBED">Unsubscribed</option></select></label><a href={`${apiUrl('/admin/marketing/subscribers.csv')}${status || search ? `?${new URLSearchParams({ ...(status ? { status } : {}), ...(search ? { search } : {}) })}` : ''}`}>Export CSV</a><div className={styles.tableWrap}><table><thead><tr><th>Email</th><th>Status</th><th>Locale</th><th>Consent</th><th>Subscribed</th></tr></thead><tbody>{subscribers.map((subscriber) => <tr key={subscriber.id}><td>{subscriber.email}</td><td>{subscriber.status}</td><td>{subscriber.locale ?? '—'}</td><td>{subscriber.consentVersion}</td><td>{new Date(subscriber.subscribedAt).toLocaleString()}</td></tr>)}</tbody></table></div></div><div><h2>Create campaign</h2><form className={styles.productForm} onSubmit={(event) => void create(event).catch(() => setError('Campaign could not be saved.'))}>{['en', 'fa', 'de'].map((locale) => <fieldset key={locale}><legend>{locale.toUpperCase()}</legend><label>Subject<input name={`${locale}-subject`} required /></label><label>Preview<input name={`${locale}-preview`} /></label><label>Body<textarea name={`${locale}-body`} required /></label></fieldset>)}<label>Schedule (optional)<input name="scheduledAt" type="datetime-local" /></label><button type="submit">Save campaign</button></form></div></section><section><h2>Campaign drafts & schedules</h2><div className={styles.tableWrap}><table><thead><tr><th>Subject</th><th>Status</th><th>Scheduled</th><th /></tr></thead><tbody>{campaigns.map((campaign) => <tr key={campaign.id}><td>{campaign.translations.find((translation) => translation.locale === 'en')?.subject ?? campaign.id}</td><td>{campaign.status}</td><td>{campaign.scheduledAt ? new Date(campaign.scheduledAt).toLocaleString() : '—'}</td><td>{campaign.status !== 'ARCHIVED' && <button onClick={() => void archive(campaign.id).catch(() => setError('Campaign could not be archived.'))} type="button">Archive</button>}</td></tr>)}</tbody></table></div></section></main>;
+}
