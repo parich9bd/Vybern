@@ -31,6 +31,33 @@ export class CatalogAdminService {
     return this.prisma.product.create({ data: { slug: input.slug, sku: input.sku, categoryId: input.categoryId, basePriceMinor: input.basePriceMinor, currency: input.currency, isFeatured: input.isFeatured ?? false, specifications: input.specifications as Prisma.InputJsonValue | undefined, translations: { create: input.translations } } });
   }
 
+  async getProduct(id: string) {
+    const product = await this.prisma.product.findUnique({ where: { id }, include: { category: { include: { translations: true } }, translations: true, images: { orderBy: { position: 'asc' }, include: { mediaAsset: true } }, variants: { orderBy: { createdAt: 'asc' } } } });
+    if (!product) throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found');
+    return product;
+  }
+
+  async duplicateProduct(id: string) {
+    const source = await this.getProduct(id);
+    const suffix = `copy-${Date.now().toString(36)}`;
+    return this.prisma.product.create({ data: {
+      slug: `${source.slug}-${suffix}`.slice(0, 160), sku: `${source.sku}-${suffix}`.slice(0, 64), categoryId: source.categoryId,
+      basePriceMinor: source.basePriceMinor, currency: source.currency, isFeatured: false, specifications: source.specifications ?? undefined,
+      translations: { create: source.translations.map((translation) => ({ locale: translation.locale, name: `${translation.name} (copy)`, description: translation.description, material: translation.material })) },
+      images: { create: source.images.map((image) => ({ mediaAssetId: image.mediaAssetId, url: image.url, alt: image.alt, position: image.position })) },
+      variants: { create: source.variants.map((variant) => ({ sku: `${variant.sku}-${suffix}`.slice(0, 64), name: variant.name, colour: variant.colour, priceMinor: variant.priceMinor, stockOnHand: 0, isActive: variant.isActive })) },
+    } });
+  }
+
+  async deleteProduct(id: string) {
+    const product = await this.prisma.product.findUnique({ where: { id }, select: { id: true, status: true, variants: { select: { id: true, cartItems: { select: { id: true } }, inventoryMovements: { select: { id: true } } } } } });
+    if (!product) throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found');
+    if (product.variants.some((variant) => variant.cartItems.length || variant.inventoryMovements.length)) {
+      throw new AppError(409, 'PRODUCT_HAS_HISTORY', 'Products with carts or inventory history must be archived instead of deleted');
+    }
+    await this.prisma.product.delete({ where: { id } });
+  }
+
   async updateProduct(id: string, input: UpdateProduct) {
     const product = await this.prisma.product.findUnique({ where: { id } });
     if (!product) throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found');
@@ -92,6 +119,17 @@ export class CatalogAdminService {
     const variant = await this.prisma.productVariant.findUnique({ where: { id: variantId } });
     if (!variant) throw new AppError(404, 'VARIANT_NOT_FOUND', 'Variant not found');
     return this.prisma.productVariant.update({ where: { id: variantId }, data: input });
+  }
+
+  async removeVariant(variantId: string) {
+    const variant = await this.prisma.productVariant.findUnique({ where: { id: variantId }, include: { cartItems: { select: { id: true } }, inventoryMovements: { select: { id: true } } } });
+    if (!variant) throw new AppError(404, 'VARIANT_NOT_FOUND', 'Variant not found');
+    if (variant.cartItems.length || variant.inventoryMovements.length) {
+      await this.prisma.productVariant.update({ where: { id: variantId }, data: { isActive: false } });
+      return { archived: true };
+    }
+    await this.prisma.productVariant.delete({ where: { id: variantId } });
+    return { archived: false };
   }
 
   async adjustInventory(variantId: string, actorUserId: string, input: z.infer<typeof inventoryAdjustSchema>) {

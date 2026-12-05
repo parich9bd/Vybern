@@ -103,4 +103,11 @@ describe('CartService database integration', () => {
     const cart = await service.get(userId, 'en');
     expect(cart.data.items[0].lineTotal).toMatchObject({ amountMinor: 35000, currency: 'EUR' });
   });
+
+  it('uses active variant promotions over product promotions for cart totals', async () => {
+    await prisma.productPromotion.create({ data: { target: 'PRODUCT', productId, type: 'PERCENTAGE', amount: 10 } });
+    await prisma.productPromotion.create({ data: { target: 'VARIANT', productId, variantId, type: 'FIXED', amount: 1_500 } });
+    const cart = await service.add(userId, variantId, 2, 'en');
+    expect(cart.data.items[0]).toMatchObject({ unitPrice: { amountMinor: 10_500, originalAmountMinor: 12_000 }, lineTotal: { amountMinor: 21_000 } });
+  });
 });

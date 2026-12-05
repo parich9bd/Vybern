@@ -21,6 +21,23 @@ export async function catalogAdminRoutes(app: FastifyInstance): Promise<void> {
     return { data: data.map(({ _count, ...product }) => ({ ...product, imageCount: _count.images, variants: product.variants.map((variant) => ({ ...variant, availableQuantity: variant.stockOnHand - variant.stockReserved })) })) };
   });
 
+  app.get('/admin/products/:id', { schema: { tags: ['Administration'], security: [{ cookieAuth: [] }] } }, async (request) => {
+    await requireAdminPermission(app, request, 'PRODUCT_MANAGE');
+    return { data: await catalog.getProduct(paramsSchema.parse(request.params).id) };
+  });
+
+  app.post('/admin/products/:id/duplicate', { config: { rateLimit: { max: 20, timeWindow: '1 minute' } }, schema: { tags: ['Administration'], security: [{ cookieAuth: [] }, { csrfToken: [] }] } }, async (request, reply) => {
+    const { auth, user, csrfTokenHash } = await requireAdminPermission(app, request, 'PRODUCT_MANAGE'); requireCsrf(auth, csrfTokenHash, request);
+    const product = await catalog.duplicateProduct(paramsSchema.parse(request.params).id); await audit.record(user.id, 'PRODUCT_DUPLICATED', 'Product', request, product.id);
+    return reply.status(201).send({ data: product });
+  });
+
+  app.delete('/admin/products/:id', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } }, schema: { tags: ['Administration'], security: [{ cookieAuth: [] }, { csrfToken: [] }] } }, async (request, reply) => {
+    const { auth, user, csrfTokenHash } = await requireAdminPermission(app, request, 'PRODUCT_MANAGE'); requireCsrf(auth, csrfTokenHash, request);
+    const id = paramsSchema.parse(request.params).id; await catalog.deleteProduct(id); await audit.record(user.id, 'PRODUCT_DELETED', 'Product', request, id);
+    return reply.status(204).send();
+  });
+
   app.post('/admin/categories', { config: { rateLimit: { max: 30, timeWindow: '1 minute' } }, schema: { tags: ['Administration'], security: [{ cookieAuth: [] }, { csrfToken: [] }] } }, async (request, reply) => {
     const { auth, user, csrfTokenHash } = await requireAdminPermission(app, request, 'PRODUCT_MANAGE');
     requireCsrf(auth, csrfTokenHash, request);
@@ -55,7 +72,7 @@ export async function catalogAdminRoutes(app: FastifyInstance): Promise<void> {
     return { data: product };
   });
 
-  for (const [suffix, status, action] of [['publish', 'ACTIVE', 'PRODUCT_PUBLISHED'], ['unpublish', 'DRAFT', 'PRODUCT_UNPUBLISHED'], ['archive', 'ARCHIVED', 'PRODUCT_ARCHIVED']] as const) {
+  for (const [suffix, status, action] of [['publish', 'ACTIVE', 'PRODUCT_PUBLISHED'], ['unpublish', 'DRAFT', 'PRODUCT_UNPUBLISHED'], ['archive', 'ARCHIVED', 'PRODUCT_ARCHIVED'], ['restore', 'DRAFT', 'PRODUCT_RESTORED']] as const) {
     app.post(`/admin/products/:id/${suffix}`, { config: { rateLimit: { max: 20, timeWindow: '1 minute' } }, schema: { tags: ['Administration'], security: [{ cookieAuth: [] }, { csrfToken: [] }] } }, async (request) => {
       const { auth, user, csrfTokenHash } = await requireAdminPermission(app, request, 'PRODUCT_MANAGE');
       requireCsrf(auth, csrfTokenHash, request);
@@ -82,6 +99,12 @@ export async function catalogAdminRoutes(app: FastifyInstance): Promise<void> {
     const variant = await catalog.updateVariant(variantId, updateVariantSchema.parse(request.body));
     await audit.record(user.id, 'PRODUCT_VARIANT_UPDATED', 'ProductVariant', request, variantId);
     return { data: variant };
+  });
+  app.delete('/admin/variants/:variantId', { config: { rateLimit: { max: 20, timeWindow: '1 minute' } }, schema: { tags: ['Administration'], security: [{ cookieAuth: [] }, { csrfToken: [] }] } }, async (request, reply) => {
+    const { auth, user, csrfTokenHash } = await requireAdminPermission(app, request, 'PRODUCT_MANAGE'); requireCsrf(auth, csrfTokenHash, request);
+    const variantId = variantParamsSchema.parse(request.params).variantId; const result = await catalog.removeVariant(variantId);
+    await audit.record(user.id, result.archived ? 'VARIANT_ARCHIVED' : 'VARIANT_DELETED', 'ProductVariant', request, variantId);
+    return reply.status(204).send();
   });
 
   app.get('/admin/inventory', { schema: { tags: ['Administration'], security: [{ cookieAuth: [] }] } }, async (request) => {

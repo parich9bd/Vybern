@@ -1,5 +1,6 @@
 import { Prisma, PrismaClient, ProductStatus } from '@prisma/client';
 import { AppError } from '../../lib/errors.js';
+import { promotionalPrice } from '../discounts/promotion.service.js';
 import type { ProductListQuery, SupportedLocale } from './product.schemas.js';
 
 const productInclude = (locale: SupportedLocale) => ({
@@ -7,6 +8,7 @@ const productInclude = (locale: SupportedLocale) => ({
   translations: { where: { locale } },
   images: { orderBy: { position: 'asc' as const }, include: { mediaAsset: { select: { altTextEn: true, altTextFa: true, altTextDe: true } } } },
   variants: { where: { isActive: true }, orderBy: { name: 'asc' as const } },
+  promotions: { where: { isActive: true, AND: [{ OR: [{ startsAt: null }, { startsAt: { lte: new Date() } }] }, { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] }] } },
 });
 
 type ProductWithRelations = Prisma.ProductGetPayload<{ include: ReturnType<typeof productInclude> }>;
@@ -73,7 +75,7 @@ function serialiseProduct(product: ProductWithRelations) {
     name: translation?.name ?? null,
     description: translation?.description ?? null,
     material: translation?.material ?? null,
-    price: { amountMinor: product.basePriceMinor, currency: product.currency },
+    price: { amountMinor: promotionalPrice(product.basePriceMinor, product.promotions.find((promotion) => promotion.variantId === null) ?? null).finalMinor, originalAmountMinor: product.basePriceMinor, currency: product.currency },
     category: { slug: product.category.slug, name: categoryTranslation?.name ?? null },
     featured: product.isFeatured,
     images: product.images.map((image) => ({ url: image.url, alt: image.alt, altText: image.mediaAsset ? { en: image.mediaAsset.altTextEn, fa: image.mediaAsset.altTextFa, de: image.mediaAsset.altTextDe } : null, position: image.position })),
@@ -81,7 +83,7 @@ function serialiseProduct(product: ProductWithRelations) {
       sku: variant.sku,
       name: variant.name,
       colour: variant.colour,
-      price: { amountMinor: variant.priceMinor ?? product.basePriceMinor, currency: product.currency },
+      price: { amountMinor: promotionalPrice(variant.priceMinor ?? product.basePriceMinor, product.promotions.find((promotion) => promotion.variantId === variant.id) ?? product.promotions.find((promotion) => promotion.variantId === null) ?? null).finalMinor, originalAmountMinor: variant.priceMinor ?? product.basePriceMinor, currency: product.currency },
       availableQuantity: Math.max(0, variant.stockOnHand - variant.stockReserved),
       available: variant.stockOnHand > variant.stockReserved,
     })),

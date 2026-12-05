@@ -39,4 +39,21 @@ export async function productRoutes(app: FastifyInstance): Promise<void> {
     const { locale } = categoryListQuerySchema.parse(request.query);
     return service.categories(locale);
   });
+
+  app.get('/collections', async (request) => {
+    const { locale } = categoryListQuerySchema.parse(request.query);
+    const collections = await app.prisma.collection.findMany({
+      where: { status: 'ACTIVE' },
+      orderBy: { position: 'asc' },
+      include: {
+        translations: { where: { locale } },
+        products: {
+          where: { product: { status: 'ACTIVE' } },
+          orderBy: { position: 'asc' },
+          include: { product: { select: { slug: true, translations: { where: { locale }, select: { name: true } }, images: { take: 1, orderBy: { position: 'asc' } } } } },
+        },
+      },
+    });
+    return { data: collections.map((collection) => ({ slug: collection.slug, name: collection.translations[0]?.name ?? null, description: collection.translations[0]?.description ?? null, coverImageUrl: collection.coverImageUrl, products: collection.products.map((item) => ({ slug: item.product.slug, name: item.product.translations[0]?.name ?? null, imageUrl: item.product.images[0]?.url ?? null })) })) };
+  });
 }

@@ -2,6 +2,7 @@ import { Prisma, PrismaClient, OrderStatus, ProductStatus } from '@prisma/client
 import { AppError } from '../../lib/errors.js';
 import type { ShippingAddressInput } from './order.schemas.js';
 import { DiscountService } from '../discounts/discount.service.js';
+import { promotionalPrice } from '../discounts/promotion.service.js';
 import { NotificationOutboxService } from '../notifications/notification-outbox.service.js';
 import { resolveIranianShippingRate } from '../shipping/shipping-rate.service.js';
 
@@ -115,7 +116,14 @@ export class OrderService {
             items: {
               include: {
                 variant: {
-                  include: { product: { include: { translations: { where: { locale: 'en' }, take: 1 } } } },
+                  include: {
+                    product: {
+                      include: {
+                        translations: { where: { locale: 'en' }, take: 1 },
+                        promotions: { where: { isActive: true, AND: [{ OR: [{ startsAt: null }, { startsAt: { lte: new Date() } }] }, { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] }] } },
+                      },
+                    },
+                  },
                 },
               },
             },
@@ -161,7 +169,7 @@ export class OrderService {
               AND "stockOnHand" - "stockReserved" >= ${cartItem.quantity}
           `;
           if (reserved !== 1) throw new AppError(409, 'INSUFFICIENT_STOCK', 'A cart item no longer has sufficient stock');
-          const unitPriceMinor = variant.priceMinor ?? product.basePriceMinor;
+          const unitPriceMinor = promotionalPrice(variant.priceMinor ?? product.basePriceMinor, product.promotions.find((promotion) => promotion.variantId === variant.id) ?? product.promotions.find((promotion) => promotion.variantId === null) ?? null).finalMinor;
           snapshotItems.push({
             variantId: variant.id, quantity: cartItem.quantity, unitPriceMinor, lineTotalMinor: unitPriceMinor * cartItem.quantity,
             productId: product.id, productSlug: product.slug, productSku: product.sku, productName: product.translations[0]?.name ?? product.slug,

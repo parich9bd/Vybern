@@ -1,5 +1,6 @@
 import { Prisma, PrismaClient, ProductStatus } from '@prisma/client';
 import { AppError } from '../../lib/errors.js';
+import { promotionalPrice } from '../discounts/promotion.service.js';
 import type { SupportedLocale } from '../products/product.schemas.js';
 
 const cartInclude = (locale: SupportedLocale) => ({
@@ -12,6 +13,7 @@ const cartInclude = (locale: SupportedLocale) => ({
             include: {
               translations: { where: { locale } },
               images: { orderBy: { position: 'asc' as const }, take: 1 },
+              promotions: { where: { isActive: true, AND: [{ OR: [{ startsAt: null }, { startsAt: { lte: new Date() } }] }, { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] }] } },
             },
           },
         },
@@ -30,7 +32,8 @@ function serialiseCart(cart: CartWithItems) {
   const items = cart.items.map((item) => {
     const { variant } = item;
     const { product } = variant;
-    const unitPriceMinor = variant.priceMinor ?? product.basePriceMinor;
+    const originalUnitPriceMinor = variant.priceMinor ?? product.basePriceMinor;
+    const unitPriceMinor = promotionalPrice(originalUnitPriceMinor, product.promotions.find((promotion) => promotion.variantId === variant.id) ?? product.promotions.find((promotion) => promotion.variantId === null) ?? null).finalMinor;
     const isAvailable = product.status === ProductStatus.ACTIVE && variant.isActive && availableQuantity(variant) >= item.quantity;
     return {
       id: item.id,
@@ -45,7 +48,7 @@ function serialiseCart(cart: CartWithItems) {
         image: product.images[0] ? { url: product.images[0].url, alt: product.images[0].alt } : null,
       },
       variant: { id: variant.id, sku: variant.sku, name: variant.name, colour: variant.colour },
-      unitPrice: { amountMinor: unitPriceMinor, currency: product.currency },
+      unitPrice: { amountMinor: unitPriceMinor, originalAmountMinor: originalUnitPriceMinor, currency: product.currency },
       lineTotal: { amountMinor: unitPriceMinor * item.quantity, currency: product.currency },
     };
   });

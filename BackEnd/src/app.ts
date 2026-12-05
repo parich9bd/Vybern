@@ -26,9 +26,16 @@ import { mediaRoutes } from './modules/media/media.routes.js';
 import { customerRoutes } from './modules/customer/customer.routes.js';
 import { shippingRoutes } from './modules/shipping/shipping.routes.js';
 import { discountRoutes } from './modules/discounts/discount.routes.js';
+import { promotionRoutes } from './modules/discounts/promotion.routes.js';
 import { settingsRoutes } from './modules/settings/settings.routes.js';
 import { adminUserManagementRoutes } from './modules/admin/user-management.routes.js';
 import { serviceRequestRoutes } from './modules/services/service-request.routes.js';
+import { collectionAdminRoutes } from './modules/admin/collection.routes.js';
+import { cmsAdminRoutes } from './modules/admin/cms.routes.js';
+import { marketingRoutes } from './modules/marketing/marketing.routes.js';
+import { reviewRoutes } from './modules/reviews/review.routes.js';
+import { supportRoutes } from './modules/support/support.routes.js';
+import { reportsAdminRoutes } from './modules/admin/reports.routes.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -94,6 +101,12 @@ export async function buildApp(
   await app.register(authRoutes, { prefix: '/api/v1' });
   await app.register(adminRoutes, { prefix: '/api/v1' });
   await app.register(catalogAdminRoutes, { prefix: '/api/v1' });
+  await app.register(collectionAdminRoutes, { prefix: '/api/v1' });
+  await app.register(cmsAdminRoutes, { prefix: '/api/v1' });
+  await app.register(marketingRoutes, { prefix: '/api/v1' });
+  await app.register(reviewRoutes, { prefix: '/api/v1' });
+  await app.register(supportRoutes, { prefix: '/api/v1' });
+  await app.register(reportsAdminRoutes, { prefix: '/api/v1' });
   await app.register(orderManagementAdminRoutes, { prefix: '/api/v1' });
   await app.register(cartRoutes, { prefix: '/api/v1' });
   await app.register(orderRoutes, { prefix: '/api/v1' });
@@ -102,6 +115,7 @@ export async function buildApp(
   await app.register(customerRoutes, { prefix: '/api/v1' });
   await app.register(shippingRoutes, { prefix: '/api/v1' });
   await app.register(discountRoutes, { prefix: '/api/v1' });
+  await app.register(promotionRoutes, { prefix: '/api/v1' });
   await app.register(settingsRoutes, { prefix: '/api/v1' });
   await app.register(adminUserManagementRoutes, { prefix: '/api/v1' });
   await app.register(productRoutes, { prefix: '/api/v1' });

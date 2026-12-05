@@ -46,6 +46,10 @@ export class AdminUserManagementService {
 
   async update(userId: string, update: { role?: UserRole; status?: UserStatus }) {
     return this.transaction(async (tx) => {
+      // Serialise every transition that could alter the active SUPER_ADMIN set.
+      // Serializable isolation alone permits write skew when two administrators
+      // demote different accounts concurrently; this advisory lock closes that gap.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(812_441_001)`;
       const user = await tx.user.findUnique({ where: { id: userId }, select: userSelect });
       if (!user || user.role === UserRole.CUSTOMER) throw new AppError(404, 'ADMIN_USER_NOT_FOUND', 'Administrative user not found');
       const remainsActiveSuperAdmin = (update.role ?? user.role) === UserRole.SUPER_ADMIN && (update.status ?? user.status) === UserStatus.ACTIVE;

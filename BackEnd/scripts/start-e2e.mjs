@@ -17,6 +17,9 @@ const child = spawn('npx', ['tsx', 'src/server.ts'], {
     CORS_ORIGIN: process.env.E2E_ORIGIN ?? 'http://127.0.0.1:3100',
     SMS_PROVIDER: 'development',
     PAYMENT_PROVIDER: 'mock',
+    // Keep the production-safe cooldown but make isolated browser identities practical.
+    OTP_RESEND_COOLDOWN_SECONDS: '30',
+    OTP_REQUEST_LIMIT_PER_IP: '100',
     MEDIA_STORAGE_PATH: '/private/tmp/vybern-e2e-media',
   },
 });

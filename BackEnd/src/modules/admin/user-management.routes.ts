@@ -4,6 +4,8 @@ import { AuditService } from './audit.service.js';
 import { requireCsrf } from '../auth/auth.guard.js';
 import { adminUserListQuerySchema, adminUserParamsSchema, updateAdminUserSchema } from './user-management.schemas.js';
 import { AdminUserManagementService } from './user-management.service.js';
+import { adminPermissions, permissionsForRole } from './admin.permissions.js';
+import { UserRole } from '@prisma/client';
 
 export async function adminUserManagementRoutes(app: FastifyInstance): Promise<void> {
   const service = new AdminUserManagementService(app.prisma);
@@ -14,6 +16,11 @@ export async function adminUserManagementRoutes(app: FastifyInstance): Promise<v
     await adminOnly(request);
     const input = adminUserListQuerySchema.parse(request.query);
     return service.list(input.page, input.limit, input.search);
+  });
+
+  app.get('/admin/users/permissions', { config: { rateLimit: { max: 60, timeWindow: '1 minute' } }, schema: { tags: ['Administration'], summary: 'List role permissions', security: [{ cookieAuth: [] }] } }, async (request) => {
+    await adminOnly(request);
+    return { data: Object.fromEntries(Object.values(UserRole).map((role) => [role, permissionsForRole(role)])), permissions: adminPermissions };
   });
 
   app.get('/admin/users/:userId', { schema: { tags: ['Administration'], summary: 'Get administrative user details', security: [{ cookieAuth: [] }] } }, async (request) => {

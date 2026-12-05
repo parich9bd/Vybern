@@ -51,6 +51,7 @@ describe('OrderService database integration', () => {
 
   beforeEach(async () => {
     users = [];
+    await prisma.productPromotion.deleteMany({ where: { productId } });
     await prisma.product.update({ where: { id: productId }, data: { status: ProductStatus.ACTIVE, basePriceMinor: 25000, currency: 'IRR' } });
     await prisma.productVariant.updateMany({ where: { productId }, data: { stockOnHand: 5, stockReserved: 0, isActive: true, priceMinor: null } });
     await prisma.productVariant.update({ where: { id: lowStockVariantId }, data: { stockOnHand: 1, stockReserved: 0 } });
@@ -86,6 +87,17 @@ describe('OrderService database integration', () => {
     expect((await prisma.productVariant.findUniqueOrThrow({ where: { id: variantId } })).stockReserved).toBe(2);
     await prisma.product.update({ where: { id: productId }, data: { basePriceMinor: 99999 } });
     expect((await orders.getById(userId, order.data.id)).data.items[0].unitPrice.amountMinor).toBe(25000);
+  });
+
+  it('snapshots the effective promotional price at checkout', async () => {
+    await prisma.productPromotion.create({ data: { target: 'PRODUCT', productId, type: 'PERCENTAGE', amount: 25 } });
+    const userId = await createUser();
+    await addToCart(userId, variantId, 2);
+    const order = await new OrderService(prisma).checkout(userId, `${suffix}-promotion-key`, shippingAddress);
+    expect(order.data).toMatchObject({ subtotal: { amountMinor: 37_500 }, total: { amountMinor: 38_500 } });
+    expect(order.data.items[0]).toMatchObject({ unitPrice: { amountMinor: 18_750 }, lineTotal: { amountMinor: 37_500 } });
+    await prisma.productPromotion.deleteMany({ where: { productId } });
+    expect((await new OrderService(prisma).getById(userId, order.data.id)).data.items[0].unitPrice.amountMinor).toBe(18_750);
   });
 
   it('returns the same order for a duplicate idempotency key without reserving stock twice', async () => {

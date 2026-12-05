@@ -20,6 +20,19 @@ function serialise(asset: { id: string; storageKey: string; originalName: string
 export class MediaService {
   constructor(private readonly prisma: PrismaClient, private readonly storage: MediaStorage, private readonly maxSize: number) {}
 
+  private async ensureStored(asset: { storageKey: string }, contents: Buffer) {
+    try {
+      await this.storage.read(asset.storageKey);
+    } catch {
+      try {
+        await this.storage.put(asset.storageKey, contents);
+      } catch {
+        // A concurrent upload may have restored the file after our read.
+        await this.storage.read(asset.storageKey);
+      }
+    }
+  }
+
   async upload(actorUserId: string, originalName: string, contents: Buffer) {
     if (contents.length === 0 || contents.length > this.maxSize) throw new AppError(413, 'MEDIA_TOO_LARGE', 'Media exceeds the configured file size limit');
     const detected = detectImage(contents);
@@ -27,6 +40,7 @@ export class MediaService {
     const duplicate = await this.prisma.mediaAsset.findUnique({ where: { sha256 } });
     if (duplicate) {
       const asset = duplicate.deletedAt ? await this.prisma.mediaAsset.update({ where: { id: duplicate.id }, data: { deletedAt: null } }) : duplicate;
+      await this.ensureStored(asset, contents);
       return { asset: serialise(asset), duplicate: true };
     }
     const storageKey = this.storage.createKey(detected.extension);
@@ -40,6 +54,7 @@ export class MediaService {
         const existing = await this.prisma.mediaAsset.findUnique({ where: { sha256 } });
         if (existing) {
           const asset = existing.deletedAt ? await this.prisma.mediaAsset.update({ where: { id: existing.id }, data: { deletedAt: null } }) : existing;
+          await this.ensureStored(asset, contents);
           return { asset: serialise(asset), duplicate: true };
         }
       }
@@ -101,7 +116,9 @@ export class MediaService {
   async softDelete(mediaId: string) {
     const asset = await this.prisma.mediaAsset.findFirst({ where: { id: mediaId, deletedAt: null }, include: { productImages: { include: { product: { select: { status: true } } } } } });
     if (!asset) throw new AppError(404, 'MEDIA_NOT_FOUND', 'Media not found');
-    if (asset.productImages.some((image) => image.product.status === ProductStatus.ACTIVE)) throw new AppError(409, 'MEDIA_REFERENCED_BY_ACTIVE_PRODUCT', 'Media is referenced by an active product');
+    const coverUrl = `/api/v1/media/${mediaId}/content`;
+    const activeCollectionCover = await this.prisma.collection.count({ where: { status: ProductStatus.ACTIVE, coverImageUrl: coverUrl } });
+    if (asset.productImages.some((image) => image.product.status === ProductStatus.ACTIVE) || activeCollectionCover > 0) throw new AppError(409, 'MEDIA_REFERENCED_BY_ACTIVE_PRODUCT', 'Media is referenced by active storefront content');
     if (asset.productImages.length > 0) throw new AppError(409, 'MEDIA_IN_USE', 'Remove product references before deleting media');
     await this.prisma.mediaAsset.update({ where: { id: mediaId }, data: { deletedAt: new Date() } });
   }
@@ -116,8 +133,14 @@ export class MediaService {
   }
 
   async contentForPublicProduct(mediaId: string) {
-    const asset = await this.prisma.mediaAsset.findFirst({ where: { id: mediaId, deletedAt: null, productImages: { some: { product: { status: ProductStatus.ACTIVE } } } } });
+    const coverUrl = `/api/v1/media/${mediaId}/content`;
+    const asset = await this.prisma.mediaAsset.findFirst({ where: { id: mediaId, deletedAt: null } });
     if (!asset) throw new AppError(404, 'MEDIA_NOT_FOUND', 'Media not found');
+    const [activeProductReference, activeCollectionCover] = await Promise.all([
+      this.prisma.productImage.count({ where: { mediaAssetId: mediaId, product: { status: ProductStatus.ACTIVE } } }),
+      this.prisma.collection.count({ where: { status: ProductStatus.ACTIVE, coverImageUrl: coverUrl } }),
+    ]);
+    if (activeProductReference === 0 && activeCollectionCover === 0) throw new AppError(404, 'MEDIA_NOT_FOUND', 'Media not found');
     return { contents: await this.storage.read(asset.storageKey), contentType: asset.contentType };
   }
 }
