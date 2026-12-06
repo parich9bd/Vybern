@@ -49,7 +49,10 @@ Root-level research, audit and reference material is intentionally local-only. I
 - Prisma migrations, PostgreSQL/Redis local development configuration and OpenAPI documentation.
 - Next.js App Router storefront with locale routes for English (`en`), Persian (`fa`, RTL) and German (`de`).
 - Homepage, catalogue, product, account, search, services, boutique, care, collection and story routes.
-- Client-side cart, wishlist, toast, locale/region preference and cookie-consent interfaces.
+- Real guest and authenticated cart integration using authoritative server-side variant prices and stock checks.
+- Atomic, idempotent guest-cart reconciliation after OTP authentication; a stable guest-cart ID prevents duplicated quantities on retries and local data clears only after confirmed reconciliation.
+- Guest wishlist persistence plus authenticated wishlist persistence, synchronised across the Header, catalogue and product-detail views.
+- Responsive, locale-aware Header navigation with persistent language, region and theme preferences, accessible search/dialog focus handling, account controls and RTL support.
 - A Fastify API with OTP sessions, CSRF protection, catalogue, cart, order, payment, shipping, discount, address, media, settings and administration modules.
 - Prisma migrations and local PostgreSQL/Redis development configuration.
 - Unit and integration test suites, strict TypeScript, ESLint and production build scripts.
@@ -63,7 +66,9 @@ Root-level research, audit and reference material is intentionally local-only. I
 
 ### Validation status
 
-The local release workflow has passed backend tests, frontend tests, production builds and serial desktop/mobile Playwright matrices against an isolated `vybern_test` database. This does not constitute visual sign-off, security certification or production deployment.
+The guarded `vybern_test` workflow has passed 27 backend test files / 105 tests, frontend unit tests, typechecks, linting and production builds. The additive `CartMerge` and `WishlistItem` migrations were applied and verified against `vybern_test` before the local development database.
+
+Focused serial desktop Playwright workflows passed OTP persistence/logout and Header visual interactions, with genuine light/dark, RTL, cart, search, wishlist and account-menu captures. The complete desktop regression matrix remains incomplete. Mobile browser validation is blocked in this environment by a reproducible Google Chrome launch timeout: the Playwright worker and Chrome process remain idle after launch. This is not a claim of complete browser validation, visual sign-off, security certification or production readiness.
 
 ## Backend API
 
@@ -78,6 +83,8 @@ The API is served under `/api/v1`. Confirmed public endpoints include:
 - `POST /service-requests/lens-upgrade`
 
 Authentication uses OTP verification. A successful verification sets an opaque HttpOnly session cookie and provides a CSRF token. Authenticated mutations, including cart, order, payment, address and administration actions, require the session cookie and `x-csrf-token` header. Order creation also requires an `Idempotency-Key` header.
+
+Cart endpoints include authenticated reads and mutations plus `POST /cart/merge`. The merge accepts only variant IDs and quantities, validates availability and current pricing in the API, reconciles within a serializable transaction and records the user/guest-cart pair so a completed request can be retried safely. Wishlist endpoints are authenticated at `GET /wishlist` and `PUT`/`DELETE /wishlist/items/:productId`; all writes require CSRF validation and enforce per-customer ownership.
 
 OTP requests require an E.164 number (for example, an Iranian number beginning `+98`). The service applies a per-number resend cooldown and per-number/per-IP request windows. The storefront honours the server's `Retry-After` response and shows a countdown; wait for it to complete rather than repeatedly submitting the form.
 
@@ -172,6 +179,8 @@ The E2E runner requires a locally installed Google Chrome and validates both
 desktop and iPhone-sized projects. Do not point `E2E_DATABASE_URL` at a shared,
 development or production database. Playwright reports, traces, screenshots and
 temporary media are deliberately ignored by Git.
+
+For the current Header/cart/wishlist checkpoint, do not interpret the normal desktop or mobile matrix commands as completed validation: use the focused serial desktop workflow records and retain local visual captures outside Git.
 
 For deterministic release verification, run the projects serially after setting the guarded test URL:
 
