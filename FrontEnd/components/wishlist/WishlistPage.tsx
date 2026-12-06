@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { demoCatalog } from '@/lib/demo-catalog';
-import { addDemoCartItem } from '@/lib/demo-cart';
+import { addCommerceCartItem } from '@/lib/cart-client';
 import { productImageUrl, type CatalogProduct } from '@/lib/catalog-client';
 import { useWishlist, useWishlistItems } from '@/lib/wishlist';
 import { BagIcon, HeartIcon } from '@/components/layout/icons';
@@ -26,9 +26,9 @@ function WishlistCard({ product }: { product: CatalogProduct }) {
   const variant = product.variants.find((item) => item.available) ?? product.variants[0];
   const image = product.images[0];
   const href = product.category.slug === 'accessories' ? `/shop?category=accessories` : `/shop/${product.slug}`;
-  const add = () => {
+  const add = async () => {
     if (!variant?.available || !image) return;
-    addDemoCartItem({ productId: product.id, productName: product.name ?? 'VYBERN', image: productImageUrl(image.url), variantId: variant.sku, variantLabel: variant.colour ?? variant.name, unitPriceMinor: variant.price.amountMinor });
+    await addCommerceCartItem(locale, { productId: product.id, productName: product.name ?? 'VYBERN', image: productImageUrl(image.url), variantId: variant.id, variantLabel: variant.colour ?? variant.name, unitPriceMinor: variant.price.amountMinor });
   };
   const removeFromWishlist = () => {
     toggle();

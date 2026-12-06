@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { getDiscoverableCatalog, getCatalogCategories, productImageUrl, type CatalogCategory, type CatalogProduct } from '@/lib/catalog-client';
 import { useWishlist } from '@/lib/wishlist';
-import { addDemoCartItem } from '@/lib/demo-cart';
+import { addCommerceCartItem } from '@/lib/cart-client';
 import { AccessoriesShowcase } from '@/components/home/AccessoriesShowcase';
 import { useToast } from '@/components/toast/ToastProvider';
 import { BagIcon, GlassesIcon } from '@/components/layout/icons';
@@ -52,10 +52,10 @@ function ProductCard({ locale, product }: Readonly<{ locale: string; product: Ca
     toggleWishlist();
     toast.success(t(wishlist ? 'removedFromWishlistToast' : 'addedToWishlistToast', { name: product.name ?? t('untitledProduct') }));
   };
-  const addToBag = () => {
+  const addToBag = async () => {
     if (!selectedVariant?.available || !primary) return;
     try {
-      addDemoCartItem({ productId: product.id, productName: product.name ?? t('untitledProduct'), image: productImageUrl(primary.url), variantId: selectedVariant.sku, variantLabel: selectedVariant.colour ?? selectedVariant.name, unitPriceMinor: selectedVariant.price.amountMinor });
+      await addCommerceCartItem(locale, { productId: product.id, productName: product.name ?? t('untitledProduct'), image: productImageUrl(primary.url), variantId: selectedVariant.id, variantLabel: selectedVariant.colour ?? selectedVariant.name, unitPriceMinor: selectedVariant.price.amountMinor });
       toast.success(cartT('addedToBagToast', { name: product.name ?? t('untitledProduct') }));
     } catch {
       toast.error(cartT('addToBagError'));

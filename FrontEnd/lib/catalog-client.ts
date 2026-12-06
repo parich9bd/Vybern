@@ -6,7 +6,7 @@ export type CatalogProduct = Readonly<{
   price: { amountMinor: number; currency: string };
   category: { slug: string; name: string | null };
   images: Array<{ url: string; alt: string | null; altText: { en: string | null; fa: string | null; de: string | null } | null; position: number }>;
-  variants: Array<{ sku: string; name: string; colour: string | null; price: { amountMinor: number; currency: string }; availableQuantity: number; available: boolean }>;
+  variants: Array<{ id: string; sku: string; name: string; colour: string | null; price: { amountMinor: number; currency: string }; availableQuantity: number; available: boolean }>;
   tryOn: { available: boolean; modelUrl: string | null; modelFormat: string | null; dimensionsMm: { frameWidth: number | null; lensWidth: number | null; bridgeWidth: number | null; templeLength: number | null }; calibration: unknown };
   source?: 'catalog' | 'demo' | 'demo-accessory';
 }>;

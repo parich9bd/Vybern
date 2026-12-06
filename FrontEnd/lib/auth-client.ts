@@ -66,6 +66,7 @@ export async function verifyOtp(phone: string, code: string): Promise<AuthUser> 
     body: JSON.stringify({ phone: normalisePhoneNumber(phone), code }),
   });
 
+  window.dispatchEvent(new Event('vybern:auth-change'));
   return payload.data.user;
 }
 
@@ -99,4 +100,5 @@ export async function logout(): Promise<void> {
     method: 'POST',
     headers: { 'x-csrf-token': csrfToken },
   });
+  window.dispatchEvent(new Event('vybern:auth-change'));
 }

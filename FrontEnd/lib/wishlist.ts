@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { authenticatedRequest, getCsrfToken } from './auth-client';
 
 const storageKey = 'vybern:wishlist';
 const changeEvent = 'vybern:wishlist-change';
@@ -46,14 +47,48 @@ export function createWishlistStore(namespace = 'catalog'): WishlistStore {
 
 function useStore(namespace: string) { return useMemo(() => createWishlistStore(namespace), [namespace]); }
 
+function useAuthenticatedWishlist(namespace: string) {
+  const [authenticated, setAuthenticated] = useState(() => namespace === 'catalog' && Boolean(getCsrfToken()));
+  const [items, setItems] = useState<readonly string[]>(EMPTY_IDS);
+  useEffect(() => {
+    const refresh = () => setAuthenticated(namespace === 'catalog' && Boolean(getCsrfToken()));
+    window.addEventListener('vybern:auth-change', refresh);
+    return () => window.removeEventListener('vybern:auth-change', refresh);
+  }, [namespace]);
+  useEffect(() => {
+    if (!authenticated) return;
+    let active = true;
+    const mergeAndLoad = async () => {
+      const guest = createWishlistStore(namespace).getSnapshot();
+      // PUT is set semantics, so a lost response is safe to retry on the next load.
+      await Promise.all(guest.map((productId) => authenticatedRequest(`/wishlist/items/${encodeURIComponent(productId)}`, { method: 'PUT', headers: { 'x-csrf-token': getCsrfToken() ?? '' } })));
+      if (guest.length) createWishlistStore(namespace).write([]);
+      const response = await authenticatedRequest<{ data: string[] }>('/wishlist');
+      if (active) setItems(Object.freeze([...new Set(response.data)]));
+    };
+    void mergeAndLoad().catch(() => { if (active) setItems(EMPTY_IDS); });
+    return () => { active = false; };
+  }, [authenticated, namespace]);
+  return { authenticated, items, setItems };
+}
+
 export function useWishlist(productId: string, namespace = 'catalog') {
   const store = useStore(namespace);
-  const selected = useSyncExternalStore(store.subscribe, () => store.getSnapshot().includes(productId), () => false);
+  const guestSelected = useSyncExternalStore(store.subscribe, () => store.getSnapshot().includes(productId), () => false);
+  const { authenticated, items, setItems } = useAuthenticatedWishlist(namespace);
+  const selected = authenticated ? items.includes(productId) : guestSelected;
   return {
     selected,
-    toggle() {
+    async toggle() {
+      if (authenticated) {
+        const csrf = getCsrfToken();
+        if (!csrf) return;
+        await authenticatedRequest(`/wishlist/items/${encodeURIComponent(productId)}`, { method: selected ? 'DELETE' : 'PUT', headers: { 'x-csrf-token': csrf } });
+        setItems((current) => selected ? current.filter((id) => id !== productId) : Object.freeze([...current, productId]));
+        return;
+      }
       const current = store.getSnapshot();
-      store.write(selected ? current.filter((id) => id !== productId) : [...current, productId]);
+      store.write(guestSelected ? current.filter((id) => id !== productId) : [...current, productId]);
     },
   };
 }
@@ -61,5 +96,7 @@ export function useWishlist(productId: string, namespace = 'catalog') {
 /** Read the same persisted collection used by product-card heart controls. */
 export function useWishlistItems(namespace = 'catalog') {
   const store = useStore(namespace);
-  return useSyncExternalStore(store.subscribe, store.getSnapshot, () => EMPTY_IDS);
+  const guestItems = useSyncExternalStore(store.subscribe, store.getSnapshot, () => EMPTY_IDS);
+  const { authenticated, items } = useAuthenticatedWishlist(namespace);
+  return authenticated ? items : guestItems;
 }
