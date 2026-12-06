@@ -70,6 +70,24 @@ The guarded `vybern_test` workflow has passed 27 backend test files / 105 tests,
 
 Focused serial desktop Playwright workflows passed OTP persistence/logout and Header visual interactions, with genuine light/dark, RTL, cart, search, wishlist and account-menu captures. The complete desktop regression matrix remains incomplete. Mobile browser validation is blocked in this environment by a reproducible Google Chrome launch timeout: the Playwright worker and Chrome process remain idle after launch. This is not a claim of complete browser validation, visual sign-off, security certification or production readiness.
 
+### Homepage checkpoint
+
+- Featured Products and Accessories read the real published catalogue. Product actions use real variant IDs, and displayed prices use each variant's authoritative currency.
+- The public CMS response now carries a minimal rendering state per requested section: `UNCONFIGURED`, `PUBLISHED`, `HIDDEN`, `DRAFT`, or `ARCHIVED`. Only published and visible content is returned; hidden, draft and archived content is never exposed.
+- `UNCONFIGURED` preserves approved built-in storefront content. `HIDDEN`, `DRAFT` and `ARCHIVED` suppress the supported Homepage section, preventing a hard-coded fallback from restoring intentionally unavailable content. CMS-driven Hero, service cards and promotional sections use this contract.
+- The Hero refreshes its GSAP lifecycle when its CMS content changes. Services, Featured Products, Accessories and the Virtual Try-On promotion honour section visibility.
+- Newsletter submission checks marketing consent, reports successful and duplicate subscriptions, and disables repeat submissions after completion. Footer payment/social previews are not shown unless official configuration is present. Boutique and eyewear-care card overlays are positioned correctly in RTL.
+
+Homepage validation currently includes frontend typecheck, lint, 27 unit tests and a production build; backend typecheck, lint, 105 tests and a production build; plus localhost browser verification without CMS CORS failures. This is deliberately not a production-readiness claim.
+
+Remaining Homepage limitations:
+
+- CMS has one mutable publication state and does not support independent published and draft revisions.
+- Full CMS mutation lifecycle browser coverage is incomplete.
+- Full-page screenshots across all themes and representative viewport widths are incomplete.
+- The complete cookie-consent lifecycle and remaining Homepage visual acceptance have not been independently confirmed end-to-end.
+- The existing mobile Playwright Chrome launch limitation remains unresolved.
+
 ## Backend API
 
 The API is served under `/api/v1`. Confirmed public endpoints include:
