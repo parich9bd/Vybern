@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const apiPort = 3101;
 const frontendPort = 3100;
+const reuseExistingServer = process.env.PLAYWRIGHT_REUSE_SERVER === 'true';
 
 export default defineConfig({
   testDir: './e2e',
@@ -24,7 +25,7 @@ export default defineConfig({
       command: 'node BackEnd/scripts/start-e2e.mjs',
       cwd: '..',
       url: `http://127.0.0.1:${apiPort}/api/v1/health`,
-      reuseExistingServer: false,
+      reuseExistingServer,
       timeout: 60_000,
       env: { E2E_DATABASE_URL: process.env.E2E_DATABASE_URL ?? '', E2E_PORT: String(apiPort), E2E_ORIGIN: `http://127.0.0.1:${frontendPort}` },
     },
@@ -32,7 +33,7 @@ export default defineConfig({
       command: 'next dev --port 3100',
       cwd: '.',
       url: `http://127.0.0.1:${frontendPort}/en`,
-      reuseExistingServer: false,
+      reuseExistingServer,
       timeout: 60_000,
       env: { NEXT_PUBLIC_API_URL: `http://127.0.0.1:${apiPort}/api/v1`, NEXT_DIST_DIR: '.next-e2e' },
     },
