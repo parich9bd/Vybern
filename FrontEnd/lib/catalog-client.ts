@@ -16,6 +16,7 @@ export type ProductReview = Readonly<{ id: string; rating: number; title: string
 export type ProductReviewResult = Readonly<{ data: ProductReview[]; meta: { page: number; limit: number; total: number; totalPages: number; averageRating: number | null } }>;
 export type StorefrontCollection = Readonly<{ slug: string; name: string | null; description: string | null; coverImageUrl: string | null; products: Array<{ slug: string; name: string | null; imageUrl: string | null }> }>;
 export type StorefrontCmsSection = Readonly<{ key: string; imageUrl: string | null; heading: string | null; body: string | null; ctaLabel: string | null; ctaHref: string | null; seoTitle: string | null; seoDescription: string | null }>;
+export type StorefrontCmsState = 'UNCONFIGURED' | 'PUBLISHED' | 'HIDDEN' | 'ARCHIVED' | 'DRAFT';
 export type CatalogResult = Readonly<{ data: CatalogProduct[]; meta: { page: number; limit: number; total: number; totalPages: number; source?: 'catalog' | 'demo' } }>;
 
 const apiBaseUrl = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api/v1').replace(/\/$/, '');
@@ -45,9 +46,7 @@ export async function getDiscoverableCatalog(locale: string, category: string, s
 }
 
 export async function getFeaturedCatalog(locale: string): Promise<CatalogResult> {
-  const featured = await publicRequest<CatalogResult>(`/products?${new URLSearchParams({ locale, featured: 'true', limit: '6', sort: 'newest' })}`);
-  if (featured.data.length) return featured;
-  return publicRequest<CatalogResult>(`/products?${new URLSearchParams({ locale, limit: '6', sort: 'newest' })}`);
+  return publicRequest<CatalogResult>(`/products?${new URLSearchParams({ locale, featured: 'true', limit: '6', sort: 'newest' })}`);
 }
 
 export function getCatalogCategories(locale: string): Promise<{ data: CatalogCategory[] }> {
@@ -57,7 +56,11 @@ export function getCatalogCategories(locale: string): Promise<{ data: CatalogCat
 export function getStorefrontCollections(locale: string, signal?: AbortSignal): Promise<{ data: StorefrontCollection[] }> {
   return publicRequest<{ data: StorefrontCollection[] }>(`/collections?locale=${encodeURIComponent(locale)}`, signal);
 }
-export function getStorefrontCms(locale: string): Promise<{ data: StorefrontCmsSection[] }> { return publicRequest('/cms?locale=' + encodeURIComponent(locale)); }
+export function getStorefrontCms(locale: string, keys?: readonly string[]): Promise<{ data: StorefrontCmsSection[]; states: Record<string, StorefrontCmsState> }> {
+  const params = new URLSearchParams({ locale });
+  if (keys?.length) params.set('keys', keys.join(','));
+  return publicRequest(`/cms?${params}`);
+}
 
 export function getProduct(slug: string, locale: string): Promise<{ data: CatalogProduct }> {
   return publicRequest<{ data: CatalogProduct }>(`/products/${encodeURIComponent(slug)}?locale=${encodeURIComponent(locale)}`);
