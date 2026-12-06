@@ -7,7 +7,7 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import styles from './CinematicHero.module.css';
-import { getStorefrontCms } from '@/lib/catalog-client';
+import { useStorefrontCms } from '@/lib/storefront-cms';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -28,8 +28,7 @@ export function CinematicHero() {
   const detailOpenRef = useRef(false);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [typedDescription, setTypedDescription] = useState('');
-  const [cmsHero, setCmsHero] = useState<{ heading: string | null; body: string | null; imageUrl: string | null } | null>(null);
-  useEffect(() => { void getStorefrontCms(locale).then((response) => setCmsHero(response.data.find((section) => section.key === 'home.hero') ?? null)).catch(() => {}); }, [locale]);
+  const { section: cmsHero } = useStorefrontCms(locale, 'home.hero');
   const scenes = sceneAssets.map((src, index) => {
     const key = `s${index + 1}` as const;
     const common = {
@@ -159,7 +158,7 @@ export function CinematicHero() {
       timeline.scrollTrigger?.kill();
       timeline.kill();
     };
-  }, { scope: root, dependencies: [closeDetails] });
+  }, { scope: root, dependencies: [closeDetails, cmsHero] });
 
   return (
     <section className={styles.hero} dir="ltr" ref={root}>

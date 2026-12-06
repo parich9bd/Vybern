@@ -15,7 +15,7 @@ export function VirtualTryOnCta() {
   const t = useTranslations('VirtualTryOn');
   const locale = useLocale();
   const sectionRef = useRef<HTMLElement>(null);
-  const { section: cms } = useStorefrontCms(locale, 'home.virtual-try-on');
+  const { section: cms, state: cmsState } = useStorefrontCms(locale, 'home.virtual-try-on');
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -36,6 +36,8 @@ export function VirtualTryOnCta() {
 
     return () => context.revert();
   }, []);
+
+  if (cmsState === 'HIDDEN' || cmsState === 'ARCHIVED' || cmsState === 'DRAFT') return null;
 
   return <section className={styles.section} ref={sectionRef} aria-labelledby="virtual-try-on-cta-title">
     <div className={styles.imageFrame} aria-hidden="true">

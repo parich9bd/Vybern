@@ -15,14 +15,15 @@ export function EyewearServices() {
   const t = useTranslations('EyewearServices');
   const locale = useLocale();
   const textDirection = locale === 'fa' ? 'rtl' : 'ltr';
-  const { section: exam } = useStorefrontCms(locale, 'home.eye-exam');
-  const { section: lenses } = useStorefrontCms(locale, 'home.lens-upgrade');
+  const { section: exam, state: examState } = useStorefrontCms(locale, 'home.eye-exam');
+  const { section: lenses, state: lensesState } = useStorefrontCms(locale, 'home.lens-upgrade');
+  const isSuppressed = (state: string) => state === 'HIDDEN' || state === 'ARCHIVED' || state === 'DRAFT';
 
   return (
     <>
     <section aria-label={t('sectionLabel')} className={styles.services} dir="ltr">
       <div className={styles.grid}>
-        {services.map(({ key, hasDescription, href, src }) => {
+        {services.filter(({ key }) => !isSuppressed(key === 'exam' ? examState : lensesState)).map(({ key, hasDescription, href, src }) => {
           const cms = key === 'exam' ? exam : lenses;
           return (
           <Link aria-label={cms?.heading ?? t(`${key}.title`)} className={`${styles.card} ${styles[key]}`} href={cms?.ctaHref ?? `/${locale}/${href}`} key={key}>
