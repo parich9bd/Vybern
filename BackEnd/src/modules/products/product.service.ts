@@ -80,6 +80,7 @@ function serialiseProduct(product: ProductWithRelations) {
     featured: product.isFeatured,
     images: product.images.map((image) => ({ url: image.url, alt: image.alt, altText: image.mediaAsset ? { en: image.mediaAsset.altTextEn, fa: image.mediaAsset.altTextFa, de: image.mediaAsset.altTextDe } : null, position: image.position })),
     variants: product.variants.map((variant) => ({
+      id: variant.id,
       sku: variant.sku,
       name: variant.name,
       colour: variant.colour,

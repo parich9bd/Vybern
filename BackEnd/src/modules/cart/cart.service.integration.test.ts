@@ -70,6 +70,34 @@ describe('CartService database integration', () => {
     expect(cart.data.items[0].quantity).toBe(3);
   });
 
+  it('merges a guest snapshot once while preserving existing server cart items', async () => {
+    await service.add(userId, variantId, 1, 'en');
+    const guestCartId = `guest_cart_${suffix}_${userId}`.replace(/[^A-Za-z0-9_-]/g, '');
+    const merged = await service.merge(userId, guestCartId, [{ variantId, quantity: 2 }], 'en');
+    expect(merged.data.items).toHaveLength(1);
+    expect(merged.data.items[0]?.quantity).toBe(3);
+    const retried = await service.merge(userId, guestCartId, [{ variantId, quantity: 2 }], 'en');
+    expect(retried.data.items[0]?.quantity).toBe(3);
+  });
+
+  it('does not partially merge an invalid guest snapshot', async () => {
+    const guestCartId = `guest_cart_failure_${suffix}_${userId}`.replace(/[^A-Za-z0-9_-]/g, '');
+    await expect(service.merge(userId, guestCartId, [{ variantId, quantity: 1 }, { variantId: 'missing_variant', quantity: 1 }], 'en')).rejects.toMatchObject({ code: 'PRODUCT_UNAVAILABLE' });
+    expect((await service.get(userId, 'en')).data.items).toHaveLength(0);
+  });
+
+  it('reconciles concurrent retries with the same guest cart only once', async () => {
+    const guestCartId = `guest_cart_concurrent_${suffix}`.replace(/[^A-Za-z0-9_-]/g, '');
+    await Promise.all([
+      service.merge(userId, guestCartId, [{ variantId, quantity: 2 }], 'en'),
+      new CartService(prisma).merge(userId, guestCartId, [{ variantId, quantity: 2 }], 'en'),
+    ]);
+    const cart = await service.get(userId, 'en');
+    expect(cart.data.items).toHaveLength(1);
+    expect(cart.data.items[0]?.quantity).toBe(2);
+    expect(await prisma.cartMerge.count({ where: { userId, guestCartId } })).toBe(1);
+  });
+
   it('updates, removes and clears items', async () => {
     const added = await service.add(userId, variantId, 1, 'en');
     const itemId = added.data.items[0].id;

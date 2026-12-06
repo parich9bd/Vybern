@@ -80,7 +80,8 @@ export class CartService {
         await this.prisma.$transaction(action, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
         return;
       } catch (error: unknown) {
-        if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2034' || attempt === 2) throw error;
+        // Serializable conflicts and the merge's uniqueness guard are safe to retry.
+        if (!(error instanceof Prisma.PrismaClientKnownRequestError) || !['P2002', 'P2034'].includes(error.code) || attempt === 2) throw error;
       }
     }
   }
@@ -107,6 +108,36 @@ export class CartService {
       if (nextQuantity > available) throw new AppError(409, 'INSUFFICIENT_STOCK', 'Requested quantity is not available');
       if (existing) await tx.cartItem.update({ where: { id: existing.id }, data: { quantity: nextQuantity } });
       else await tx.cartItem.create({ data: { cartId: cart.id, variantId, quantity } });
+    });
+    return this.get(userId, locale);
+  }
+
+  /** Atomically reconcile a guest snapshot; repeating its stable ID is a no-op. */
+  async merge(userId: string, guestCartId: string, items: ReadonlyArray<{ variantId: string; quantity: number }>, locale: SupportedLocale) {
+    await this.transaction(async (tx) => {
+      const previous = await tx.cartMerge.findUnique({ where: { userId_guestCartId: { userId, guestCartId } }, select: { id: true } });
+      if (previous) return;
+
+      const variants = await tx.productVariant.findMany({ where: { id: { in: items.map((item) => item.variantId) } }, include: { product: true } });
+      const byId = new Map(variants.map((variant) => [variant.id, variant]));
+      if (byId.size !== items.length) throw new AppError(404, 'PRODUCT_UNAVAILABLE', 'A cart product is unavailable');
+      const currencies = new Set(variants.map((variant) => variant.product.currency));
+      if (currencies.size !== 1) throw new AppError(409, 'CART_CURRENCY_MISMATCH', 'Items in a cart must use the same currency');
+      const currency = variants[0]?.product.currency;
+      const cart = await tx.cart.upsert({ where: { userId }, update: {}, create: { userId, currency } });
+      if (cart.currency && cart.currency !== currency) throw new AppError(409, 'CART_CURRENCY_MISMATCH', 'Items in a cart must use the same currency');
+      if (!cart.currency) await tx.cart.update({ where: { id: cart.id }, data: { currency } });
+
+      for (const { variantId, quantity } of items) {
+        const variant = byId.get(variantId)!;
+        if (!variant.isActive || variant.product.status !== ProductStatus.ACTIVE) throw new AppError(404, 'PRODUCT_UNAVAILABLE', 'A cart product is unavailable');
+        const existing = await tx.cartItem.findUnique({ where: { cartId_variantId: { cartId: cart.id, variantId } } });
+        const nextQuantity = (existing?.quantity ?? 0) + quantity;
+        if (nextQuantity > availableQuantity(variant)) throw new AppError(409, 'INSUFFICIENT_STOCK', 'Requested quantity is not available');
+        if (existing) await tx.cartItem.update({ where: { id: existing.id }, data: { quantity: nextQuantity } });
+        else await tx.cartItem.create({ data: { cartId: cart.id, variantId, quantity } });
+      }
+      await tx.cartMerge.create({ data: { userId, guestCartId } });
     });
     return this.get(userId, locale);
   }

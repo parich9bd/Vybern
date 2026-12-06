@@ -17,6 +17,7 @@ import { catalogAdminRoutes } from './modules/admin/catalog.routes.js';
 import { orderManagementAdminRoutes } from './modules/admin/order-management.routes.js';
 import { DevelopmentSmsProvider, UnconfiguredSmsProvider, type SmsProvider } from './modules/auth/sms.provider.js';
 import { cartRoutes } from './modules/cart/cart.routes.js';
+import { wishlistRoutes } from './modules/wishlist/wishlist.routes.js';
 import { orderRoutes } from './modules/orders/order.routes.js';
 import { MockPaymentProvider, UnconfiguredPaymentProvider, type PaymentProvider } from './modules/payments/payment.provider.js';
 import { paymentRoutes } from './modules/payments/payment.routes.js';
@@ -109,6 +110,7 @@ export async function buildApp(
   await app.register(reportsAdminRoutes, { prefix: '/api/v1' });
   await app.register(orderManagementAdminRoutes, { prefix: '/api/v1' });
   await app.register(cartRoutes, { prefix: '/api/v1' });
+  await app.register(wishlistRoutes, { prefix: '/api/v1' });
   await app.register(orderRoutes, { prefix: '/api/v1' });
   await app.register(paymentRoutes, { prefix: '/api/v1' });
   await app.register(mediaRoutes, { prefix: '/api/v1' });

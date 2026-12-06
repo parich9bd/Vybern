@@ -154,6 +154,8 @@ model User {
   status    UserStatus @default(ACTIVE)
   sessions  Session[]
   cart      Cart?
+  cartMerges CartMerge[]
+  wishlistItems WishlistItem[]
   orders    Order[]
   auditLogs AuditLog[] @relation("AuditActor")
   adminProvisioningEvents AdminProvisioningEvent[] @relation("ProvisioningTarget")
@@ -547,6 +549,30 @@ model CartItem {
   @@index([variantId])
 }
 
+// Records a browser-owned guest cart reconciliation.  The compound key makes a
+// lost HTTP response safe to retry without incrementing the authenticated cart.
+model CartMerge {
+  id          String   @id @default(cuid())
+  userId      String
+  guestCartId String   @db.VarChar(64)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, guestCartId])
+}
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+  @@index([productId])
+}
+
 model Session {
   id            String    @id @default(cuid())
   userId        String
@@ -613,6 +639,7 @@ model Product {
   promotions         ProductPromotion[] @relation("ProductPromotions")
   collections        CollectionProduct[]
   reviews            Review[]
+  wishlistItems      WishlistItem[]
   createdAt          DateTime             @default(now())
   updatedAt          DateTime             @updatedAt
 

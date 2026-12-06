@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { requireAuthenticatedUser, requireCsrf } from '../auth/auth.guard.js';
-import { cartItemParamsSchema, cartQuerySchema, addCartItemSchema, updateCartItemSchema } from './cart.schemas.js';
+import { cartItemParamsSchema, cartQuerySchema, addCartItemSchema, mergeCartSchema, updateCartItemSchema } from './cart.schemas.js';
 import { CartService } from './cart.service.js';
 
 const errorResponse = { type: 'object', required: ['error'], additionalProperties: false, properties: { error: { type: 'object', required: ['code', 'message'], additionalProperties: true, properties: { code: { type: 'string' }, message: { type: 'string' } } } } } as const;
@@ -47,6 +47,32 @@ export async function cartRoutes(app: FastifyInstance): Promise<void> {
     const { variantId, quantity } = addCartItemSchema.parse(request.body);
     const { locale } = cartQuerySchema.parse(request.query);
     return service.add(user.id, variantId, quantity, locale);
+  });
+
+  app.post('/cart/merge', {
+    schema: {
+      tags: ['Cart'], summary: 'Atomically merge a guest cart into the authenticated cart', security: [{ cookieAuth: [] }, { csrfToken: [] }],
+      body: {
+        type: 'object', required: ['guestCartId', 'items'], additionalProperties: false,
+        properties: {
+          guestCartId: { type: 'string', minLength: 16, maxLength: 64 },
+          items: {
+            type: 'array', minItems: 1, maxItems: 100,
+            items: {
+              type: 'object', required: ['variantId', 'quantity'], additionalProperties: false,
+              properties: { variantId: { type: 'string' }, quantity: { type: 'integer', minimum: 1, maximum: 100 } },
+            },
+          },
+        },
+      },
+      response: mutationResponses,
+    },
+  }, async (request) => {
+    const { auth, user, csrfTokenHash } = await requireAuthenticatedUser(app, request);
+    requireCsrf(auth, csrfTokenHash, request);
+    const { guestCartId, items } = mergeCartSchema.parse(request.body);
+    const { locale } = cartQuerySchema.parse(request.query);
+    return service.merge(user.id, guestCartId, items, locale);
   });
 
   app.patch('/cart/items/:itemId', {
