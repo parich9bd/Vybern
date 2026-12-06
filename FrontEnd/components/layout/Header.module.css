@@ -58,7 +58,7 @@
 .mobileMenuButton {
   border: 0;
   background: transparent;
-  color: color-mix(in srgb, var(--foreground) 80%, transparent);
+  color: var(--foreground);
   cursor: pointer;
 }
 
@@ -70,6 +70,9 @@
   font-weight: 450;
   letter-spacing: 0.13em;
 }
+
+.desktopNavigation .activeNavigation { color: var(--accent); }
+.desktopNavigation .activeNavigation::after { position: absolute; inset-block-end: .55rem; inset-inline: 0; block-size: 1px; background: currentColor; content: ''; }
 
 .header[data-locale='fa'] .desktopNavigation .action,
 .header[data-locale='fa'] .tryOn span,

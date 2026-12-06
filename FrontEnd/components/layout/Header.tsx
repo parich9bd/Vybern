@@ -13,6 +13,7 @@ import { DemoCartDrawer } from '@/components/cart/DemoCartDrawer';
 import { ProductSearch } from '@/components/search/ProductSearch';
 import { useRegionPreferences } from '@/components/region/RegionPreferenceProvider';
 import { demoCartItemCount, useDemoCart } from '@/lib/demo-cart';
+import { mergeGuestCart, useCommerceCart } from '@/lib/cart-client';
 import { useWishlistItems } from '@/lib/wishlist';
 import { BagIcon, CheckIcon, ChevronIcon, CloseIcon, GlassesIcon, HeartIcon, LanguagesIcon, LocationIcon, LogoutIcon, MenuIcon, OrdersIcon, SearchIcon, SettingsIcon, ShieldIcon, UserIcon } from './icons';
 import styles from './Header.module.css';
@@ -41,7 +42,8 @@ export default function Header() {
   const [isDemoCartOpen, setIsDemoCartOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const demoCartItems = useDemoCart();
-  const demoCartCount = demoCartItemCount(demoCartItems);
+  const commerceCart = useCommerceCart(locale, Boolean(authUser));
+  const demoCartCount = authUser ? (commerceCart?.totalItemCount ?? 0) : demoCartItemCount(demoCartItems);
   const catalogWishlist = useWishlistItems();
   const demoWishlist = useWishlistItems('demo');
   const accessoryWishlist = useWishlistItems('demo-accessories');
@@ -92,12 +94,17 @@ export default function Header() {
   useEffect(() => {
     let isMounted = true;
     getCurrentUser().then((user) => {
-      if (isMounted) setAuthUser(user);
+      if (!isMounted) return;
+      setAuthUser(user);
     }).catch(() => {
       if (isMounted) setAuthUser(null);
     });
     return () => { isMounted = false; };
   }, []);
+
+  useEffect(() => {
+    if (authUser) void mergeGuestCart(locale).catch(() => { /* The guest cart remains available for a retry. */ });
+  }, [authUser, locale]);
 
   useEffect(() => {
     try {
@@ -133,6 +140,7 @@ export default function Header() {
   };
 
   const accountName = authUser?.firstName || authUser?.lastName ? `${authUser.firstName ?? ''} ${authUser.lastName ?? ''}`.trim() : accountT('customer');
+  const navigationClassName = (href: string) => `${styles.action}${pathname === href ? ` ${styles.activeNavigation}` : ''}`;
 
   return (
     <div className={styles.headerShell}>
@@ -151,9 +159,9 @@ export default function Header() {
         </button>
 
         <nav aria-label={t('mainNavigation')} className={styles.desktopNavigation}>
-          <Link className={styles.action} href="/shop">{t('shop')}</Link>
-          <Link className={styles.action} href="/collections">{t('collections')}</Link>
-          <Link className={styles.action} href="/our-story">{t('story')}</Link>
+          <Link aria-current={pathname === '/shop' ? 'page' : undefined} className={navigationClassName('/shop')} href="/shop">{t('shop')}</Link>
+          <Link aria-current={pathname === '/collections' ? 'page' : undefined} className={navigationClassName('/collections')} href="/collections">{t('collections')}</Link>
+          <Link aria-current={pathname === '/our-story' ? 'page' : undefined} className={navigationClassName('/our-story')} href="/our-story">{t('story')}</Link>
         </nav>
 
         <Link aria-label={t('home')} className={styles.logo} href="/">
@@ -246,9 +254,9 @@ export default function Header() {
       {isMobileMenuOpen && <div aria-hidden="true" className={styles.drawerBackdrop} onClick={() => { setIsMobileMenuOpen(false); menuButtonRef.current?.focus(); }} />}
       <aside aria-label={t('mainNavigation')} className={isMobileMenuOpen ? styles.mobileNavigationOpen : styles.mobileNavigation} id={menuId}>
         <nav aria-label={t('mainNavigation')} className={styles.mobileNavigationContent}>
-          <Link className={styles.action} href="/shop" onClick={() => setIsMobileMenuOpen(false)}><SearchIcon />{t('shop')}</Link>
-          <Link className={styles.action} href="/collections" onClick={() => setIsMobileMenuOpen(false)}><GlassesIcon />{t('collections')}</Link>
-          <Link className={styles.action} href="/our-story" onClick={() => setIsMobileMenuOpen(false)}><UserIcon />{t('story')}</Link>
+          <Link aria-current={pathname === '/shop' ? 'page' : undefined} className={navigationClassName('/shop')} href="/shop" onClick={() => setIsMobileMenuOpen(false)}><SearchIcon />{t('shop')}</Link>
+          <Link aria-current={pathname === '/collections' ? 'page' : undefined} className={navigationClassName('/collections')} href="/collections" onClick={() => setIsMobileMenuOpen(false)}><GlassesIcon />{t('collections')}</Link>
+          <Link aria-current={pathname === '/our-story' ? 'page' : undefined} className={navigationClassName('/our-story')} href="/our-story" onClick={() => setIsMobileMenuOpen(false)}><UserIcon />{t('story')}</Link>
           <button className={styles.action} onClick={() => { setIsMobileMenuOpen(false); setIsSearchOpen(true); }} type="button"><SearchIcon />{t('search')}</button>
           <Link className={styles.action} href="/virtual-try-on" onClick={() => setIsMobileMenuOpen(false)}><GlassesIcon />{t('virtualTryOn')}</Link>
           <button className={styles.action} onClick={() => { setIsMobileMenuOpen(false); setIsDemoCartOpen(true); }} type="button"><BagIcon />{t('cart')} <span className={styles.drawerCartCount}>{demoCartCount}</span></button>
@@ -258,11 +266,11 @@ export default function Header() {
       </aside>
       <AuthenticationModal
         isOpen={isAuthenticationOpen}
-        onAuthenticated={(user) => { setAuthUser(user); setIsAccountOpen(false); }}
+        onAuthenticated={(user) => { setAuthUser(user); setIsAccountOpen(false); void mergeGuestCart(locale).catch(() => { /* Keep the local cart if a merge cannot complete. */ }); }}
         onClose={() => setIsAuthenticationOpen(false)}
         returnFocusRef={accountButtonRef}
       />
-      <DemoCartDrawer isOpen={isDemoCartOpen} onClose={() => setIsDemoCartOpen(false)} />
+      <DemoCartDrawer authenticated={Boolean(authUser)} isOpen={isDemoCartOpen} onClose={() => setIsDemoCartOpen(false)} />
       <ProductSearch isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} returnFocusRef={searchButtonRef} />
     </div>
   );

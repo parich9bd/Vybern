@@ -21,6 +21,7 @@ export function ProductSearch({ isOpen, onClose, returnFocusRef }: ProductSearch
   const locale = useLocale();
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
   const requestRef = useRef(0);
   const labelId = useId();
   const [query, setQuery] = useState('');
@@ -32,7 +33,15 @@ export function ProductSearch({ isOpen, onClose, returnFocusRef }: ProductSearch
     if (!isOpen) return;
     const returnFocus = returnFocusRef.current;
     const timer = window.setTimeout(() => { setRecent(readRecent()); inputRef.current?.focus(); }, 0);
-    const keydown = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+    const keydown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { event.preventDefault(); onClose(); return; }
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+      const controls = [...dialogRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), a[href]')];
+      const first = controls[0]; const last = controls.at(-1);
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
     document.addEventListener('keydown', keydown);
     document.body.classList.add('modalOpen');
     return () => { window.clearTimeout(timer); document.removeEventListener('keydown', keydown); document.body.classList.remove('modalOpen'); returnFocus?.focus(); };
@@ -69,7 +78,7 @@ export function ProductSearch({ isOpen, onClose, returnFocusRef }: ProductSearch
   if (!isOpen) return null;
 
   return <div className={styles.backdrop} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <section aria-labelledby={labelId} aria-modal="true" className={styles.dialog} role="dialog">
+    <section aria-busy={state === 'loading'} aria-labelledby={labelId} aria-modal="true" className={styles.dialog} ref={dialogRef} role="dialog">
       <header><p id={labelId}>{t('eyebrow')}</p><button aria-label={t('close')} onClick={onClose} type="button"><CloseIcon /></button></header>
       <form onSubmit={(event) => { event.preventDefault(); submit(); }}>
         <SearchIcon aria-hidden="true" /><input aria-label={t('inputLabel')} autoComplete="off" maxLength={100} onChange={(event) => updateQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'ArrowDown' && results.length) { event.preventDefault(); document.querySelector<HTMLElement>('[data-search-result]')?.focus(); } }} placeholder={t('placeholder')} ref={inputRef} value={query} /><button type="submit">{t('submit')}</button>
