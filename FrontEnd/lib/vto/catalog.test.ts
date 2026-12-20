@@ -1,20 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { resolveVtoProduct, vtoProductOptions, vtoProducts } from './catalog';
+import { vtoProductFromCatalog } from './catalog';
 
-describe('VTO catalogue registry', () => {
-  it('maps every demo product to its own manifest', () => {
-    const demos = vtoProducts.filter((product) => product.id.startsWith('demo:'));
-    expect(demos).toHaveLength(6);
-    expect(new Set(demos.map((product) => product.manifest)).size).toBe(6);
-    expect(demos.every((product) => product.manifest.includes(product.id.replace('demo:', 'demo-')))).toBe(true);
-  });
+const product = (tryOn: unknown) => ({ id: 'frame-1', slug: 'frame', name: 'Frame', description: null, price: { amountMinor: 1, currency: 'EUR' }, category: { slug: 'optical', name: 'Optical' }, images: [], variants: [], tryOn }) as never;
+const calibration = { originM: [0, 0, 0], rotationDeg: [0, 0, 0], offsetMm: [0, 0, 0], tiltDeg: 8, scale: 1, anchorBlend: .3 };
 
-  it('does not resolve an unknown product to an unrelated frame', () => {
-    expect(resolveVtoProduct('demo:unknown')).toBeNull();
-  });
-
-  it('keeps Khronos out of customer product options', () => {
-    expect(vtoProductOptions().some((product) => product.id === 'reference:khronos')).toBe(false);
-    expect(vtoProductOptions(true).some((product) => product.id === 'reference:khronos')).toBe(true);
+describe('API VTO catalogue adapter', () => {
+  it('only enables complete, local GLB assets', () => {
+    expect(vtoProductFromCatalog(product({ available: true, modelUrl: '/virtual-try-on/products/frame.glb', modelFormat: 'GLB', dimensionsMm: { frameWidth: 140, lensWidth: 50, bridgeWidth: 18, templeLength: 145 }, calibration }) as never)?.manifest.asset.file).toBe('/virtual-try-on/products/frame.glb');
+    expect(vtoProductFromCatalog(product({ available: true, modelUrl: 'https://example.test/frame.glb', modelFormat: 'GLB', dimensionsMm: { frameWidth: 140, lensWidth: 50, bridgeWidth: 18, templeLength: 145 }, calibration }) as never)).toBeNull();
   });
 });

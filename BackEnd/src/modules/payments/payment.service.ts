@@ -60,6 +60,7 @@ export class PaymentService {
 
   async initiate(userId: string, orderId: string) {
     let paymentId: string;
+    let redirectUrl: string | undefined;
     try {
       paymentId = await this.transaction(async (tx) => {
         const now = new Date();
@@ -77,7 +78,7 @@ export class PaymentService {
         const request = await this.provider.createPayment({ amountMinor: order.totalMinor, currency: order.currency, expiresAt: order.reservationExpiresAt }).catch(() => {
           throw new AppError(503, 'PAYMENT_PROVIDER_UNAVAILABLE', 'Payment provider is unavailable');
         });
-        if (request.provider !== PaymentProviderName.MOCK && this.isDevelopment) throw new AppError(503, 'PAYMENT_PROVIDER_UNAVAILABLE', 'Payment provider is unavailable');
+        redirectUrl = request.redirectUrl;
         if (order.payment) {
           await tx.payment.update({
             where: { id: order.payment.id },
@@ -105,7 +106,8 @@ export class PaymentService {
         paymentId = payment.id;
       } else throw error;
     }
-    return this.get(userId, paymentId);
+    const response = await this.get(userId, paymentId);
+    return redirectUrl ? { ...response, redirectUrl } : response;
   }
 
   async get(userId: string, paymentId: string) {
@@ -132,44 +134,60 @@ export class PaymentService {
       const attempt = current.attempts.find((item) => item.status === PaymentStatus.PENDING);
       if (!attempt) throw new AppError(409, 'PAYMENT_NOT_PAYABLE', 'Payment is not payable');
 
-      if (action === 'success') {
-        for (const item of current.order.items) {
-          if (!item.variantId) throw new AppError(409, 'INVENTORY_INCONSISTENT', 'Inventory reconciliation is required');
-          const settled = await tx.$executeRaw`
-            UPDATE "ProductVariant"
-            SET "stockReserved" = "stockReserved" - ${item.quantity},
-                "stockOnHand" = "stockOnHand" - ${item.quantity},
-                "updatedAt" = CURRENT_TIMESTAMP
-            WHERE "id" = ${item.variantId}
-              AND "stockReserved" >= ${item.quantity}
-              AND "stockOnHand" >= ${item.quantity}
-          `;
-          if (settled !== 1) throw new AppError(409, 'INVENTORY_INCONSISTENT', 'Inventory reconciliation is required');
-        }
-        await tx.order.update({ where: { id: current.orderId }, data: { status: OrderStatus.PAID } });
-        await this.discounts.consumeInTransaction(tx, current.orderId);
-        await this.notifications.enqueueInTransaction(tx, 'PAYMENT_SUCCEEDED', current.orderId, { orderId: current.orderId, paymentId: current.id });
-        await tx.paymentAttempt.update({ where: { id: attempt.id }, data: { status: PaymentStatus.SUCCEEDED, completedAt: now } });
-        return tx.payment.update({ where: { id: current.id }, data: { status: PaymentStatus.SUCCEEDED, verifiedAt: now }, include: paymentInclude });
-      }
+      if (action === 'success') return this.settleSucceeded(tx, current, attempt.id, now);
+      return this.settleUnsuccessful(tx, current, attempt.id, action === 'cancel' ? PaymentStatus.CANCELLED : PaymentStatus.FAILED, action === 'cancel' ? 'MOCK_CANCELLED' : 'MOCK_FAILED', now);
+    });
+    return { data: serialisePayment(payment) };
+  }
 
-      const cancelled = action === 'cancel';
-      if (cancelled) {
-        const changed = await tx.order.updateMany({ where: { id: current.orderId, status: OrderStatus.PENDING_PAYMENT }, data: { status: OrderStatus.CANCELLED } });
-        if (changed.count !== 1) throw new AppError(409, 'PAYMENT_NOT_PAYABLE', 'Payment is not payable');
-        for (const item of current.order.items) {
-          if (!item.variantId) continue;
+  private async settleSucceeded(tx: Prisma.TransactionClient, payment: PaymentWithDetails, attemptId: string, now: Date) {
+    for (const item of payment.order.items) {
+      if (!item.variantId) throw new AppError(409, 'INVENTORY_INCONSISTENT', 'Inventory reconciliation is required');
+      const settled = await tx.$executeRaw`UPDATE "ProductVariant" SET "stockReserved" = "stockReserved" - ${item.quantity}, "stockOnHand" = "stockOnHand" - ${item.quantity}, "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = ${item.variantId} AND "stockReserved" >= ${item.quantity} AND "stockOnHand" >= ${item.quantity}`;
+      if (settled !== 1) throw new AppError(409, 'INVENTORY_INCONSISTENT', 'Inventory reconciliation is required');
+    }
+    await tx.order.update({ where: { id: payment.orderId }, data: { status: OrderStatus.PAID } });
+    await this.discounts.consumeInTransaction(tx, payment.orderId);
+    await this.notifications.enqueueInTransaction(tx, 'PAYMENT_SUCCEEDED', payment.orderId, { orderId: payment.orderId, paymentId: payment.id });
+    await tx.paymentAttempt.update({ where: { id: attemptId }, data: { status: PaymentStatus.SUCCEEDED, completedAt: now } });
+    return tx.payment.update({ where: { id: payment.id }, data: { status: PaymentStatus.SUCCEEDED, verifiedAt: now }, include: paymentInclude });
+  }
+
+  private async settleUnsuccessful(tx: Prisma.TransactionClient, payment: PaymentWithDetails, attemptId: string, status: typeof PaymentStatus.CANCELLED | typeof PaymentStatus.FAILED | typeof PaymentStatus.EXPIRED, failureCode: string, now: Date) {
+    if (status === PaymentStatus.CANCELLED || status === PaymentStatus.EXPIRED) {
+      const changed = await tx.order.updateMany({ where: { id: payment.orderId, status: OrderStatus.PENDING_PAYMENT }, data: { status: status === PaymentStatus.EXPIRED ? OrderStatus.EXPIRED : OrderStatus.CANCELLED } });
+      if (changed.count === 1) {
+        for (const item of payment.order.items) if (item.variantId) {
           const released = await tx.productVariant.updateMany({ where: { id: item.variantId, stockReserved: { gte: item.quantity } }, data: { stockReserved: { decrement: item.quantity } } });
           if (released.count !== 1) throw new AppError(409, 'INVENTORY_INCONSISTENT', 'Inventory reconciliation is required');
         }
-        await this.discounts.releaseInTransaction(tx, current.orderId);
-        await this.notifications.enqueueInTransaction(tx, 'ORDER_CANCELLED', current.orderId, { orderId: current.orderId, paymentId: current.id });
+        await this.discounts.releaseInTransaction(tx, payment.orderId);
+        await this.notifications.enqueueInTransaction(tx, status === PaymentStatus.CANCELLED ? 'ORDER_CANCELLED' : 'PAYMENT_FAILED', payment.orderId, { orderId: payment.orderId, paymentId: payment.id });
       }
-      const status = cancelled ? PaymentStatus.CANCELLED : PaymentStatus.FAILED;
-      if (!cancelled) await this.notifications.enqueueInTransaction(tx, 'PAYMENT_FAILED', current.orderId, { orderId: current.orderId, paymentId: current.id });
-      await tx.paymentAttempt.update({ where: { id: attempt.id }, data: { status, completedAt: now, failureCode: cancelled ? 'MOCK_CANCELLED' : 'MOCK_FAILED' } });
-      return tx.payment.update({ where: { id: current.id }, data: { status }, include: paymentInclude });
+    } else await this.notifications.enqueueInTransaction(tx, 'PAYMENT_FAILED', payment.orderId, { orderId: payment.orderId, paymentId: payment.id });
+    await tx.paymentAttempt.update({ where: { id: attemptId }, data: { status, completedAt: now, failureCode } });
+    return tx.payment.update({ where: { id: payment.id }, data: { status }, include: paymentInclude });
+  }
+
+  async handleZarinpalCallback(authority: string, status: string) {
+    await this.orders.expirePendingOrders();
+    const pending = await this.prisma.payment.findFirst({ where: { provider: PaymentProviderName.ZARINPAL, attempts: { some: { providerReference: authority } } }, include: paymentInclude });
+    if (!pending) return { state: 'unknown' as const };
+    if (pending.status === PaymentStatus.SUCCEEDED) return { state: 'succeeded' as const, paymentId: pending.id };
+    const now = new Date();
+    if (pending.status !== PaymentStatus.PENDING || pending.order.status !== OrderStatus.PENDING_PAYMENT || !pending.expiresAt || pending.expiresAt <= now) {
+      return { state: 'expired' as const, paymentId: pending.id };
+    }
+    const attempt = pending.attempts.find((item) => item.providerReference === authority && item.status === PaymentStatus.PENDING);
+    if (!attempt) return { state: 'failed' as const, paymentId: pending.id };
+    const verified = status === 'OK' ? await this.provider.verifyPayment({ providerReference: authority, amountMinor: pending.amountMinor, currency: pending.currency }).catch(() => { throw new AppError(503, 'PAYMENT_PROVIDER_UNAVAILABLE', 'Payment provider is unavailable'); }) : { succeeded: false, alreadyVerified: false, failureCode: 'ZARINPAL_CANCELLED' };
+    const settled = await this.transaction(async (tx) => {
+      const current = await tx.payment.findUnique({ where: { id: pending.id }, include: paymentInclude });
+      if (!current || current.status === PaymentStatus.SUCCEEDED) return current;
+      const currentAttempt = current.attempts.find((item) => item.providerReference === authority && item.status === PaymentStatus.PENDING);
+      if (!currentAttempt || current.amountMinor !== current.order.totalMinor || current.currency !== current.order.currency) return current;
+      return verified.succeeded ? this.settleSucceeded(tx, current, currentAttempt.id, new Date()) : this.settleUnsuccessful(tx, current, currentAttempt.id, status === 'OK' ? PaymentStatus.FAILED : PaymentStatus.CANCELLED, verified.failureCode ?? 'ZARINPAL_FAILED', new Date());
     });
-    return { data: serialisePayment(payment) };
+    return { state: settled?.status === PaymentStatus.SUCCEEDED ? 'succeeded' as const : settled?.status === PaymentStatus.CANCELLED ? 'cancelled' as const : 'failed' as const, paymentId: pending.id };
   }
 }

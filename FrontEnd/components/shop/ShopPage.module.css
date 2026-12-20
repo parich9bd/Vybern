@@ -1,5 +1,6 @@
 .page { min-block-size: calc(100dvh - var(--header-stack-height)); padding: clamp(3rem, 7vw, 6.5rem) clamp(1.25rem, 6vw, 7rem) 6rem; background: var(--background); color: var(--foreground); }
 .intro { max-inline-size: 42rem; margin: 0 auto clamp(2.75rem, 5vw, 4.75rem); text-align: center; }
+.breadcrumb { display: flex; justify-content: center; gap: .55rem; margin-block-end: 1.15rem; color: var(--muted); font: 600 .62rem/1 var(--font-navigation); letter-spacing: .1em; text-transform: uppercase; }.breadcrumb a { color: inherit; }
 .intro p, .cardMeta > p { margin: 0 0 .85rem; color: var(--accent); font: 600 .66rem/1.2 var(--font-navigation); letter-spacing: .17em; text-transform: uppercase; }
 .intro h1 { margin: 0; font: 400 clamp(2.6rem, 6.2vw, 5.5rem)/.92 var(--font-editorial); letter-spacing: -.06em; }
 .intro span { display: block; max-inline-size: 31rem; margin: 1.35rem auto 0; color: var(--muted); font-size: clamp(.85rem, 1.25vw, 1rem); line-height: 1.7; }
@@ -12,6 +13,7 @@
 .sort { display: grid; gap: .5rem; min-inline-size: 10rem; color: var(--muted); font: 600 .62rem/1 var(--font-navigation); letter-spacing: .11em; text-transform: uppercase; }
 .sort select, .mobilePanel select { min-block-size: 2.45rem; padding-inline: .65rem; background: var(--control-surface); color: var(--control-text); }
 .count { margin: 1rem 0 2rem; color: var(--muted); font-size: .78rem; }
+.searchAndFilters { display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; align-items: end; padding-block: 1.15rem; border-block-end: 1px solid var(--border); }.search, .facet, .toggle { display: grid; gap: .45rem; color: var(--muted); font: 600 .6rem/1.25 var(--font-navigation); letter-spacing: .08em; text-transform: uppercase; }.search input { min-block-size: 2.5rem; min-inline-size: min(100%, 16rem); padding-inline: .75rem; border: 1px solid var(--border); background: var(--control-surface); color: var(--control-text); font: 400 .85rem var(--font-ui); letter-spacing: 0; text-transform: none; }.facet { min-inline-size: 7rem; border: 0; padding: 0; }.facet label, .toggle { display: flex; align-items: center; gap: .35rem; letter-spacing: .03em; text-transform: none; cursor: pointer; }.facet small { color: var(--accent); }.resultsBar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }.clear { border: 0; border-block-end: 1px solid var(--accent); padding: 0 0 .2rem; background: transparent; color: var(--accent); cursor: pointer; font: 600 .62rem/1 var(--font-navigation); letter-spacing: .09em; text-transform: uppercase; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 2.5vw, 2.6rem) clamp(1rem, 2vw, 1.75rem); direction: ltr; }
 .card { min-inline-size: 0; direction: inherit; }
 .image { position: relative; aspect-ratio: 1 / 1.08; overflow: hidden; background: var(--surface-elevated); color: var(--muted); }
@@ -22,6 +24,7 @@
 .wishlist { position: absolute; z-index: 2; inset-block-start: .85rem; right: .85rem; display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; border: 1px solid color-mix(in srgb, var(--border) 80%, transparent); border-radius: 50%; background: color-mix(in srgb, var(--surface-elevated) 82%, transparent); color: var(--foreground); cursor: pointer; backdrop-filter: blur(6px); }
 .wishlist svg { inline-size: 1rem; block-size: 1rem; stroke: currentColor; stroke-width: 1.5; }
 .wishlist[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
+.discount { position: absolute; z-index: 2; inset-block-start: .85rem; left: .85rem; padding: .48rem .55rem; background: var(--foreground); color: var(--background); font: 700 .6rem/1 var(--font-navigation); letter-spacing: .06em; }
 .cardMeta { padding-block: 1.05rem 1.8rem; direction: inherit; }
 .cardMeta > p { margin-block-end: .45rem; font-size: .58rem; }
 .cardMeta h2 { min-block-size: 2.3em; margin: 0; overflow-wrap: anywhere; font: 400 clamp(1.2rem, 1.65vw, 1.55rem)/1.15 var(--font-editorial); letter-spacing: -.03em; }
@@ -30,7 +33,7 @@
 .swatch { display: grid; place-items: center; inline-size: 1.35rem; block-size: 1.35rem; padding: 0; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--muted); cursor: pointer; font: 600 .5rem/1 var(--font-navigation); }
 .swatch[aria-pressed='true'] { outline: 1px solid var(--accent); outline-offset: 3px; color: var(--accent); }
 .priceRow { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; margin-block-start: .85rem; }
-.priceRow strong { font-size: .82rem; font-weight: 600; }
+.priceRow strong { font-size: .82rem; font-weight: 600; }.priceRow del { display: block; margin-block-start: .25rem; color: var(--muted); font-size: .7rem; }
 .available, .soldOut { font: 600 .58rem/1 var(--font-navigation); letter-spacing: .08em; text-transform: uppercase; }
 .available { color: var(--accent); }.soldOut { color: var(--muted); }
 .state { padding: 3rem 0; color: var(--muted); }

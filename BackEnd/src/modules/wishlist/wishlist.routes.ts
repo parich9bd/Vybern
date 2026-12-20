@@ -2,14 +2,17 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { AppError } from '../../lib/errors.js';
 import { requireAuthenticatedUser, requireCsrf } from '../auth/auth.guard.js';
+import { categoryListQuerySchema } from '../products/product.schemas.js';
+import { ProductService } from '../products/product.service.js';
 
 const productParams = z.object({ productId: z.string().min(1).max(32) });
 
 export async function wishlistRoutes(app: FastifyInstance): Promise<void> {
   app.get('/wishlist', { schema: { tags: ['Wishlist'], summary: 'List the authenticated customer wishlist', security: [{ cookieAuth: [] }] } }, async (request) => {
     const { user } = await requireAuthenticatedUser(app, request);
-    const items = await app.prisma.wishlistItem.findMany({ where: { userId: user.id }, select: { productId: true }, orderBy: { createdAt: 'asc' } });
-    return { data: items.map((item) => item.productId) };
+    const { locale } = categoryListQuerySchema.parse(request.query);
+    const wishlist = await new ProductService(app.prisma).wishlist(user.id, locale);
+    return { data: wishlist.ids, products: wishlist.products };
   });
 
   app.put('/wishlist/items/:productId', { schema: { tags: ['Wishlist'], summary: 'Save a product to the authenticated customer wishlist', security: [{ cookieAuth: [] }, { csrfToken: [] }] } }, async (request) => {

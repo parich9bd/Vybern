@@ -19,8 +19,12 @@ const environmentSchema = z.object({
   OTP_REQUEST_LIMIT_PER_PHONE: z.coerce.number().int().min(1).max(20).default(5),
   OTP_REQUEST_LIMIT_PER_IP: z.coerce.number().int().min(1).max(100).default(10),
   OTP_RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
-  SMS_PROVIDER: z.enum(['development', 'unconfigured']).default('development'),
-  PAYMENT_PROVIDER: z.enum(['mock', 'unconfigured']).default('mock'),
+  SMS_PROVIDER: z.enum(['development', 'kavenegar', 'unconfigured']).default('development'),
+  KAVENEGAR_API_KEY: z.string().trim().min(16).optional(),
+  KAVENEGAR_OTP_TEMPLATE: z.string().trim().min(1).max(64).regex(/^[A-Za-z0-9_-]+$/).optional(),
+  PAYMENT_PROVIDER: z.enum(['mock', 'zarinpal', 'unconfigured']).default('mock'),
+  ZARINPAL_MERCHANT_ID: z.string().uuid().optional(),
+  ZARINPAL_CALLBACK_URL: z.string().url().optional(),
   ORDER_EXPIRATION_INTERVAL_SECONDS: z.coerce.number().int().min(30).max(3600).default(60),
   MEDIA_STORAGE_PATH: z.string().trim().min(1).default('./private/media'),
   MEDIA_MAX_FILE_SIZE_BYTES: z.coerce.number().int().min(1024).max(20_000_000).default(5_000_000),
@@ -40,11 +44,17 @@ export function loadEnvironment(source: NodeJS.ProcessEnv = process.env): Enviro
   if (environment.NODE_ENV === 'production' && !environment.AUTH_COOKIE_SECURE) {
     throw new Error('AUTH_COOKIE_SECURE=true is required in production');
   }
-  if (environment.NODE_ENV === 'production' && environment.SMS_PROVIDER === 'development') {
-    throw new Error('SMS_PROVIDER=development is not allowed in production');
+  if (environment.NODE_ENV === 'production' && environment.SMS_PROVIDER !== 'kavenegar') {
+    throw new Error('SMS_PROVIDER=kavenegar is required in production');
   }
-  if (environment.NODE_ENV === 'production' && environment.PAYMENT_PROVIDER === 'mock') {
-    throw new Error('PAYMENT_PROVIDER=mock is not allowed in production');
+  if (environment.SMS_PROVIDER === 'kavenegar' && (!environment.KAVENEGAR_API_KEY || !environment.KAVENEGAR_OTP_TEMPLATE)) {
+    throw new Error('KAVENEGAR_API_KEY and KAVENEGAR_OTP_TEMPLATE are required for Kavenegar');
+  }
+  if (environment.NODE_ENV === 'production' && environment.PAYMENT_PROVIDER !== 'zarinpal') {
+    throw new Error('PAYMENT_PROVIDER=zarinpal is required in production');
+  }
+  if (environment.PAYMENT_PROVIDER === 'zarinpal' && (!environment.ZARINPAL_MERCHANT_ID || !environment.ZARINPAL_CALLBACK_URL)) {
+    throw new Error('ZARINPAL_MERCHANT_ID and ZARINPAL_CALLBACK_URL are required for Zarinpal');
   }
   if (environment.AUTH_COOKIE_SAME_SITE === 'none' && !environment.AUTH_COOKIE_SECURE) {
     throw new Error('AUTH_COOKIE_SAME_SITE=none requires AUTH_COOKIE_SECURE=true');

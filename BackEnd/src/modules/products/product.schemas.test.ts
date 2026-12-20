@@ -3,7 +3,7 @@ import { productListQuerySchema, productParamsSchema } from './product.schemas.j
 
 describe('product query validation', () => {
   it('applies safe pagination defaults', () => {
-    expect(productListQuerySchema.parse({})).toMatchObject({ locale: 'en', page: 1, limit: 24, sort: 'newest' });
+    expect(productListQuerySchema.parse({})).toMatchObject({ locale: 'en', page: 1, limit: 24, sort: 'recommended' });
   });
 
   it('rejects pagination beyond the public limit', () => {
@@ -14,5 +14,12 @@ describe('product query validation', () => {
     expect(() => productListQuerySchema.parse({ locale: 'fr' })).toThrow();
     expect(productParamsSchema.parse({ slug: 'aurelia-noir' }).slug).toBe('aurelia-noir');
     expect(() => productParamsSchema.parse({ slug: '../private' })).toThrow();
+  });
+
+  it('normalises supported multi-value storefront filters and rejects invalid price ranges', () => {
+    expect(productListQuerySchema.parse({ frameMaterial: 'acetate, titanium,acetate', availability: 'in_stock', sort: 'recommended' })).toMatchObject({ frameMaterial: ['acetate', 'titanium'], availability: 'in_stock', sort: 'recommended' });
+    expect(() => productListQuerySchema.parse({ minPrice: '200', maxPrice: '100' })).toThrow();
+    expect(() => productListQuerySchema.parse({ minPrice: '100' })).toThrow();
+    expect(productListQuerySchema.parse({ minPrice: '100', maxPrice: '200', currency: 'EUR' })).toMatchObject({ minPrice: 100, maxPrice: 200, currency: 'EUR' });
   });
 });

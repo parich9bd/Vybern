@@ -6,6 +6,10 @@ const reuseExistingServer = process.env.PLAYWRIGHT_REUSE_SERVER === 'true';
 
 export default defineConfig({
   testDir: './e2e',
+  // The E2E server applies the same per-IP protection as the local storefront.
+  // Run the stateful, shared-database suite serially so parallel workers do not
+  // collectively trip that protection and mask application regressions.
+  workers: 1,
   globalSetup: './e2e/global-setup.ts',
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,

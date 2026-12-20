@@ -3,10 +3,10 @@ export type CatalogProduct = Readonly<{
   slug: string;
   name: string | null;
   description: string | null;
-  price: { amountMinor: number; currency: string };
+  price: { amountMinor: number; originalAmountMinor?: number; currency: string };
   category: { slug: string; name: string | null };
   images: Array<{ url: string; alt: string | null; altText: { en: string | null; fa: string | null; de: string | null } | null; position: number }>;
-  variants: Array<{ id: string; sku: string; name: string; colour: string | null; price: { amountMinor: number; currency: string }; availableQuantity: number; available: boolean }>;
+  variants: Array<{ id: string; sku: string; name: string; colour: string | null; price: { amountMinor: number; originalAmountMinor?: number; currency: string }; availableQuantity: number; available: boolean }>;
   tryOn: { available: boolean; modelUrl: string | null; modelFormat: string | null; dimensionsMm: { frameWidth: number | null; lensWidth: number | null; bridgeWidth: number | null; templeLength: number | null }; calibration: unknown };
   source?: 'catalog' | 'demo' | 'demo-accessory';
 }>;
@@ -17,7 +17,11 @@ export type ProductReviewResult = Readonly<{ data: ProductReview[]; meta: { page
 export type StorefrontCollection = Readonly<{ slug: string; name: string | null; description: string | null; coverImageUrl: string | null; products: Array<{ slug: string; name: string | null; imageUrl: string | null }> }>;
 export type StorefrontCmsSection = Readonly<{ key: string; imageUrl: string | null; heading: string | null; body: string | null; ctaLabel: string | null; ctaHref: string | null; seoTitle: string | null; seoDescription: string | null }>;
 export type StorefrontCmsState = 'UNCONFIGURED' | 'PUBLISHED' | 'HIDDEN' | 'ARCHIVED' | 'DRAFT';
-export type CatalogResult = Readonly<{ data: CatalogProduct[]; meta: { page: number; limit: number; total: number; totalPages: number; source?: 'catalog' | 'demo' } }>;
+export type CatalogFacet = Readonly<{ value: string; count: number }>;
+export type CatalogFacets = Readonly<{ categories: CatalogFacet[]; collections: CatalogFacet[]; frameShape: CatalogFacet[]; frameMaterial: CatalogFacet[]; frameColour: CatalogFacet[]; lensColour: CatalogFacet[]; frameSize: CatalogFacet[] }>;
+export type CatalogSort = 'recommended' | 'newest' | 'price_asc' | 'price_desc' | 'name_asc';
+export type CatalogFilters = Readonly<{ ids?: string[]; category?: string; collection?: string[]; frameShape?: string[]; frameMaterial?: string[]; frameColour?: string[]; lensColour?: string[]; frameSize?: string[]; minPrice?: number; maxPrice?: number; currency?: string; availability?: 'in_stock'; promotion?: boolean }>;
+export type CatalogResult = Readonly<{ data: CatalogProduct[]; meta: { page: number; limit: number; total: number; totalPages: number; facets?: CatalogFacets; source?: 'catalog' | 'demo' } }>;
 
 const apiBaseUrl = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api/v1').replace(/\/$/, '');
 
@@ -34,15 +38,21 @@ export function productImageUrl(path: string): string {
   return `${new URL(apiBaseUrl).origin}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
-export function getCatalog(locale: string, category: string, sort: 'newest' | 'price_asc' | 'price_desc', page = 1, query?: string, signal?: AbortSignal): Promise<CatalogResult> {
+export function getCatalog(locale: string, filters: CatalogFilters = {}, sort: CatalogSort = 'recommended', page = 1, query?: string, signal?: AbortSignal): Promise<CatalogResult> {
   const params = new URLSearchParams({ locale, limit: '24', sort, page: String(page) });
-  if (category) params.set('category', category);
+  if (filters.category) params.set('category', filters.category);
+  for (const [key, value] of Object.entries(filters)) {
+    if (Array.isArray(value) && value.length) params.set(key, value.join(','));
+    else if (typeof value === 'number') params.set(key, String(value));
+    else if (typeof value === 'boolean') params.set(key, String(value));
+    else if (typeof value === 'string') params.set(key, value);
+  }
   if (query?.trim()) params.set('q', query.trim());
   return publicRequest<CatalogResult>(`/products?${params}`, signal);
 }
 
-export async function getDiscoverableCatalog(locale: string, category: string, sort: 'newest' | 'price_asc' | 'price_desc', page = 1, query?: string, signal?: AbortSignal): Promise<CatalogResult> {
-  return getCatalog(locale, category, sort, page, query, signal);
+export async function getDiscoverableCatalog(locale: string, filters: CatalogFilters = {}, sort: CatalogSort = 'recommended', page = 1, query?: string, signal?: AbortSignal): Promise<CatalogResult> {
+  return getCatalog(locale, filters, sort, page, query, signal);
 }
 
 export async function getFeaturedCatalog(locale: string): Promise<CatalogResult> {

@@ -54,7 +54,7 @@ export function ProductSearch({ isOpen, onClose, returnFocusRef }: ProductSearch
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       setState('loading');
-      getDiscoverableCatalog(locale, '', 'newest', 1, cleaned, controller.signal).then((response) => {
+      getDiscoverableCatalog(locale, {}, 'newest', 1, cleaned, controller.signal).then((response) => {
         if (id !== requestRef.current) return;
         setResults(response.data.slice(0, 6)); setState('idle');
       }).catch((error: unknown) => { if (id === requestRef.current && !(error instanceof DOMException && error.name === 'AbortError')) { setResults([]); setState('error'); } });

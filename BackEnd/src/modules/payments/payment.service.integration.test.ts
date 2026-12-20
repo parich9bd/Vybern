@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { OrderStatus, PaymentStatus, PrismaClient, ProductStatus } from '@prisma/client';
 import { CartService } from '../cart/cart.service.js';
 import { OrderService } from '../orders/order.service.js';
-import { MockPaymentProvider } from './payment.provider.js';
+import { MockPaymentProvider, type PaymentProvider } from './payment.provider.js';
 import { PaymentService } from './payment.service.js';
 
 const prisma = new PrismaClient();
@@ -14,6 +14,11 @@ let productId: string;
 let variantId: string;
 let shippingRateId: string;
 let users: string[] = [];
+
+const zarinpalProvider: PaymentProvider = {
+  createPayment: async () => ({ provider: 'ZARINPAL', providerReference: `authority_${Date.now()}_${Math.random().toString(36).slice(2)}`, redirectUrl: 'https://www.zarinpal.com/pg/StartPay/test' }),
+  verifyPayment: async () => ({ succeeded: true, alreadyVerified: false, reference: 'test-reference' }),
+};
 
 async function createUser(): Promise<string> {
   const user = await prisma.user.create({ data: { phone: `+4477${Math.floor(Math.random() * 9_000_000 + 1_000_000)}` } });
@@ -103,6 +108,28 @@ describe('PaymentService database integration', () => {
     const results = await Promise.all([service.mockAction(userId, payment.data.id, 'success'), service.mockAction(userId, payment.data.id, 'success')]);
     expect(results.map((result) => result.data.status)).toEqual([PaymentStatus.SUCCEEDED, PaymentStatus.SUCCEEDED]);
     expect(await prisma.productVariant.findUniqueOrThrow({ where: { id: variantId } })).toMatchObject({ stockOnHand: 4, stockReserved: 0 });
+  });
+
+  it('settles duplicate concurrent Zarinpal callbacks once', async () => {
+    const userId = await createUser();
+    const order = await createPendingOrder(userId);
+    const service = new PaymentService(prisma, zarinpalProvider, false);
+    await service.initiate(userId, order.data.id);
+    const attempt = await prisma.paymentAttempt.findFirstOrThrow({ where: { payment: { orderId: order.data.id } } });
+    const outcomes = await Promise.all([service.handleZarinpalCallback(attempt.providerReference, 'OK'), service.handleZarinpalCallback(attempt.providerReference, 'OK')]);
+    expect(outcomes.map((item) => item.state)).toEqual(['succeeded', 'succeeded']);
+    expect(await prisma.productVariant.findUniqueOrThrow({ where: { id: variantId } })).toMatchObject({ stockOnHand: 4, stockReserved: 0 });
+  });
+
+  it('does not settle a late successful Zarinpal callback after reservation expiry', async () => {
+    const userId = await createUser();
+    const order = await createPendingOrder(userId);
+    const service = new PaymentService(prisma, zarinpalProvider, false);
+    await service.initiate(userId, order.data.id);
+    const attempt = await prisma.paymentAttempt.findFirstOrThrow({ where: { payment: { orderId: order.data.id } } });
+    await prisma.order.update({ where: { id: order.data.id }, data: { reservationExpiresAt: new Date(Date.now() - 1_000) } });
+    await expect(service.handleZarinpalCallback(attempt.providerReference, 'OK')).resolves.toMatchObject({ state: 'expired' });
+    expect(await prisma.productVariant.findUniqueOrThrow({ where: { id: variantId } })).toMatchObject({ stockOnHand: 5, stockReserved: 0 });
   });
 
   it('rejects cross-user access and payment amount corruption', async () => {

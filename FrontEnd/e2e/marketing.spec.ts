@@ -12,9 +12,8 @@ test('visitor subscribes with recorded consent and an administrator saves a mult
   await page.locator('#vybern-newsletter').fill(email);
   await page.getByRole('button', { name: /join the world/i }).click();
   await expect(page.getByText('You are subscribed.')).toBeVisible();
-  await page.locator('#vybern-newsletter').fill(email);
-  await page.getByRole('button', { name: /join the world/i }).click();
-  await expect(page.getByText('You are already subscribed.')).toBeVisible();
+  await expect(page.locator('#vybern-newsletter')).toBeDisabled();
+  await expect(page.getByRole('button', { name: /join the world/i })).toBeDisabled();
 
   await signInWithDevelopmentOtp(page, '+989100000004');
   await page.goto('/en/admin/marketing');

@@ -36,6 +36,10 @@ export async function getPayments(): Promise<CustomerPayment[]> {
   return (await authenticatedRequest<{ data: CustomerPayment[] }>('/account/payments?limit=100')).data;
 }
 
+export async function getPayment(paymentId: string): Promise<CustomerPayment> {
+  return (await authenticatedRequest<{ data: CustomerPayment }>(`/payments/${encodeURIComponent(paymentId)}`)).data;
+}
+
 export async function getAddresses(): Promise<CustomerAddress[]> {
   return (await authenticatedRequest<{ data: CustomerAddress[] }>('/account/addresses')).data;
 }

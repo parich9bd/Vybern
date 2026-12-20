@@ -6,7 +6,8 @@ export async function getAdminDashboard(days = 30, range?: { from: string; to: s
 export async function getAdminMe(): Promise<{ id: string; firstName: string | null; lastName: string | null; role: string }> { return (await authenticatedRequest<{ data: { id: string; firstName: string | null; lastName: string | null; role: string } }>('/admin/me')).data; }
 
 export type AdminCategory = { id: string; slug: string; translations: Array<{ locale: string; name: string }> };
-export type ProductInput = { slug: string; sku: string; categoryId: string; basePriceMinor: number; currency: string; translations: Array<{ locale: 'en' | 'fa' | 'de'; name: string; description?: string }> };
+export type TryOnInput = { available: true; modelUrl: string; modelFormat: 'GLB'; dimensionsMm: { frameWidth: number; lensWidth: number; bridgeWidth: number; templeLength: number }; calibration: { originM: [number, number, number]; rotationDeg: [number, number, number]; offsetMm: [number, number, number]; tiltDeg: number; scale: number; anchorBlend: number } };
+export type ProductInput = { slug: string; sku: string; categoryId: string; basePriceMinor: number; currency: string; translations: Array<{ locale: 'en' | 'fa' | 'de'; name: string; description?: string }>; tryOn?: TryOnInput | null };
 function csrfHeaders() { const token = getCsrfToken(); if (!token) throw new Error('CSRF token is unavailable'); return { 'x-csrf-token': token }; }
 export async function getAdminCategories(): Promise<AdminCategory[]> { return (await authenticatedRequest<{ data: AdminCategory[] }>('/admin/categories')).data; }
 export async function createAdminProduct(input: ProductInput): Promise<{ id: string }> { return (await authenticatedRequest<{ data: { id: string } }>('/admin/products', { method: 'POST', headers: csrfHeaders(), body: JSON.stringify(input) })).data; }

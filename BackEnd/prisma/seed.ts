@@ -1,4 +1,4 @@
-import { PrismaClient, ProductStatus } from '@prisma/client';
+import { Prisma, PrismaClient, ProductStatus } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
@@ -22,6 +22,16 @@ const categories = {
   accessories: { position: 2, names: { en: 'Accessories', fa: 'لوازم جانبی', de: 'Accessoires' } },
 } as const;
 
+const tryOnAssets: Record<string, { modelUrl: string; dimensions: [number, number, number, number] }> = {
+  aurelio: { modelUrl: '/virtual-try-on/products/demo-aurelio/aurelio.experimental.glb', dimensions: [134, 43, 18, 145] },
+  valentino: { modelUrl: '/virtual-try-on/products/demo-valentino/valentino.refined.glb', dimensions: [154, 53, 19, 149] },
+  lorenzo: { modelUrl: '/virtual-try-on/products/demo-lorenzo/lorenzo.experimental.glb', dimensions: [150, 61, 19, 148] },
+  serena: { modelUrl: '/virtual-try-on/products/demo-serena/serena.experimental.glb', dimensions: [150, 60, 18, 144] },
+  marcello: { modelUrl: '/virtual-try-on/products/demo-marcello/marcello.experimental.glb', dimensions: [137, 43, 18, 145] },
+  vittoria: { modelUrl: '/virtual-try-on/products/demo-vittoria/vittoria.experimental.glb', dimensions: [148, 67, 19, 144] },
+};
+const tryOnCalibration = { originM: [0, 0, 0], rotationDeg: [0, 0, 0], offsetMm: [0, 0, 0], tiltDeg: 8, scale: 1, anchorBlend: .3 };
+
 async function ensureCategory(slug: keyof typeof categories) {
   const definition = categories[slug];
   const category = await prisma.category.upsert({ where: { slug }, update: { position: definition.position, isActive: true }, create: { slug, position: definition.position } });
@@ -30,7 +40,9 @@ async function ensureCategory(slug: keyof typeof categories) {
 }
 
 async function ensureProduct(item: CatalogueItem, categoryId: string) {
-  const product = await prisma.product.upsert({ where: { slug: item.slug }, update: { sku: item.sku, categoryId, basePriceMinor: item.priceMinor, currency: 'EUR', status: ProductStatus.ACTIVE, isFeatured: item.featured ?? false }, create: { slug: item.slug, sku: item.sku, categoryId, basePriceMinor: item.priceMinor, currency: 'EUR', status: ProductStatus.ACTIVE, isFeatured: item.featured ?? false } });
+  const asset = tryOnAssets[item.slug];
+  const tryOn = asset ? { tryOnAvailable: true, tryOnModelUrl: asset.modelUrl, tryOnModelFormat: 'GLB' as const, frameWidthMm: asset.dimensions[0], lensWidthMm: asset.dimensions[1], bridgeWidthMm: asset.dimensions[2], templeLengthMm: asset.dimensions[3], calibration: tryOnCalibration } : { tryOnAvailable: false, tryOnModelUrl: null, tryOnModelFormat: null, frameWidthMm: null, lensWidthMm: null, bridgeWidthMm: null, templeLengthMm: null, calibration: Prisma.JsonNull };
+  const product = await prisma.product.upsert({ where: { slug: item.slug }, update: { sku: item.sku, categoryId, basePriceMinor: item.priceMinor, currency: 'EUR', status: ProductStatus.ACTIVE, isFeatured: item.featured ?? false, ...tryOn }, create: { slug: item.slug, sku: item.sku, categoryId, basePriceMinor: item.priceMinor, currency: 'EUR', status: ProductStatus.ACTIVE, isFeatured: item.featured ?? false, ...tryOn } });
   await Promise.all((Object.entries(item.name) as Array<[keyof LocaleCopy, string]>).map(([locale, name]) => prisma.productTranslation.upsert({ where: { productId_locale: { productId: product.id, locale } }, update: { name, description: null, material: null }, create: { productId: product.id, locale, name } })));
   const image = await prisma.productImage.findFirst({ where: { productId: product.id }, orderBy: { position: 'asc' } });
   if (image) await prisma.productImage.update({ where: { id: image.id }, data: { url: item.image, alt: item.name.en, position: 0 } });

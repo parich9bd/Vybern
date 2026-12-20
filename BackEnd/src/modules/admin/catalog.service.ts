@@ -28,7 +28,8 @@ export class CatalogAdminService {
   async createProduct(input: CreateProduct) {
     const category = await this.prisma.category.findFirst({ where: { id: input.categoryId, isActive: true } });
     if (!category) throw new AppError(404, 'CATEGORY_NOT_FOUND', 'Category not found');
-    return this.prisma.product.create({ data: { slug: input.slug, sku: input.sku, categoryId: input.categoryId, basePriceMinor: input.basePriceMinor, currency: input.currency, isFeatured: input.isFeatured ?? false, specifications: input.specifications as Prisma.InputJsonValue | undefined, translations: { create: input.translations } } });
+    const tryOn = input.tryOn ? { tryOnAvailable: true, tryOnModelUrl: input.tryOn.modelUrl, tryOnModelFormat: input.tryOn.modelFormat, frameWidthMm: input.tryOn.dimensionsMm.frameWidth, lensWidthMm: input.tryOn.dimensionsMm.lensWidth, bridgeWidthMm: input.tryOn.dimensionsMm.bridgeWidth, templeLengthMm: input.tryOn.dimensionsMm.templeLength, calibration: input.tryOn.calibration as Prisma.InputJsonValue } : {};
+    return this.prisma.product.create({ data: { slug: input.slug, sku: input.sku, categoryId: input.categoryId, basePriceMinor: input.basePriceMinor, currency: input.currency, isFeatured: input.isFeatured ?? false, specifications: input.specifications as Prisma.InputJsonValue | undefined, ...tryOn, translations: { create: input.translations } } });
   }
 
   async getProduct(id: string) {
@@ -73,6 +74,7 @@ export class CatalogAdminService {
           ...(input.slug ? { slug: input.slug } : {}), ...(input.sku ? { sku: input.sku } : {}), ...(input.categoryId ? { categoryId: input.categoryId } : {}),
           ...(input.basePriceMinor === undefined ? {} : { basePriceMinor: input.basePriceMinor }), ...(input.currency ? { currency: input.currency } : {}),
           ...(input.isFeatured === undefined ? {} : { isFeatured: input.isFeatured }), ...(input.specifications === undefined ? {} : { specifications: input.specifications as Prisma.InputJsonValue }),
+          ...(input.tryOn === undefined ? {} : input.tryOn === null ? { tryOnAvailable: false, tryOnModelUrl: null, tryOnModelFormat: null, frameWidthMm: null, lensWidthMm: null, bridgeWidthMm: null, templeLengthMm: null, calibration: Prisma.JsonNull } : { tryOnAvailable: true, tryOnModelUrl: input.tryOn.modelUrl, tryOnModelFormat: input.tryOn.modelFormat, frameWidthMm: input.tryOn.dimensionsMm.frameWidth, lensWidthMm: input.tryOn.dimensionsMm.lensWidth, bridgeWidthMm: input.tryOn.dimensionsMm.bridgeWidth, templeLengthMm: input.tryOn.dimensionsMm.templeLength, calibration: input.tryOn.calibration as Prisma.InputJsonValue }),
           ...(input.translations ? { translations: { create: input.translations } } : {}),
         },
       });

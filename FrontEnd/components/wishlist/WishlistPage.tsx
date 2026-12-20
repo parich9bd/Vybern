@@ -1,13 +1,11 @@
 'use client';
 
 import Image from 'next/image';
-import { useMemo } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { demoCatalog } from '@/lib/demo-catalog';
 import { addCommerceCartItem } from '@/lib/cart-client';
 import { productImageUrl, type CatalogProduct } from '@/lib/catalog-client';
-import { useWishlist, useWishlistItems } from '@/lib/wishlist';
+import { useWishlist, useWishlistProducts } from '@/lib/wishlist';
 import { BagIcon, HeartIcon } from '@/components/layout/icons';
 import { useToast } from '@/components/toast/ToastProvider';
 import styles from './WishlistPage.module.css';
@@ -21,7 +19,7 @@ function WishlistCard({ product }: { product: CatalogProduct }) {
   const locale = useLocale() as 'en' | 'fa' | 'de';
   const t = useTranslations('Wishlist');
   const toast = useToast();
-  const namespace = product.source === 'demo-accessory' ? 'demo-accessories' : 'demo';
+  const namespace = product.source === 'demo-accessory' ? 'demo-accessories' : 'catalog';
   const { toggle } = useWishlist(product.id, namespace);
   const variant = product.variants.find((item) => item.available) ?? product.variants[0];
   const image = product.images[0];
@@ -45,12 +43,6 @@ function WishlistCard({ product }: { product: CatalogProduct }) {
 export function WishlistPage() {
   const locale = useLocale() as 'en' | 'fa' | 'de';
   const t = useTranslations('Wishlist');
-  const catalog = useWishlistItems();
-  const demo = useWishlistItems('demo');
-  const accessories = useWishlistItems('demo-accessories');
-  const products = useMemo(() => {
-    const ids = new Set([...catalog, ...demo, ...accessories]);
-    return demoCatalog(locale).filter((product) => ids.has(product.id));
-  }, [accessories, catalog, demo, locale]);
-  return <main className={styles.page} dir={locale === 'fa' ? 'rtl' : 'ltr'}><header><p>{t('eyebrow')}</p><h1>{t('title')}</h1><span>{t('description')}</span></header>{products.length ? <section aria-label={t('title')} className={styles.grid}>{products.map((product) => <WishlistCard key={product.id} product={product} />)}</section> : <section className={styles.empty}><HeartIcon /><h2>{t('emptyTitle')}</h2><p>{t('emptyBody')}</p><Link href="/shop">{t('continueShopping')}</Link></section>}</main>;
+  const { products, loading, error } = useWishlistProducts();
+  return <main className={styles.page} dir={locale === 'fa' ? 'rtl' : 'ltr'}><header><p>{t('eyebrow')}</p><h1>{t('title')}</h1><span>{t('description')}</span></header>{loading ? <p role="status">{t('description')}</p> : error ? <section className={styles.empty}><HeartIcon /><h2>{t('emptyTitle')}</h2><p role="alert">{t('emptyBody')}</p><Link href="/shop">{t('continueShopping')}</Link></section> : products.length ? <section aria-label={t('title')} className={styles.grid}>{products.map((product) => <WishlistCard key={product.id} product={product} />)}</section> : <section className={styles.empty}><HeartIcon /><h2>{t('emptyTitle')}</h2><p>{t('emptyBody')}</p><Link href="/shop">{t('continueShopping')}</Link></section>}</main>;
 }

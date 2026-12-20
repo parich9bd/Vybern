@@ -17,6 +17,10 @@ const child = spawn('npx', ['tsx', 'src/server.ts'], {
     CORS_ORIGIN: process.env.E2E_ORIGIN ?? 'http://127.0.0.1:3100',
     SMS_PROVIDER: 'development',
     PAYMENT_PROVIDER: 'mock',
+    // The full serial browser suite makes more than 200 harmless page-data
+    // requests per minute from one local loopback address. Keep production and
+    // route-level protection unchanged; raise only this E2E server's global cap.
+    E2E_TEST_MODE: 'true',
     // Keep the production-safe cooldown but make isolated browser identities practical.
     OTP_RESEND_COOLDOWN_SECONDS: '30',
     OTP_REQUEST_LIMIT_PER_IP: '100',

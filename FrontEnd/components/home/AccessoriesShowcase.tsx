@@ -101,7 +101,7 @@ export function AccessoriesShowcase({ limit = 2 }: AccessoriesShowcaseProps) {
 
   useEffect(() => {
     let active = true;
-    getCatalog(locale, 'accessories', 'newest', 1).then((result) => { if (active) { setProducts(result.data); setState('ready'); } }).catch(() => { if (active) setState('error'); });
+    getCatalog(locale, { category: 'accessories' }, 'newest', 1).then((result) => { if (active) { setProducts(result.data); setState('ready'); } }).catch(() => { if (active) setState('error'); });
     return () => { active = false; };
   }, [locale]);
 

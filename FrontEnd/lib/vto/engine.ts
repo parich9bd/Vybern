@@ -190,16 +190,17 @@ export class ProductAssets {
         const draco = new DRACOLoader().setDecoderPath('/virtual-try-on/draco/');
         this.loader = new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder);
     }
-    async load(manifestPath: string) {
-        const hit = this.cache.get(manifestPath);
+    async load(source: string | ProductManifest) {
+        const cacheKey = typeof source === 'string' ? source : `api:${source.id}:${source.asset.file}`;
+        const hit = this.cache.get(cacheKey);
         if (hit) return hit;
 
-        const response = await fetch(manifestPath, { cache: 'no-cache' });
-        if (!response.ok) throw new Error(`Product manifest unavailable (${response.status})`);
-        const manifest = await response.json() as ProductManifest;
+        const manifest = typeof source === 'string'
+            ? await fetch(source, { cache: 'no-cache' }).then(async (response) => { if (!response.ok) throw new Error(`Product manifest unavailable (${response.status})`); return response.json() as Promise<ProductManifest>; })
+            : source;
         if (!manifest.asset?.file) throw new Error('Product manifest does not reference a GLB asset.');
 
-        const glb = new URL(manifest.asset.file, new URL(manifestPath, window.location.href)).href;
+        const glb = new URL(manifest.asset.file, window.location.href).href;
         const gltf = await this.loader.loadAsync(glb);
         const inner = new THREE.Group();
         inner.add(gltf.scene);
@@ -222,7 +223,7 @@ export class ProductAssets {
         }
 
         const entry = { manifest, model };
-        this.cache.set(manifestPath, entry);
+        this.cache.set(cacheKey, entry);
         return entry;
     }
 

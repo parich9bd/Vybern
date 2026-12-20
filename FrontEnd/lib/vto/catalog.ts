@@ -1,36 +1,20 @@
-export type VtoProductId =
-  | 'demo:aurelio'
-  | 'demo:valentino'
-  | 'demo:lorenzo'
-  | 'demo:marcello'
-  | 'demo:serena'
-  | 'demo:vittoria'
-  | 'reference:khronos';
+import type { CatalogProduct } from '@/lib/catalog-client';
+import type { ProductManifest } from './engine';
 
-export type VtoProduct = Readonly<{
-  id: VtoProductId;
-  name: string;
-  image: string;
-  manifest: string;
-  assetStatus: 'experimental' | 'reference';
-  developmentReference?: boolean;
-}>;
+export type VtoProduct = Readonly<{ id: string; name: string; image: string; manifest: ProductManifest }>;
+type Calibration = Readonly<{ originM: readonly number[]; rotationDeg: readonly number[]; offsetMm: readonly number[]; tiltDeg: number; scale: number; anchorBlend: number }>;
 
-export const vtoProducts: readonly VtoProduct[] = [
-  { id: 'demo:aurelio', name: 'AURELIO', image: '/images/demo-products/aurelio.webp', manifest: '/virtual-try-on/products/demo-aurelio/product.development.json', assetStatus: 'experimental' },
-  { id: 'demo:valentino', name: 'VALENTINO', image: '/images/demo-products/valentino.webp', manifest: '/virtual-try-on/products/demo-valentino/product.development.json', assetStatus: 'experimental' },
-  { id: 'demo:lorenzo', name: 'LORENZO', image: '/images/demo-products/lorenzo.webp', manifest: '/virtual-try-on/products/demo-lorenzo/product.development.json', assetStatus: 'experimental' },
-  { id: 'demo:marcello', name: 'MARCELLO', image: '/images/demo-products/marcello.webp', manifest: '/virtual-try-on/products/demo-marcello/product.development.json', assetStatus: 'experimental' },
-  { id: 'demo:serena', name: 'SERENA', image: '/images/demo-products/serena.webp', manifest: '/virtual-try-on/products/demo-serena/product.development.json', assetStatus: 'experimental' },
-  { id: 'demo:vittoria', name: 'VITTORIA', image: '/images/demo-products/vittoria.webp', manifest: '/virtual-try-on/products/demo-vittoria/product.development.json', assetStatus: 'experimental' },
-  { id: 'reference:khronos', name: 'KHRONOS', image: '', manifest: '/virtual-try-on/products/sunglasses-khronos/product.json', assetStatus: 'reference', developmentReference: true },
-];
-
-export function resolveVtoProduct(id: string | null | undefined): VtoProduct | null {
-  if (!id) return vtoProducts.find((product) => product.id === 'demo:valentino') ?? null;
-  return vtoProducts.find((product) => product.id === id) ?? null;
+function finiteVector(value: unknown): value is readonly number[] { return Array.isArray(value) && value.length === 3 && value.every((item) => typeof item === 'number' && Number.isFinite(item)); }
+function calibration(value: unknown): Calibration | null {
+  if (!value || typeof value !== 'object') return null;
+  const item = value as Record<string, unknown>;
+  return finiteVector(item.originM) && finiteVector(item.rotationDeg) && finiteVector(item.offsetMm) && typeof item.tiltDeg === 'number' && Number.isFinite(item.tiltDeg) && typeof item.scale === 'number' && Number.isFinite(item.scale) && item.scale > 0 && typeof item.anchorBlend === 'number' && item.anchorBlend >= 0 && item.anchorBlend <= 1 ? item as Calibration : null;
 }
 
-export function vtoProductOptions(includeReference = false) {
-  return vtoProducts.filter((product) => includeReference || !product.developmentReference);
+export function vtoProductFromCatalog(product: CatalogProduct): VtoProduct | null {
+  const { tryOn } = product; const dimensions = tryOn.dimensionsMm; const fit = calibration(tryOn.calibration);
+  if (!tryOn.available || tryOn.modelFormat !== 'GLB' || !tryOn.modelUrl?.startsWith('/virtual-try-on/products/') || !tryOn.modelUrl.endsWith('.glb') || !fit || !Object.values(dimensions).every((value) => typeof value === 'number' && Number.isFinite(value) && value > 0)) return null;
+  return { id: product.id, name: product.name ?? product.slug, image: product.images[0]?.url ?? '', manifest: { id: product.id, name: product.name ?? product.slug, asset: { file: tryOn.modelUrl, originM: fit.originM, rotationDeg: fit.rotationDeg }, frame: { widthMm: dimensions.frameWidth ?? undefined, estimatedLensWidthMm: dimensions.lensWidth ?? undefined, estimatedBridgeMm: dimensions.bridgeWidth ?? undefined }, fit: { offsetMm: fit.offsetMm, tiltDeg: fit.tiltDeg, scale: fit.scale, anchorBlend: fit.anchorBlend } } };
 }
+
+export function vtoProductsFromCatalog(products: readonly CatalogProduct[]) { return products.map(vtoProductFromCatalog).filter((product): product is VtoProduct => product !== null); }

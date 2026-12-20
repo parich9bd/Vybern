@@ -45,6 +45,9 @@ pnpm-debug.log*
 **/.turbo/
 **/.vercel/
 
+# Generated local benchmark reports
+/BackEnd/benchmark-results/
+
 # Playwright E2E artefacts
 **/playwright-report/
 **/test-results/

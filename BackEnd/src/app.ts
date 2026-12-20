@@ -15,11 +15,11 @@ import { authRoutes } from './modules/auth/auth.routes.js';
 import { adminRoutes } from './modules/admin/admin.routes.js';
 import { catalogAdminRoutes } from './modules/admin/catalog.routes.js';
 import { orderManagementAdminRoutes } from './modules/admin/order-management.routes.js';
-import { DevelopmentSmsProvider, UnconfiguredSmsProvider, type SmsProvider } from './modules/auth/sms.provider.js';
+import { DevelopmentSmsProvider, KavenegarSmsProvider, UnconfiguredSmsProvider, type SmsProvider } from './modules/auth/sms.provider.js';
 import { cartRoutes } from './modules/cart/cart.routes.js';
 import { wishlistRoutes } from './modules/wishlist/wishlist.routes.js';
 import { orderRoutes } from './modules/orders/order.routes.js';
-import { MockPaymentProvider, UnconfiguredPaymentProvider, type PaymentProvider } from './modules/payments/payment.provider.js';
+import { MockPaymentProvider, UnconfiguredPaymentProvider, ZarinpalPaymentProvider, type PaymentProvider } from './modules/payments/payment.provider.js';
 import { paymentRoutes } from './modules/payments/payment.routes.js';
 import { productRoutes } from './modules/products/product.routes.js';
 import { LocalMediaStorage, type MediaStorage } from './modules/media/media.storage.js';
@@ -49,12 +49,16 @@ declare module 'fastify' {
   }
 }
 
+export function globalRateLimitMax(environment: Environment, e2eTestMode = process.env.E2E_TEST_MODE === 'true'): number {
+  return environment.NODE_ENV !== 'production' && e2eTestMode ? 1_000 : 200;
+}
+
 export async function buildApp(
   environment: Environment,
   prisma: PrismaClient = createPrismaClient(),
   redis: KeyValueStore = createRedisStore(environment.REDIS_URL),
-  smsProvider: SmsProvider = environment.SMS_PROVIDER === 'development' ? new DevelopmentSmsProvider() : new UnconfiguredSmsProvider(),
-  paymentProvider: PaymentProvider = environment.NODE_ENV === 'development' && environment.PAYMENT_PROVIDER === 'mock' ? new MockPaymentProvider() : new UnconfiguredPaymentProvider(),
+  smsProvider: SmsProvider = environment.SMS_PROVIDER === 'development' ? new DevelopmentSmsProvider() : environment.SMS_PROVIDER === 'kavenegar' ? new KavenegarSmsProvider(environment.KAVENEGAR_API_KEY!, environment.KAVENEGAR_OTP_TEMPLATE!) : new UnconfiguredSmsProvider(),
+  paymentProvider: PaymentProvider = environment.NODE_ENV === 'development' && environment.PAYMENT_PROVIDER === 'mock' ? new MockPaymentProvider() : environment.PAYMENT_PROVIDER === 'zarinpal' ? new ZarinpalPaymentProvider(environment.ZARINPAL_MERCHANT_ID!, environment.ZARINPAL_CALLBACK_URL!) : new UnconfiguredPaymentProvider(),
   mediaStorage: MediaStorage = new LocalMediaStorage(environment.MEDIA_STORAGE_PATH),
 ): Promise<FastifyInstance> {
   const app = Fastify({ logger: { level: environment.LOG_LEVEL, redact: { paths: ['req.headers.cookie', 'req.headers.idempotency-key', 'req.body.code', 'res.headers.set-cookie'], censor: '[REDACTED]' } } });
@@ -73,7 +77,7 @@ export async function buildApp(
     credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'],
   });
-  await app.register(rateLimit, { max: 200, timeWindow: '1 minute' });
+  await app.register(rateLimit, { max: globalRateLimitMax(environment), timeWindow: '1 minute' });
   await app.register(swagger, {
     openapi: {
       info: { title: 'VYBERN Eyewear API', version: '1.0.0' },

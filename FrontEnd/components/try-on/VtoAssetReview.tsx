@@ -5,13 +5,11 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { vtoProductOptions, type VtoProduct } from '@/lib/vto/catalog';
 import styles from './VtoAssetReview.module.css';
 
 const views = { front: [0, 0, 0.34], threeQuarter: [0.19, 0.08, 0.29], side: [0.34, 0, 0], top: [0, 0.34, 0.02] } as const;
-type ReviewProduct = Omit<Pick<VtoProduct, 'id' | 'name' | 'image' | 'manifest'>, 'id'> & { id: string };
+type ReviewProduct = Readonly<{ id: string; name: string; image: string; manifest: string }>;
 const reviewProducts: readonly ReviewProduct[] = [
-  ...vtoProductOptions(),
   { id: 'demo:vittoria:blender-candidate', name: 'VITTORIA · BLENDER CANDIDATE', image: '/images/demo-products/vittoria.webp', manifest: '/virtual-try-on/products/demo-vittoria/product.blender-candidate.json' },
 ];
 

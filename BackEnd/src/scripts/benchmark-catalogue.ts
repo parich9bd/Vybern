@@ -1,0 +1,49 @@
+import 'dotenv/config';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { DiscountType, ProductStatus, PromotionTarget } from '@prisma/client';
+import { createVerifiedTestPrismaClient } from '../test/test-database.js';
+import { ProductService } from '../modules/products/product.service.js';
+
+const sizes = [1000, 5000, 10000] as const;
+const scenarioIds = ['default', 'recommended', 'newest', 'name', 'priceAsc', 'priceDesc', 'exactSku', 'partial', 'fuzzy', 'persian', 'german', 'category', 'collection', 'combinedSpecifications', 'availability', 'range', 'promotion', 'combinedSearchFilters', 'facetHeavy', 'deepPage'] as const;
+type Scenario = typeof scenarioIds[number];
+type Fixture = { namespace: string; categorySlug: string; collectionSlug: string; productIds: string[] };
+type Sample = { size: number; scenario: Scenario; iteration: number; durationMs: number; resultCount: number | null; error?: string };
+type Manifest = { runId: string; config: { size: number; scenarios: Scenario[]; iterations: number; warmups: number }; fixture: Fixture; samples: Sample[] };
+
+function parse() {
+  const values = new Map<string, string>(); const flags = new Set<string>(); const valued = new Set(['--size', '--scenario', '--iterations', '--warmups', '--run-id']);
+  for (let index = 2; index < process.argv.length; index += 1) { const key = process.argv[index] as string; if (valued.has(key)) { const value = process.argv[++index]; if (!value || values.has(key)) throw new Error(`Invalid ${key}`); values.set(key, value); } else if (['--resume', '--cleanup-only', '--help'].includes(key)) flags.add(key); else throw new Error(`Unknown option ${key}`); }
+  if (flags.has('--help')) { console.log('Usage: npm run benchmark:catalogue -- --size 1000|5000|10000 [--scenario ID] [--iterations N] [--warmups N] [--run-id ID] [--resume] [--cleanup-only]'); process.exit(0); }
+  const size = Number(values.get('--size') ?? 1000); if (!sizes.includes(size as typeof sizes[number])) throw new Error('--size must be 1000, 5000 or 10000');
+  const iterations = Number(values.get('--iterations') ?? 30); const warmups = Number(values.get('--warmups') ?? 5); if (!Number.isInteger(iterations) || iterations < 1 || !Number.isInteger(warmups) || warmups < 0) throw new Error('Invalid iterations or warmups');
+  const scenario = values.get('--scenario'); if (scenario && !scenarioIds.includes(scenario as Scenario)) throw new Error(`Unknown scenario ${scenario}`);
+  const runId = values.get('--run-id') ?? `catalogue_${Date.now()}`; if (!/^[a-z0-9][a-z0-9_-]{2,79}$/i.test(runId)) throw new Error('Invalid --run-id');
+  return { size, scenarios: scenario ? [scenario as Scenario] : [...scenarioIds], iterations, warmups, runId, resume: flags.has('--resume'), cleanupOnly: flags.has('--cleanup-only') };
+}
+function files(runId: string) { const dir = join('benchmark-results/runs', runId); return { dir, manifest: join(dir, 'manifest.json'), report: join(dir, 'report.json'), csv: join(dir, 'report.csv') }; }
+async function save(path: string, value: unknown) { const temp = `${path}.${process.pid}.tmp`; await writeFile(temp, `${JSON.stringify(value, null, 2)}\n`); await rename(temp, path); }
+function queries(category: string, collection: string, sku: string) {
+  const base = { locale: 'en' as const, category, page: 1, limit: 24, sort: 'newest' as const };
+  return {
+    default: { ...base, sort: 'recommended' as const }, recommended: { ...base, sort: 'recommended' as const }, newest: base, name: { ...base, sort: 'name_asc' as const }, priceAsc: { ...base, sort: 'price_asc' as const }, priceDesc: { ...base, sort: 'price_desc' as const }, exactSku: { ...base, q: sku }, partial: { ...base, q: 'Benchmark Frame' }, fuzzy: { ...base, q: 'Benchmrk Fram' }, persian: { ...base, locale: 'fa' as const, q: 'فریم آزمایشی' }, german: { ...base, locale: 'de' as const, q: 'schöne' }, category: base, collection: { ...base, collection: [collection] }, combinedSpecifications: { ...base, frameMaterial: ['acetate'] }, availability: { ...base, availability: 'in_stock' as const }, range: { ...base, currency: 'IRR', minPrice: 100, maxPrice: 900, sort: 'price_asc' as const }, promotion: { ...base, promotion: true }, combinedSearchFilters: { ...base, q: 'Benchmark Frame', frameMaterial: ['acetate'], availability: 'in_stock' as const }, facetHeavy: { ...base, frameShape: ['round'] }, deepPage: { ...base, page: 20 },
+  };
+}
+const options = parse(); const prisma = await createVerifiedTestPrismaClient(); const service = new ProductService(prisma);
+async function verify(fixture: Fixture) { const count = await prisma.product.count({ where: { id: { in: fixture.productIds }, status: ProductStatus.ACTIVE } }); if (count !== fixture.productIds.length) throw new Error(`Fixture integrity failed: ${count}/${fixture.productIds.length}`); }
+async function createFixture(runId: string, size: number): Promise<Fixture> {
+  const namespace = `${runId}-${size}`; const category = await prisma.category.create({ data: { slug: `${namespace}-category`, translations: { create: [{ locale: 'en', name: 'Benchmark' }, { locale: 'fa', name: 'آزمایش' }, { locale: 'de', name: 'Benchmark' }] } } });
+  const collectionSlug = `${namespace}-collection`; const collection = await prisma.collection.create({ data: { slug: collectionSlug, status: ProductStatus.ACTIVE, translations: { create: { locale: 'en', name: 'Benchmark' } } } });
+  const productIds = Array.from({ length: size }, (_, index) => `${namespace}-${String(index).padStart(5, '0')}`); const products = productIds.map((id, index) => ({ id, slug: id, sku: id, categoryId: category.id, status: ProductStatus.ACTIVE, basePriceMinor: 100 + (index % 900), currency: 'IRR', specifications: { frameMaterial: index % 2 ? 'acetate' : 'titanium', frameShape: 'round' } }));
+  await prisma.product.createMany({ data: products }); await prisma.productTranslation.createMany({ data: products.flatMap((product, index) => [{ productId: product.id, locale: 'en', name: `Benchmark Frame ${index}` }, { productId: product.id, locale: 'fa', name: `فریم آزمایشی ${index}` }, { productId: product.id, locale: 'de', name: `Schöne Brille ${index}` }]) }); await prisma.productImage.createMany({ data: products.map((product) => ({ productId: product.id, url: `/benchmark/${product.id}.webp`, position: 0 })) }); await prisma.productVariant.createMany({ data: products.map((product, index) => ({ productId: product.id, sku: `${product.sku}-variant`, name: 'Standard', stockOnHand: index % 5 ? 2 : 0 })) }); await prisma.collectionProduct.createMany({ data: products.filter((_, index) => index % 2 === 0).map((product, position) => ({ collectionId: collection.id, productId: product.id, position })) }); await prisma.productPromotion.createMany({ data: products.filter((_, index) => index % 10 === 0).map((product) => ({ productId: product.id, target: PromotionTarget.PRODUCT, type: DiscountType.PERCENTAGE, amount: 10, isActive: true })) });
+  return { namespace, categorySlug: category.slug, collectionSlug, productIds };
+}
+async function cleanup(fixture: Fixture) { await verify(fixture); await prisma.product.deleteMany({ where: { id: { in: fixture.productIds } } }); await prisma.collection.deleteMany({ where: { slug: fixture.collectionSlug } }); await prisma.category.deleteMany({ where: { slug: fixture.categorySlug } }); }
+try {
+  const path = files(options.runId); await mkdir(path.dir, { recursive: true }); let manifest: Manifest;
+  if (options.resume || options.cleanupOnly) manifest = JSON.parse(await readFile(path.manifest, 'utf8')) as Manifest;
+  else { const fixture = await createFixture(options.runId, options.size); manifest = { runId: options.runId, config: { size: options.size, scenarios: options.scenarios, iterations: options.iterations, warmups: options.warmups }, fixture, samples: [] }; await save(path.manifest, manifest); }
+  if (options.cleanupOnly) { await cleanup(manifest.fixture); console.log(JSON.stringify({ runId: manifest.runId, cleaned: true })); }
+  else { await verify(manifest.fixture); const cases = queries(manifest.fixture.categorySlug, manifest.fixture.collectionSlug, manifest.fixture.productIds.at(-1) ?? ''); for (const scenario of manifest.config.scenarios) { const query = cases[scenario]; for (let warmup = 0; warmup < manifest.config.warmups; warmup += 1) await service.list(query); for (let iteration = 0; iteration < manifest.config.iterations; iteration += 1) { if (manifest.samples.some((sample) => sample.scenario === scenario && sample.iteration === iteration)) continue; const start = performance.now(); try { const result = await service.list(query); manifest.samples.push({ size: manifest.config.size, scenario, iteration, durationMs: performance.now() - start, resultCount: result.meta.total }); } catch (error) { manifest.samples.push({ size: manifest.config.size, scenario, iteration, durationMs: performance.now() - start, resultCount: null, error: error instanceof Error ? error.message : String(error) }); } await save(path.manifest, manifest); } } const rows = manifest.config.scenarios.map((scenario) => { const samples = manifest.samples.filter((sample) => sample.scenario === scenario); const times = samples.map((sample) => sample.durationMs).sort((a, b) => a - b); return { scenario, samples: samples.length, medianMs: times[Math.floor(times.length / 2)] ?? null, resultCount: samples.at(-1)?.resultCount ?? null, errors: samples.filter((sample) => sample.error).length }; }); await save(path.report, { runId: manifest.runId, rows }); await writeFile(path.csv, `scenario,samples,medianMs,resultCount,errors\n${rows.map((row) => Object.values(row).join(',')).join('\n')}\n`); console.log(JSON.stringify({ runId: manifest.runId, report: path.report })); }
+} finally { await prisma.$disconnect(); }

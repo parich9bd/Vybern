@@ -21,9 +21,9 @@ test('captures desktop Header workflows', async ({ page, isMobile }) => {
   await page.screenshot({ path: `${shots}/desktop-dark-header.png` });
 
   await page.getByRole('button', { name: /shopping bag/i }).click();
-  await expect(page.getByRole('dialog', { name: /preview bag/i })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: /your bag/i })).toBeVisible();
   await page.screenshot({ path: `${shots}/shopping-bag-drawer.png` });
-  await page.getByRole('dialog', { name: /preview bag/i }).getByRole('button', { name: /close preview cart/i }).click();
+  await page.getByRole('dialog', { name: /your bag/i }).getByRole('button', { name: /close bag/i }).click();
 
   await page.getByRole('button', { name: /search products/i }).click();
   await expect(page.getByRole('dialog')).toBeVisible();

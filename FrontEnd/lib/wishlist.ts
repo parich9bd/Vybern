@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { authenticatedRequest, getCsrfToken } from './auth-client';
+import { getCatalog, type CatalogProduct } from './catalog-client';
 
 const storageKey = 'vybern:wishlist';
 const changeEvent = 'vybern:wishlist-change';
@@ -50,6 +51,7 @@ function useStore(namespace: string) { return useMemo(() => createWishlistStore(
 function useAuthenticatedWishlist(namespace: string) {
   const [authenticated, setAuthenticated] = useState(() => namespace === 'catalog' && Boolean(getCsrfToken()));
   const [items, setItems] = useState<readonly string[]>(EMPTY_IDS);
+  const [products, setProducts] = useState<readonly CatalogProduct[]>([]);
   useEffect(() => {
     const refresh = () => setAuthenticated(namespace === 'catalog' && Boolean(getCsrfToken()));
     window.addEventListener('vybern:auth-change', refresh);
@@ -63,13 +65,13 @@ function useAuthenticatedWishlist(namespace: string) {
       // PUT is set semantics, so a lost response is safe to retry on the next load.
       await Promise.all(guest.map((productId) => authenticatedRequest(`/wishlist/items/${encodeURIComponent(productId)}`, { method: 'PUT', headers: { 'x-csrf-token': getCsrfToken() ?? '' } })));
       if (guest.length) createWishlistStore(namespace).write([]);
-      const response = await authenticatedRequest<{ data: string[] }>('/wishlist');
-      if (active) setItems(Object.freeze([...new Set(response.data)]));
+      const response = await authenticatedRequest<{ data: string[]; products: CatalogProduct[] }>(`/wishlist?locale=${encodeURIComponent(document.documentElement.lang || 'en')}`);
+      if (active) { setItems(Object.freeze([...new Set(response.data)])); setProducts(response.products); }
     };
-    void mergeAndLoad().catch(() => { if (active) setItems(EMPTY_IDS); });
+    void mergeAndLoad().catch(() => { if (active) { setItems(EMPTY_IDS); setProducts([]); } });
     return () => { active = false; };
   }, [authenticated, namespace]);
-  return { authenticated, items, setItems };
+  return { authenticated, items, products, setItems };
 }
 
 export function useWishlist(productId: string, namespace = 'catalog') {
@@ -99,4 +101,24 @@ export function useWishlistItems(namespace = 'catalog') {
   const guestItems = useSyncExternalStore(store.subscribe, store.getSnapshot, () => EMPTY_IDS);
   const { authenticated, items } = useAuthenticatedWishlist(namespace);
   return authenticated ? items : guestItems;
+}
+
+export function useWishlistProducts(namespace = 'catalog') {
+  const store = useStore(namespace);
+  const guestIds = useSyncExternalStore(store.subscribe, store.getSnapshot, () => EMPTY_IDS);
+  const { authenticated, products } = useAuthenticatedWishlist(namespace);
+  const [guestProducts, setGuestProducts] = useState<readonly CatalogProduct[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (authenticated || !guestIds.length) return;
+    let active = true;
+    void Promise.resolve().then(() => { if (active) { setLoading(true); setError(null); } });
+    void getCatalog(document.documentElement.lang || 'en', { ids: [...guestIds] }, 'recommended', 1).then((result) => {
+      const byId = new Map(result.data.map((product) => [product.id, product]));
+      if (active) setGuestProducts(guestIds.flatMap((id) => { const product = byId.get(id); return product ? [product] : []; }));
+    }).catch(() => { if (active) setError('WISHLIST_LOAD_FAILED'); }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [authenticated, guestIds]);
+  return { products: authenticated ? products : guestIds.length ? guestProducts : [], loading: !authenticated && guestIds.length > 0 && loading, error: !authenticated && guestIds.length ? error : null };
 }

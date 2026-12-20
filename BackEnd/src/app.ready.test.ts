@@ -4,7 +4,7 @@ import type { PrismaClient } from '@prisma/client';
 import type { Environment } from './config/env.js';
 import type { KeyValueStore } from './lib/redis.js';
 import type { SmsProvider } from './modules/auth/sms.provider.js';
-import { buildApp } from './app.js';
+import { buildApp, globalRateLimitMax } from './app.js';
 
 const environment: Environment = {
   NODE_ENV: 'test', PORT: 3001, HOST: '127.0.0.1', DATABASE_URL: 'postgresql://user:pass@localhost:5432/test', CORS_ORIGIN: 'http://localhost:3000', LOG_LEVEL: 'fatal',
@@ -21,6 +21,11 @@ const sms: SmsProvider = { async deliverOtp() { return {}; } };
 describe('Fastify route schemas', () => {
   const applications: Awaited<ReturnType<typeof buildApp>>[] = [];
   afterEach(async () => { await Promise.all(applications.splice(0).map((app) => app.close())); });
+
+  it('does not allow E2E mode to weaken production rate limiting', () => {
+    expect(globalRateLimitMax({ ...environment, NODE_ENV: 'production' }, true)).toBe(200);
+    expect(globalRateLimitMax(environment, true)).toBe(1_000);
+  });
 
   it('compiles all routes during app.ready()', async () => {
     const app = await buildApp(environment, prisma, redis, sms);

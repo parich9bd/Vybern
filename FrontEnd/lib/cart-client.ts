@@ -6,6 +6,7 @@ import { addDemoCartItem, readDemoCart, type DemoCartItem } from './demo-cart';
 
 export type CommerceCartItem = Readonly<{ id: string; quantity: number; available: boolean; product: { id: string; slug: string; name: string | null; image: { url: string; alt: string | null } | null }; variant: { id: string; sku: string; name: string; colour: string | null }; unitPrice: { amountMinor: number; currency: string | null }; lineTotal: { amountMinor: number; currency: string | null } }>;
 export type CommerceCart = Readonly<{ items: CommerceCartItem[]; totalItemCount: number; subtotal: { amountMinor: number; currency: string | null } }>;
+export type CheckoutPayment = Readonly<{ id: string; status: string; redirectUrl?: string }>;
 
 const cartEvent = 'vybern:commerce-cart-change';
 const guestCartIdKey = 'vybern:cart:guest-id';
@@ -51,6 +52,14 @@ export async function removeCommerceCartItem(locale: string, itemId: string): Pr
   const response = await authenticatedRequest<{ data: CommerceCart }>(`/cart/items/${encodeURIComponent(itemId)}?locale=${encodeURIComponent(locale)}`, { method: 'DELETE', headers: csrfHeaders() });
   dispatch();
   return response.data;
+}
+
+/** Creates a server-reserved order and initiates, but never settles, its payment. */
+export async function beginCheckout(shippingAddressId: string): Promise<CheckoutPayment> {
+  const headers = { ...csrfHeaders(), 'idempotency-key': crypto.randomUUID() };
+  const order = await authenticatedRequest<{ data: { id: string } }>('/orders', { method: 'POST', headers, body: JSON.stringify({ shippingAddressId }) });
+  const payment = await authenticatedRequest<{ data: CheckoutPayment; redirectUrl?: string }>('/payments', { method: 'POST', headers: csrfHeaders(), body: JSON.stringify({ orderId: order.data.id }) });
+  return { ...payment.data, ...(payment.redirectUrl ? { redirectUrl: payment.redirectUrl } : {}) };
 }
 
 function guestCartId(): string {

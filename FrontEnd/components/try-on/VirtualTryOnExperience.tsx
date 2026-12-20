@@ -6,7 +6,8 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import type { FaceLandmarker } from '@mediapipe/tasks-vision';
 import * as THREE from 'three';
 import { cameraFailure, stopStream, type CameraFailure } from '@/lib/virtual-try-on';
-import { resolveVtoProduct, type VtoProduct, type VtoProductId, vtoProductOptions } from '@/lib/vto/catalog';
+import { getDiscoverableCatalog } from '@/lib/catalog-client';
+import { type VtoProduct, vtoProductsFromCatalog } from '@/lib/vto/catalog';
 import {
   type CanonicalModel,
   Fitting,
@@ -34,7 +35,6 @@ type VideoWithFrameCallback = HTMLVideoElement & {
   cancelVideoFrameCallback?: (handle: number) => void;
 };
 
-const products = vtoProductOptions(process.env.NODE_ENV !== 'production');
 const fitDefaults = { scale: 1, dyMm: 0, dzMm: 0, tiltDeg: 0 };
 
 export function VirtualTryOnExperience() {
@@ -44,7 +44,8 @@ export function VirtualTryOnExperience() {
   const pathname = usePathname();
   const router = useRouter();
   const requestedProductId = searchParams.get('product');
-  const requestedProduct = resolveVtoProduct(requestedProductId);
+  const [products, setProducts] = useState<VtoProduct[]>([]);
+  const requestedProduct = products.find((product) => product.id === requestedProductId) ?? null;
   const debugOcclusion = process.env.NODE_ENV !== 'production' && searchParams.get('debug') === 'occlusion';
   const renderMode: VtoRenderMode = process.env.NODE_ENV !== 'production' && searchParams.get('renderer') === 'photorealistic' ? 'photorealistic' : 'baseline';
 
@@ -62,22 +63,34 @@ export function VirtualTryOnExperience() {
   const lastInferenceTimestampRef = useRef(0);
   const lastTrackingStateRef = useRef<State | null>(null);
   const loadTokenRef = useRef(0);
+  const startTokenRef = useRef(0);
   const poseRef = useRef(new THREE.Matrix4());
   const glassesRef = useRef(new THREE.Matrix4());
   const lightingCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const lastLightingSampleRef = useRef(0);
+  const lastInferenceAtRef = useRef(0);
   const performanceRef = useRef({ startedAt: 0, frames: 0, lastPublishedAt: 0 });
 
   const [state, setState] = useState<State>('idle');
   const [failure, setFailure] = useState<CameraFailure | 'model' | 'webgl' | null>(null);
   const [facing, setFacing] = useState<'user' | 'environment'>('user');
   const [fit, setFit] = useState(fitDefaults);
-  const [selectedProductId, setSelectedProductId] = useState<VtoProductId | null>(requestedProduct?.id ?? null);
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(requestedProduct?.id ?? null);
   const [activeAsset, setActiveAsset] = useState<ActiveAsset | null>(null);
   const [performanceMetrics, setPerformanceMetrics] = useState<{ fps: number; drawCalls: number; triangles: number } | null>(null);
 
   const selectedProduct = products.find((product) => product.id === selectedProductId) ?? null;
-  const unavailableProduct = requestedProductId !== null && !requestedProduct;
+  const unavailableProduct = products.length > 0 && requestedProductId !== null && !requestedProduct;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getDiscoverableCatalog(locale, {}, 'recommended', 1, undefined, controller.signal).then((result) => {
+      const available = vtoProductsFromCatalog(result.data);
+      setProducts(available);
+      setSelectedProductId((current) => current && available.some((product) => product.id === current) ? current : available[0]?.id ?? null);
+    }).catch(() => { if (!controller.signal.aborted) setProducts([]); });
+    return () => controller.abort();
+  }, [locale]);
 
   const reportState = useCallback((next: State) => {
     if (lastTrackingStateRef.current === next) return;
@@ -116,6 +129,7 @@ export function VirtualTryOnExperience() {
   }, []);
 
   const stop = useCallback(() => {
+    startTokenRef.current += 1;
     runningRef.current = false;
     cancelFrame();
     landmarkerRef.current?.close();
@@ -123,10 +137,11 @@ export function VirtualTryOnExperience() {
     stopStream(streamRef.current);
     streamRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
-    runtimeRef.current?.scene.setVisible(false);
-    runtimeRef.current?.scene.render();
+    disposeRuntime();
+    setActiveAsset(null);
+    setPerformanceMetrics(null);
     reportState('idle');
-  }, [cancelFrame, reportState]);
+  }, [cancelFrame, disposeRuntime, reportState]);
 
   const initialise = useCallback(async (canvas: HTMLCanvasElement, product: VtoProduct) => {
     const response = await fetch('/virtual-try-on/models/canonical_face_model.obj');
@@ -150,8 +165,8 @@ export function VirtualTryOnExperience() {
     });
   }, []);
 
-  const selectProduct = useCallback(async (id: VtoProductId, syncUrl = true) => {
-    const product = resolveVtoProduct(id);
+  const selectProduct = useCallback(async (id: string, syncUrl = true) => {
+    const product = products.find((item) => item.id === id);
     const runtime = runtimeRef.current;
     if (!product) return;
     if (!runtime) {
@@ -172,7 +187,7 @@ export function VirtualTryOnExperience() {
     setSelectedProductId(product.id);
     describeAsset(manifest);
     if (syncUrl) router.replace(`${pathname}?product=${encodeURIComponent(product.id)}`, { scroll: false });
-  }, [describeAsset, pathname, router]);
+  }, [describeAsset, pathname, products, router]);
 
   const setRendererExperiment = useCallback((mode: VtoRenderMode) => {
     stop();
@@ -187,9 +202,10 @@ export function VirtualTryOnExperience() {
   }, [requestedProduct, selectedProductId, selectProduct]);
 
   const start = useCallback(async (requestedFacing = facing) => {
-    const product = resolveVtoProduct(selectedProductId);
+    const product = products.find((item) => item.id === selectedProductId);
     if (!product || unavailableProduct) return;
     if (runningRef.current) stop();
+    const startToken = ++startTokenRef.current;
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
       setFailure('insecure');
       reportState('error');
@@ -208,6 +224,10 @@ export function VirtualTryOnExperience() {
           frameRate: { ideal: 30, max: 60 },
         },
       });
+      if (startToken !== startTokenRef.current) {
+        stopStream(stream);
+        return;
+      }
       streamRef.current = stream;
       setFacing(requestedFacing);
 
@@ -220,6 +240,11 @@ export function VirtualTryOnExperience() {
 
       disposeRuntime();
       const [runtime, vision] = await Promise.all([initialise(canvas, product), import('@mediapipe/tasks-vision')]);
+      if (startToken !== startTokenRef.current) {
+        runtime.scene.dispose();
+        runtime.assets.dispose();
+        return;
+      }
       runtimeRef.current = runtime;
       const { manifest } = await runtime.assets.load(product.manifest);
       describeAsset(manifest);
@@ -243,6 +268,7 @@ export function VirtualTryOnExperience() {
 
       lastVideoTimeRef.current = -1;
       lastInferenceTimestampRef.current = 0;
+      lastInferenceAtRef.current = 0;
       runtime.stabilizer.reset();
       performanceRef.current = { startedAt: performance.now(), frames: 0, lastPublishedAt: performance.now() };
       runningRef.current = true;
@@ -258,6 +284,11 @@ export function VirtualTryOnExperience() {
 
         const timestamp = Math.max(performance.now(), lastInferenceTimestampRef.current + 1);
         lastInferenceTimestampRef.current = timestamp;
+        if (timestamp - lastInferenceAtRef.current < 1000 / 30) {
+          currentRuntime.scene.render();
+          return;
+        }
+        lastInferenceAtRef.current = timestamp;
         const result = landmarker.detectForVideo(currentVideo, timestamp);
         if (renderMode === 'photorealistic' && timestamp - lastLightingSampleRef.current > 240) {
           const sample = lightingCanvasRef.current ?? document.createElement('canvas'); lightingCanvasRef.current = sample; sample.width = 16; sample.height = 9;
@@ -299,13 +330,14 @@ export function VirtualTryOnExperience() {
       stream.getVideoTracks().forEach((track) => track.addEventListener('ended', stop, { once: true }));
       schedule();
     } catch (error) {
+      if (startToken !== startTokenRef.current) return;
       stopStream(streamRef.current);
       streamRef.current = null;
       disposeRuntime();
       setFailure(cameraFailure(error) === 'unknown' ? 'model' : cameraFailure(error));
       reportState('error');
     }
-  }, [describeAsset, disposeRuntime, facing, initialise, layoutStage, renderMode, reportState, selectedProductId, stop, unavailableProduct]);
+  }, [describeAsset, disposeRuntime, facing, initialise, layoutStage, products, renderMode, reportState, selectedProductId, stop, unavailableProduct]);
 
   const updateFit = (key: keyof typeof fitDefaults, value: number) => {
     const next = { ...fit, [key]: value };
@@ -349,6 +381,19 @@ export function VirtualTryOnExperience() {
     observer.observe(viewer);
     return () => observer.disconnect();
   }, [layoutStage]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      stop();
+      setFailure('webgl');
+      reportState('error');
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    return () => canvas.removeEventListener('webglcontextlost', onContextLost);
+  }, [reportState, stop]);
 
   useEffect(() => {
     const onVisibilityChange = () => { if (document.hidden) stop(); };
@@ -397,14 +442,14 @@ export function VirtualTryOnExperience() {
           {t('developmentAsset', { file: activeAsset.filename, width: activeAsset.frameWidthMm ?? '—', scale: activeAsset.fittingScale.toFixed(2) })}
         </p>}
         {!unavailableProduct && <div className={styles.fitControls}>
-          <label>Size <input aria-label="Size" min=".7" max="1.15" onChange={(event) => updateFit('scale', Number(event.target.value))} step=".01" type="range" value={fit.scale} /></label>
-          <label>Height <input aria-label="Height" min="-12" max="12" onChange={(event) => updateFit('dyMm', Number(event.target.value))} step="1" type="range" value={fit.dyMm} /></label>
-          <label>Distance <input aria-label="Distance" min="-12" max="12" onChange={(event) => updateFit('dzMm', Number(event.target.value))} step="1" type="range" value={fit.dzMm} /></label>
-          <label>Tilt <input aria-label="Tilt" min="-15" max="15" onChange={(event) => updateFit('tiltDeg', Number(event.target.value))} step="1" type="range" value={fit.tiltDeg} /></label>
-          <button onClick={resetFit} type="button">Reset fit</button>
+          <label>{t('fit.size')} <input aria-label={t('fit.size')} min=".7" max="1.15" onChange={(event) => updateFit('scale', Number(event.target.value))} step=".01" type="range" value={fit.scale} /></label>
+          <label>{t('fit.height')} <input aria-label={t('fit.height')} min="-12" max="12" onChange={(event) => updateFit('dyMm', Number(event.target.value))} step="1" type="range" value={fit.dyMm} /></label>
+          <label>{t('fit.distance')} <input aria-label={t('fit.distance')} min="-12" max="12" onChange={(event) => updateFit('dzMm', Number(event.target.value))} step="1" type="range" value={fit.dzMm} /></label>
+          <label>{t('fit.tilt')} <input aria-label={t('fit.tilt')} min="-15" max="15" onChange={(event) => updateFit('tiltDeg', Number(event.target.value))} step="1" type="range" value={fit.tiltDeg} /></label>
+          <button onClick={resetFit} type="button">{t('fit.reset')}</button>
         </div>}
         {!unavailableProduct && <footer className={styles.controls}>
-          {active ? <><button onClick={capture} type="button">Capture</button><button onClick={() => void start(facing === 'user' ? 'environment' : 'user')} type="button">Switch camera</button><button onClick={stop} type="button">{t('stopCamera')}</button></> : <button onClick={() => void start()} type="button">{t('startCamera')}</button>}
+          {active ? <><button onClick={capture} type="button">{t('capture')}</button><button onClick={() => void start(facing === 'user' ? 'environment' : 'user')} type="button">{t('switchCamera')}</button><button onClick={stop} type="button">{t('stopCamera')}</button></> : <button onClick={() => void start()} type="button">{t('startCamera')}</button>}
         </footer>}
       </section>
     </main>

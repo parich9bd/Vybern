@@ -23,7 +23,7 @@ export function SearchResults({ query }: Readonly<{ query: string }>) {
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       setState('loading');
-      getDiscoverableCatalog(locale, '', 'newest', 1, query, controller.signal).then((result) => { if (active) { setProducts(result.data); setState('idle'); } }).catch((error: unknown) => { if (active && !(error instanceof DOMException && error.name === 'AbortError')) setState('error'); });
+      getDiscoverableCatalog(locale, {}, 'newest', 1, query, controller.signal).then((result) => { if (active) { setProducts(result.data); setState('idle'); } }).catch((error: unknown) => { if (active && !(error instanceof DOMException && error.name === 'AbortError')) setState('error'); });
     }, 0);
     return () => { active = false; window.clearTimeout(timer); controller.abort(); };
   }, [hasQuery, locale, query]);
