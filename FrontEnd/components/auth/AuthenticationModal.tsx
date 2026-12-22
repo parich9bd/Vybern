@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { AuthApiError, isE164PhoneNumber, normalisePhoneNumber, requestOtp, verifyOtp, type AuthUser } from '@/lib/auth-client';
 import { CloseIcon } from '@/components/layout/icons';
+import { useToast } from '@/components/toast/ToastProvider';
 import styles from './AuthenticationModal.module.css';
 
 type AuthenticationModalProps = Readonly<{
@@ -43,6 +44,8 @@ function getErrorKey(error: unknown): string {
 export function AuthenticationModal({ isOpen, onAuthenticated, onClose, returnFocusRef }: AuthenticationModalProps) {
   const t = useTranslations('Authentication');
   const cooldownT = useTranslations('Otp');
+  const toastT = useTranslations('Toast');
+  const toast = useToast();
   const locale = useLocale();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const phoneInputRef = useRef<HTMLInputElement>(null);
@@ -153,6 +156,7 @@ export function AuthenticationModal({ isOpen, onAuthenticated, onClose, returnFo
       applyCooldown(cooldown, normalisedPhone);
       setPhone(normalisedPhone);
       setStep('otp');
+      toast.success(toastT('otpSent'));
       window.setTimeout(() => otpInputRefs.current[0]?.focus(), 0);
     } catch (requestError) {
       if (requestError instanceof AuthApiError && requestError.status === 429) applyCooldown(requestError.retryAfterSeconds ?? 60, normalisedPhone);
@@ -175,6 +179,7 @@ export function AuthenticationModal({ isOpen, onAuthenticated, onClose, returnFo
     try {
       const user = await verifyOtp(phone, code);
       persistFlow('phone', '', null);
+      toast.success(toastT('signedIn'));
       onAuthenticated(user);
       reset();
       close();
@@ -214,6 +219,7 @@ export function AuthenticationModal({ isOpen, onAuthenticated, onClose, returnFo
       const cooldown = await requestOtp(phone);
       applyCooldown(cooldown);
       setOtp(Array(6).fill(''));
+      toast.success(toastT('otpSent'));
       otpInputRefs.current[0]?.focus();
     } catch (requestError) {
       if (requestError instanceof AuthApiError && requestError.status === 429) applyCooldown(requestError.retryAfterSeconds ?? 60, phone);

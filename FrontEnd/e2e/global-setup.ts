@@ -9,6 +9,9 @@ if (!databaseUrl || new URL(databaseUrl).pathname.replace(/^\//, '') !== 'vybern
 export default async function globalSetup() {
   execFileSync('npx', ['prisma', 'migrate', 'deploy'], { cwd: '../BackEnd', env: { ...process.env, DATABASE_URL: databaseUrl }, stdio: 'inherit' });
   execFileSync('npx', ['tsx', 'prisma/seed.ts'], { cwd: '../BackEnd', env: { ...process.env, DATABASE_URL: databaseUrl }, stdio: 'inherit' });
+  // Checkout E2E uses the approved development tariffs. The script only creates
+  // missing province rates and deliberately preserves anything already configured.
+  execFileSync('npx', ['tsx', 'src/scripts/seed-development-shipping.ts'], { cwd: '../BackEnd', env: { ...process.env, DATABASE_URL: databaseUrl }, stdio: 'inherit' });
   const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
   try {
     const current = await prisma.$queryRaw<Array<{ current_database: string }>>`SELECT current_database()`;

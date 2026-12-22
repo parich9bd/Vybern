@@ -76,10 +76,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 4px;
-}
+:focus-visible { outline:2px solid var(--accent); outline-offset:3px; box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent); }
 
 ::selection { background: var(--accent); color: var(--background); }
 

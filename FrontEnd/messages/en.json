@@ -224,7 +224,7 @@
     "closeMenu": "Close navigation menu",
     "mainNavigation": "Main navigation",
     "announcements": "Store announcements",
-    "announcement1": "COMPLIMENTARY SHIPPING ON ORDERS OVER €100",
+    "announcement1": "DELIVERY AVAILABLE ACROSS IRAN",
     "announcement2": "DISCOVER YOUR PERFECT FRAME — VYBERN EYEWEAR",
     "announcement3": "NEED HELP? OUR SUPPORT TEAM IS HERE FOR YOU"
   },
@@ -238,7 +238,7 @@
     "countryLabel": "Storefront region",
     "globalStorefront": "International storefront",
     "languageLabel": "Preferred language",
-    "currencyNotice": "Catalogue prices are currently shown in EUR. Regional shipping and payment availability are not configured here.",
+    "currencyNotice": "Prices are shown in toman. Checkout is securely processed in IRR.",
     "continue": "CONTINUE SHOPPING",
     "dismiss": "Continue without saving a preference",
     "close": "Close region preferences",
@@ -657,6 +657,7 @@
     "technology": { "eyebrow": "DESIGN MEETS TECHNOLOGY", "title": "MADE TO BE EXPLORED.", "body": "VYBERN is building thoughtful digital ways to discover a frame. Virtual Try-On remains an evolving experience, designed to help you explore rather than promise a certified physical fit.", "imageAlt": "Conceptual eyewear transitioning from wireframe to finished frame" },
     "closing": { "eyebrow": "DISCOVER YOUR PERSPECTIVE", "title": "FIND THE FRAME THAT FEELS LIKE YOURS.", "body": "Explore the collection and make space for a different point of view.", "actionsLabel": "Explore VYBERN collections", "explore": "Explore the collection", "optical": "Discover optical frames", "sunglasses": "Discover sunglasses", "imageAlt": "Luxury eyewear on a stone pedestal" }
   },
+  "Toast": { "close": "Close notification", "otpSent": "Your verification code has been sent.", "signedIn": "You are signed in.", "signedOut": "You are signed out.", "profileSaved": "Your profile has been saved.", "addressSaved": "Your address has been saved.", "addressDeleted": "Your address has been removed." },
   "Search": {
     "eyebrow": "VYBERN SEARCH", "close": "Close search", "inputLabel": "Search the VYBERN catalogue", "placeholder": "Find your frame", "submit": "Search", "loading": "Searching the collection…", "error": "Search is unavailable right now. Please try again.", "empty": "No considered matches yet.", "resultsLabel": "Search suggestions", "suggestions": "Suggested frames", "viewAll": "View all results", "recent": "Recent searches", "recentEmpty": "Your recent searches will appear here.", "clear": "Clear", "discover": "Explore by material or silhouette", "suggestionTerms": { "valentino": "Valentino", "titanium": "Titanium", "tortoiseshell": "Tortoiseshell", "optical": "Optical glasses" }, "pageEyebrow": "SEARCH RESULTS", "pageTitle": "YOUR SEARCH, CONSIDERED.", "resultCount": "{count, plural, =0 {No results} one {# result} other {# results}} for “{query}”", "queryMissing": "Enter a search term to explore the collection.", "viewProduct": "View {name}", "productImage": "Product image"
   },
@@ -756,5 +757,6 @@
     "closing": {"eyebrow":"THE FINISHING TOUCH","title":"COMPLETE YOUR CARE RITUAL.","action":"EXPLORE ACCESSORIES"}
   },
   "Footer": {"statement":"Designed to be different. A new perspective on eyewear.","region":"Storefront region","explore":"Explore VYBERN","services":"Client services","about":"About VYBERN","legal":"Legal & privacy","follow":"Follow the world of VYBERN","payments":"Payment methods","paymentPreview":"Development preview only — not an acceptance statement.","rights":"All rights reserved.","privacy":"Privacy","terms":"Terms","cookieSettings":"Cookie settings","optical":"Optical eyewear","sunglasses":"Sunglasses","collections":"Our collections","accessories":"Accessories","virtualTryOn":"Virtual try-on","story":"Our story","eyewearCare":"Eyewear care","boutique":"Find our boutique","account":"My account","eyeExam":"Eye examination","lensUpgrade":"Lens upgrade"},
-  "Wishlist": {"eyebrow":"SAVED FOR LATER","title":"YOUR WISHLIST.","description":"A considered selection of frames and details you want to revisit.","viewProduct":"View {name}","available":"Available","soldOut":"Sold out","remove":"Remove {name} from wishlist","removeAction":"Remove","removedFromWishlistToast":"{name} removed from your wishlist.","addToBag":"Add to Bag","emptyTitle":"Your wishlist is empty","emptyBody":"Save a frame or accessory to keep it close for later.","continueShopping":"Continue shopping"}
+  "Wishlist": {"eyebrow":"SAVED FOR LATER","title":"YOUR WISHLIST.","description":"A considered selection of frames and details you want to revisit.","viewProduct":"View {name}","available":"Available","soldOut":"Sold out","remove":"Remove {name} from wishlist","removeAction":"Remove","removedFromWishlistToast":"{name} removed from your wishlist.","addToBag":"Add to Bag","emptyTitle":"Your wishlist is empty","emptyBody":"Save a frame or accessory to keep it close for later.","continueShopping":"Continue shopping"},
+  "ProductCard": {"untitledProduct":"VYBERN frame","imageUnavailable":"Image unavailable","viewProduct":"View {name}","addToWishlist":"Add {name} to wishlist","removeFromWishlist":"Remove {name} from wishlist","addedToWishlistToast":"{name} added to your wishlist.","removedFromWishlistToast":"{name} removed from your wishlist.","wishlistError":"We could not update your wishlist.","colourOptions":"Available colours","selectColour":"Select {colour}","available":"Available","soldOut":"Sold out","addToBag":"Add to bag","addingToBag":"Adding to bag…","addedToBag":"Added to bag","addedToBagToast":"{name} added to your bag.","addToBagError":"We could not add this item to your bag.","virtualTryOn":"Virtual Try-On: {name}","tryOn":"Try on","remove":"Remove","colours":{"champagneGold":"Champagne Gold","midnightBlack":"Midnight Black","tortoiseshell":"Tortoiseshell","roseGold":"Rose Gold","silverTitanium":"Silver Titanium","espressoBrown":"Espresso Brown","ivory":"Ivory"}}
 }

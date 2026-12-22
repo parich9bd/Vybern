@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import gsap from 'gsap';
 import { addCommerceCartItem } from '@/lib/cart-client';
 import { productImageUrl, type CatalogProduct } from '@/lib/catalog-client';
+import { formatCustomerMoney } from '@/lib/money';
 import { useWishlist } from '@/lib/wishlist';
 import { BagIcon, CheckIcon, GlassesIcon, HeartIcon, HeartOffIcon } from '@/components/layout/icons';
 import { useToast } from '@/components/toast/ToastProvider';
@@ -36,10 +37,6 @@ const colourDetails: Record<string, { swatch: string; key: string }> = {
 
 function detailForColour(value: string | null) {
   return value ? colourDetails[value.trim().toLocaleLowerCase()] : undefined;
-}
-
-function formatPrice(amountMinor: number, currency: string, locale: string) {
-  return new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0 }).format(amountMinor / 100);
 }
 
 export function ProductCard({ product, mode = 'catalogue', reviewPreview }: ProductCardProps) {
@@ -116,7 +113,7 @@ export function ProductCard({ product, mode = 'catalogue', reviewPreview }: Prod
         </> : <span className={styles.imageUnavailable}>{t('imageUnavailable')}</span>}
       </Link>
       {discounted && <span className={styles.discount}>−{Math.round((1 - price.amountMinor / originalPrice) * 100)}%</span>}
-      {mode === 'wishlist' ? <button aria-label={t('removeFromWishlist', { name: productName })} className={styles.removeWishlist} onClick={() => void toggleWishlist()} type="button"><HeartOffIcon /><span>{t('remove')}</span></button> : <button aria-label={wished ? t('removeFromWishlist', { name: productName }) : t('addToWishlist', { name: productName })} aria-pressed={wished} className={styles.wishlist} onClick={() => void toggleWishlist()} type="button"><HeartIcon fill={wished ? 'currentColor' : 'none'} /></button>}
+      {mode === 'wishlist' ? <button aria-label={t('removeFromWishlist', { name: productName })} className={styles.removeWishlist} onClick={() => void toggleWishlist()} type="button"><HeartOffIcon /><span>{t('remove')}</span></button> : <button aria-label={wished ? t('removeFromWishlist', { name: productName }) : t('addToWishlist', { name: productName })} aria-pressed={wished} className={styles.wishlist} data-shop-wishlist onClick={() => void toggleWishlist()} type="button"><HeartIcon fill={wished ? 'currentColor' : 'none'} /></button>}
     </div>
     <div className={styles.meta}>
       <p className={styles.category}>{product.category.name ?? product.category.slug}</p>
@@ -136,7 +133,7 @@ export function ProductCard({ product, mode = 'catalogue', reviewPreview }: Prod
         const label = localisedColour(item.colour, item.name);
         return <button aria-label={t('selectColour', { colour: label })} aria-pressed={item.id === variant?.id} className={styles.swatch} key={item.id} onClick={() => setSelectedVariantId(item.id)} style={detail ? { '--swatch-colour': detail.swatch } as CSSProperties : undefined} title={label} type="button"><span className={detail ? styles.swatchFill : styles.swatchUnknown} /></button>;
       })}</div><span className={styles.colourName}>{localisedColour(variant?.colour ?? null, variant?.name ?? '')}</span></>}
-      <div className={styles.priceRow}><span><strong>{formatPrice(price.amountMinor, price.currency, locale)}</strong>{discounted && <del>{formatPrice(originalPrice, price.currency, locale)}</del>}</span><span className={available ? styles.available : styles.soldOut}>{available ? t('available') : t('soldOut')}</span></div>
+      <div className={styles.priceRow}><span><strong>{formatCustomerMoney(price.amountMinor, price.currency, locale)}</strong>{discounted && <del>{formatCustomerMoney(originalPrice, price.currency, locale)}</del>}</span><span className={available ? styles.available : styles.soldOut}>{available ? t('available') : t('soldOut')}</span></div>
       {tryOnEligible && <Link aria-label={t('virtualTryOn', { name: productName })} className={styles.tryOn} href={`/${locale}/virtual-try-on?product=${encodeURIComponent(product.id)}`}><GlassesIcon /><span>{t('tryOn')}</span></Link>}
       <button className={styles.addToBag} disabled={!available || !primaryImage || adding} onClick={() => void addToBag()} type="button"><span>{adding ? t('addingToBag') : added ? t('addedToBag') : available ? t('addToBag') : t('soldOut')}</span>{added ? <CheckIcon /> : <BagIcon />}</button>
     </div>

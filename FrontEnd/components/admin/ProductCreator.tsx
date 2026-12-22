@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   assignProductImage,
   createAdminProduct,
@@ -15,6 +15,7 @@ import { Link } from '@/i18n/navigation';
 import styles from './ProductCreator.module.css';
 
 type Translation = ProductInput['translations'][number];
+type PendingImage = { file: File; preview: string };
 
 const initialTranslations: Translation[] = [
   { locale: 'en', name: '', description: '' },
@@ -26,7 +27,8 @@ export function ProductCreator() {
   const [categories, setCategories] = useState<AdminCategory[]>([]);
   const [input, setInput] = useState<ProductInput>({ slug: '', sku: '', categoryId: '', basePriceMinor: 0, currency: 'IRR', translations: initialTranslations });
   const [variant, setVariant] = useState({ sku: '', name: '', stockOnHand: 0 });
-  const [images, setImages] = useState<File[]>([]);
+  const [images, setImages] = useState<PendingImage[]>([]);
+  const previewUrls = useRef<string[]>([]);
   const [productId, setProductId] = useState<string | null>(null);
   const [variantCreated, setVariantCreated] = useState(false);
   const [attachedImageKeys, setAttachedImageKeys] = useState<Set<string>>(new Set());
@@ -40,12 +42,19 @@ export function ProductCreator() {
     void getAdminCategories().then(setCategories).catch(() => setError('Categories could not be loaded.'));
   }, []);
 
+  useEffect(() => () => {
+    previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
+
   const setTranslation = (locale: Translation['locale'], key: 'name' | 'description', value: string) => {
     setInput((current) => ({ ...current, translations: current.translations.map((translation) => translation.locale === locale ? { ...translation, [key]: value } : translation) }));
   };
 
   const selectImages = (files: FileList | null) => {
-    setImages(files ? Array.from(files) : []);
+    previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
+    const selected = files ? Array.from(files).map((file) => ({ file, preview: URL.createObjectURL(file) })) : [];
+    previewUrls.current = selected.map((image) => image.preview);
+    setImages(selected);
     setNotice(null);
     setError(null);
   };
@@ -69,10 +78,10 @@ export function ProductCreator() {
         setVariantCreated(true);
       }
       const completedImageKeys = new Set(attachedImageKeys);
-      for (const image of images) {
-        const key = imageKey(image);
+      for (const { file } of images) {
+        const key = imageKey(file);
         if (completedImageKeys.has(key)) continue;
-        const media = await uploadAdminMedia(image);
+        const media = await uploadAdminMedia(file);
         await assignProductImage(savedProductId, media.id);
         completedImageKeys.add(key);
         setAttachedImageKeys(new Set(completedImageKeys));
@@ -129,7 +138,7 @@ export function ProductCreator() {
       <fieldset disabled={complete || saving}>
         <legend>Images</legend>
         <input accept="image/jpeg,image/png,image/webp" aria-label="Product images" multiple onChange={(event) => selectImages(event.target.files)} type="file" />
-        <div className={styles.previews}>{images.map((image) => <img alt="Selected product preview" key={`${image.name}-${image.lastModified}`} src={URL.createObjectURL(image)} />)}</div>
+        <div className={styles.previews}>{images.map(({ file, preview }) => <img alt="Selected product preview" key={`${file.name}-${file.lastModified}`} src={preview} />)}</div>
       </fieldset>
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}

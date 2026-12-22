@@ -9,6 +9,10 @@ const changeEvent = 'vybern:wishlist-change';
 const EMPTY_IDS: readonly string[] = Object.freeze([]);
 
 type WishlistStore = Readonly<{ getSnapshot: () => readonly string[]; subscribe: (onStoreChange: () => void) => () => void; write: (ids: readonly string[]) => void }>;
+type AuthenticatedWishlistSnapshot = Readonly<{ items: readonly string[]; products: readonly CatalogProduct[] }>;
+type AuthenticatedWishlistStore = Readonly<{ getSnapshot: () => AuthenticatedWishlistSnapshot; subscribe: (onStoreChange: () => void) => () => void; write: (snapshot: AuthenticatedWishlistSnapshot) => void }>;
+const EMPTY_AUTHENTICATED_SNAPSHOT: AuthenticatedWishlistSnapshot = Object.freeze({ items: EMPTY_IDS, products: Object.freeze([]) });
+const authenticatedStores = new Map<string, AuthenticatedWishlistStore>();
 
 function parseIds(raw: string | null): readonly string[] {
   try {
@@ -48,10 +52,27 @@ export function createWishlistStore(namespace = 'catalog'): WishlistStore {
 
 function useStore(namespace: string) { return useMemo(() => createWishlistStore(namespace), [namespace]); }
 
+function authenticatedWishlistStore(namespace: string): AuthenticatedWishlistStore {
+  const existing = authenticatedStores.get(namespace);
+  if (existing) return existing;
+  let snapshot = EMPTY_AUTHENTICATED_SNAPSHOT;
+  const subscribers = new Set<() => void>();
+  const store: AuthenticatedWishlistStore = {
+    getSnapshot: () => snapshot,
+    subscribe(onStoreChange) { subscribers.add(onStoreChange); return () => subscribers.delete(onStoreChange); },
+    write(next) {
+      snapshot = Object.freeze({ items: Object.freeze([...new Set(next.items)]), products: Object.freeze([...next.products]) });
+      subscribers.forEach((subscriber) => subscriber());
+    },
+  };
+  authenticatedStores.set(namespace, store);
+  return store;
+}
+
 function useAuthenticatedWishlist(namespace: string) {
   const [authenticated, setAuthenticated] = useState(() => namespace === 'catalog' && Boolean(getCsrfToken()));
-  const [items, setItems] = useState<readonly string[]>(EMPTY_IDS);
-  const [products, setProducts] = useState<readonly CatalogProduct[]>([]);
+  const store = useMemo(() => authenticatedWishlistStore(namespace), [namespace]);
+  const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, () => EMPTY_AUTHENTICATED_SNAPSHOT);
   useEffect(() => {
     const refresh = () => setAuthenticated(namespace === 'catalog' && Boolean(getCsrfToken()));
     window.addEventListener('vybern:auth-change', refresh);
@@ -66,18 +87,18 @@ function useAuthenticatedWishlist(namespace: string) {
       await Promise.all(guest.map((productId) => authenticatedRequest(`/wishlist/items/${encodeURIComponent(productId)}`, { method: 'PUT', headers: { 'x-csrf-token': getCsrfToken() ?? '' } })));
       if (guest.length) createWishlistStore(namespace).write([]);
       const response = await authenticatedRequest<{ data: string[]; products: CatalogProduct[] }>(`/wishlist?locale=${encodeURIComponent(document.documentElement.lang || 'en')}`);
-      if (active) { setItems(Object.freeze([...new Set(response.data)])); setProducts(response.products); }
+      if (active) store.write({ items: response.data, products: response.products });
     };
-    void mergeAndLoad().catch(() => { if (active) { setItems(EMPTY_IDS); setProducts([]); } });
+    void mergeAndLoad().catch(() => { if (active) store.write(EMPTY_AUTHENTICATED_SNAPSHOT); });
     return () => { active = false; };
-  }, [authenticated, namespace]);
-  return { authenticated, items, products, setItems };
+  }, [authenticated, namespace, store]);
+  return { authenticated, ...snapshot, store };
 }
 
 export function useWishlist(productId: string, namespace = 'catalog') {
-  const store = useStore(namespace);
-  const guestSelected = useSyncExternalStore(store.subscribe, () => store.getSnapshot().includes(productId), () => false);
-  const { authenticated, items, setItems } = useAuthenticatedWishlist(namespace);
+  const guestStore = useStore(namespace);
+  const guestSelected = useSyncExternalStore(guestStore.subscribe, () => guestStore.getSnapshot().includes(productId), () => false);
+  const { authenticated, items, store: authenticatedStore } = useAuthenticatedWishlist(namespace);
   const selected = authenticated ? items.includes(productId) : guestSelected;
   return {
     selected,
@@ -85,12 +106,19 @@ export function useWishlist(productId: string, namespace = 'catalog') {
       if (authenticated) {
         const csrf = getCsrfToken();
         if (!csrf) return;
-        await authenticatedRequest(`/wishlist/items/${encodeURIComponent(productId)}`, { method: selected ? 'DELETE' : 'PUT', headers: { 'x-csrf-token': csrf } });
-        setItems((current) => selected ? current.filter((id) => id !== productId) : Object.freeze([...current, productId]));
+        const previous = authenticatedStore.getSnapshot();
+        const wasSelected = previous.items.includes(productId);
+        authenticatedStore.write({ items: wasSelected ? previous.items.filter((id) => id !== productId) : [...previous.items, productId], products: wasSelected ? previous.products.filter((product) => product.id !== productId) : previous.products });
+        try {
+          await authenticatedRequest(`/wishlist/items/${encodeURIComponent(productId)}`, { method: wasSelected ? 'DELETE' : 'PUT', headers: { 'x-csrf-token': csrf } });
+        } catch (error) {
+          authenticatedStore.write(previous);
+          throw error;
+        }
         return;
       }
-      const current = store.getSnapshot();
-      store.write(guestSelected ? current.filter((id) => id !== productId) : [...current, productId]);
+      const current = guestStore.getSnapshot();
+      guestStore.write(guestSelected ? current.filter((id) => id !== productId) : [...current, productId]);
     },
   };
 }

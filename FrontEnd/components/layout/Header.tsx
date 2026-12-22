@@ -15,6 +15,7 @@ import { useRegionPreferences } from '@/components/region/RegionPreferenceProvid
 import { demoCartItemCount, useDemoCart } from '@/lib/demo-cart';
 import { mergeGuestCart, useCommerceCart } from '@/lib/cart-client';
 import { useWishlistItems } from '@/lib/wishlist';
+import { useToast } from '@/components/toast/ToastProvider';
 import { BagIcon, CheckIcon, ChevronIcon, CloseIcon, GlassesIcon, HeartIcon, LanguagesIcon, LocationIcon, LogoutIcon, MenuIcon, OrdersIcon, SearchIcon, SettingsIcon, ShieldIcon, UserIcon } from './icons';
 import styles from './Header.module.css';
 
@@ -28,6 +29,8 @@ export default function Header() {
   const t = useTranslations('Header');
   const accountT = useTranslations('Account');
   const adminT = useTranslations('Admin');
+  const toastT = useTranslations('Toast');
+  const toast = useToast();
   const locale = useLocale() as Locale;
   const pathname = usePathname();
   const router = useRouter();
@@ -126,6 +129,7 @@ export default function Header() {
       await logout();
       setAuthUser(null);
       setIsAccountOpen(false);
+      toast.success(toastT('signedOut'));
     } catch (error) {
       if (error instanceof AuthApiError && (error.status === 401 || error.status === 403)) {
         setAuthUser(null);

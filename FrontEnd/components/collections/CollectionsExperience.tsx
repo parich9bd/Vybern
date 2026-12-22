@@ -4,7 +4,8 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { getStorefrontCollections, productImageUrl, type StorefrontCollection } from '@/lib/catalog-client';
+import { getCatalog, getStorefrontCollections, productImageUrl, type CatalogProduct, type StorefrontCollection } from '@/lib/catalog-client';
+import { ProductCard } from '@/components/product/ProductCard';
 import styles from './CollectionsExperience.module.css';
 
 type Perspective = Readonly<{ key: 'timeless' | 'acetate' | 'metals' | 'bold'; image: string; editorial: string; query: string }>;
@@ -25,10 +26,21 @@ export function CollectionsExperience() {
   const locale = useLocale();
   const [activeIndex, setActiveIndex] = useState(0);
   const [persisted, setPersisted] = useState<StorefrontCollection[]>([]);
+  const [collectionProducts, setCollectionProducts] = useState<Readonly<{ key: string; items: CatalogProduct[] }>>({ key: '', items: [] });
   useEffect(() => { const controller = new AbortController(); void getStorefrontCollections(locale, controller.signal).then((response) => { setPersisted(response.data); setActiveIndex(0); }).catch(() => { /* The established editorial experience remains available if the API is offline. */ }); return () => controller.abort(); }, [locale]);
   const collectionMode = persisted.length > 0;
   const activeCollection = persisted[activeIndex];
+  const activeCollectionSlug = activeCollection?.slug;
   const active = perspectives[activeIndex % perspectives.length] as Perspective;
+  const catalogueKey = activeCollectionSlug ?? active.query;
+  useEffect(() => {
+    const controller = new AbortController();
+    const request = activeCollectionSlug
+      ? getCatalog(locale, { collection: [activeCollectionSlug] }, 'recommended', 1, undefined, controller.signal)
+      : getCatalog(locale, {}, 'recommended', 1, active.query, controller.signal);
+    void request.then((response) => setCollectionProducts({ key: catalogueKey, items: response.data })).catch(() => setCollectionProducts({ key: catalogueKey, items: [] }));
+    return () => controller.abort();
+  }, [active.query, activeCollectionSlug, catalogueKey, locale]);
   return <main className={styles.page} dir="ltr">
     <section className={styles.hero}>
       <Image alt={t('hero.imageAlt')} fill priority sizes="100vw" src="/images/collections/hero-collections.webp" />
@@ -49,16 +61,11 @@ export function CollectionsExperience() {
       </div>
     </section>
 
-    {collectionMode && <section aria-label="Collection products" className={styles.styles}><div className={styles.styleGrid}>{activeCollection?.products.map((product) => <Link className={styles.styleCard} href={`/shop?q=${product.slug}`} key={product.slug}>{product.imageUrl && <img alt={product.name ?? product.slug} src={productImageUrl(product.imageUrl)} />}<span><small>{activeCollection.name}</small><strong>{product.name ?? product.slug}</strong><b aria-hidden="true">↗</b></span></Link>)}</div></section>}
+    {collectionProducts.key === catalogueKey && collectionProducts.items.length > 0 && <section aria-label="Collection products" className={styles.styles}><div className={styles.styleGrid}>{collectionProducts.items.map((product) => <ProductCard key={product.id} product={product} />)}</div></section>}
 
     <section aria-labelledby="signature-heading" className={styles.signatures}>
       <header><p>{t('signatures.eyebrow')}</p><h2 id="signature-heading">{t('signatures.title')}</h2></header>
       <div className={styles.signatureGrid}>{signatures.map((product, index) => <Link className={`${styles.signature} ${styles[product.tone]}`} href={`/shop?q=${product.query}`} key={product.name}><span className={styles.signatureImage}><Image alt={t('signatureImageAlt', { name: product.name })} fill sizes="(max-width: 680px) 80vw, 33vw" src={product.image} /></span><span className={styles.signatureMeta}><small>0{index + 1}</small><strong>{product.name}</strong><em>{t(`signatures.${product.name.toLowerCase()}`)}</em><b aria-hidden="true">↗</b></span></Link>)}</div>
-    </section>
-
-    <section aria-labelledby="style-heading" className={styles.styles}>
-      <header><p>{t('styles.eyebrow')}</p><h2 id="style-heading">{t('styles.title')}</h2></header>
-      <div className={styles.styleGrid}>{perspectives.slice(0, 3).map((item) => <Link className={styles.styleCard} href={`/shop?q=${item.query}`} key={item.key}><Image alt={t(`perspectives.${item.key}.imageAlt`)} fill sizes="(max-width: 680px) 100vw, 33vw" src={item.editorial} /><span><small>{t('styles.label')}</small><strong>{t(`perspectives.${item.key}.title`)}</strong><b aria-hidden="true">↗</b></span></Link>)}</div>
     </section>
 
     <section className={styles.closing}><Image alt={t('closing.imageAlt')} fill sizes="100vw" src="/images/collections/closing-campaign.webp" /><div /><article><p>{t('closing.eyebrow')}</p><h2>{t('closing.title')}</h2><Link href="/shop">{t('closing.action')} <b aria-hidden="true">↗</b></Link></article></section>

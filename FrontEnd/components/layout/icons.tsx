@@ -22,6 +22,10 @@ export function HeartIcon(props: IconProps) {
   return <Icon {...props}><path d="M20.8 4.8a5.5 5.5 0 0 0-7.8 0L12 5.9l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.4a5.5 5.5 0 0 0 0-7.8Z" /></Icon>;
 }
 
+export function HeartOffIcon(props: IconProps) {
+  return <Icon {...props}><path d="M20.8 4.8a5.5 5.5 0 0 0-7.8 0L12 5.9l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.4a5.5 5.5 0 0 0 0-7.8Z" /><path d="m4 4 16 16" /></Icon>;
+}
+
 export function MenuIcon(props: IconProps) {
   return <Icon {...props}><path d="M4 7h16M4 12h16M4 17h16" /></Icon>;
 }
@@ -58,3 +62,8 @@ export function ChevronIcon(props: IconProps) {
 export function CheckIcon(props: IconProps) {
   return <Icon {...props}><path d="m5 12 4.25 4L19 7" /></Icon>;
 }
+
+export function TruckIcon(props: IconProps) { return <Icon {...props}><path d="M3 6h11v11H3zM14 9h3l3 3v5h-6z" /><circle cx="7" cy="18" r="1.5" /><circle cx="17" cy="18" r="1.5" /></Icon>; }
+export function ShieldCheckIcon(props: IconProps) { return <Icon {...props}><path d="M12 3 19 6v5c0 4.6-2.8 8-7 10-4.2-2-7-5.4-7-10V6z" /><path d="m9 12 2 2 4-4" /></Icon>; }
+export function PackageCheckIcon(props: IconProps) { return <Icon {...props}><path d="m4 8 8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9" /><path d="m8.5 15 1.5 1.5 3-3" /></Icon>; }
+export function HeadsetIcon(props: IconProps) { return <Icon {...props}><path d="M4 13a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-2v-5h4M4 14h4v5H6a2 2 0 0 1-2-2z" /><path d="M16 19c0 1.1-.9 2-2 2h-2" /></Icon>; }

@@ -110,8 +110,10 @@ test('authenticated checkout reaches the localised mock-payment result', async (
   await page.getByRole('button', { name: /add to bag/i }).first().click();
   expect((await added).status()).toBe(200);
   await page.getByRole('button', { name: /shopping bag/i }).click();
+  await page.getByRole('link', { name: /proceed to checkout/i }).click();
+  await expect(page).toHaveURL(/\/en\/checkout$/);
   const initiated = page.waitForResponse((response) => response.url().endsWith('/payments') && response.request().method() === 'POST');
-  await page.getByRole('button', { name: /continue to secure payment/i }).click();
+  await page.getByRole('button', { name: /place order and continue/i }).click();
   const initiation = await initiated;
   expect(initiation.status()).toBe(201);
   const payload = await initiation.json() as { data: { id: string; provider: string } };

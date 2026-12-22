@@ -76,7 +76,7 @@ function normalisedSql(value: Prisma.Sql) {
   return Prisma.sql`lower(replace(replace(replace(replace(regexp_replace(normalize(${value} COLLATE "und-x-icu", NFD), '[\\u0300-\\u036f]', '', 'g'), 'ي', 'ی'), 'ى', 'ی'), 'ك', 'ک'), '‌', ' '))`;
 }
 
-function catalogueWhere(query: ProductListQuery): Prisma.Sql {
+function catalogueWhere(query: ProductListQuery, fuzzySearchAvailable: boolean): Prisma.Sql {
   const clauses: Prisma.Sql[] = [
     Prisma.sql`p.status = 'ACTIVE'`,
     Prisma.sql`EXISTS (SELECT 1 FROM "Category" c WHERE c.id = p."categoryId" AND c."isActive")`,
@@ -102,9 +102,12 @@ function catalogueWhere(query: ProductListQuery): Prisma.Sql {
     const term = normaliseSearch(query.q);
     const escaped = `%${term.replace(/[\\%_]/g, '\\$&')}%`;
     const exactSku = Prisma.sql`(${normalisedSql(Prisma.sql`p.sku`)} = ${term} OR EXISTS (SELECT 1 FROM "ProductVariant" variant WHERE variant."productId" = p.id AND variant."isActive" AND ${normalisedSql(Prisma.sql`variant.sku`)} = ${term}))`;
+    const fuzzyNameMatch = fuzzySearchAvailable
+      ? Prisma.sql` OR similarity(${normalisedSql(Prisma.sql`translation.name`)}, ${term}) >= 0.3`
+      : Prisma.empty;
     const search = Prisma.sql`(
       ${normalisedSql(Prisma.sql`p.sku`)} LIKE ${escaped} ESCAPE '\\' OR p.sku ILIKE ${escaped} ESCAPE '\\'
-      OR EXISTS (SELECT 1 FROM "ProductTranslation" translation WHERE translation."productId" = p.id AND translation.locale = ${query.locale} AND (${normalisedSql(Prisma.sql`translation.name`)} LIKE ${escaped} ESCAPE '\\' OR translation.name COLLATE "und-x-icu" ILIKE ${escaped} ESCAPE '\\' OR ${normalisedSql(Prisma.sql`COALESCE(translation.description, '')`)} LIKE ${escaped} ESCAPE '\\' OR similarity(${normalisedSql(Prisma.sql`translation.name`)}, ${term}) >= 0.3))
+      OR EXISTS (SELECT 1 FROM "ProductTranslation" translation WHERE translation."productId" = p.id AND translation.locale = ${query.locale} AND (${normalisedSql(Prisma.sql`translation.name`)} LIKE ${escaped} ESCAPE '\\' OR translation.name COLLATE "und-x-icu" ILIKE ${escaped} ESCAPE '\\' OR ${normalisedSql(Prisma.sql`COALESCE(translation.description, '')`)} LIKE ${escaped} ESCAPE '\\'${fuzzyNameMatch}))
       OR EXISTS (SELECT 1 FROM "ProductVariant" variant WHERE variant."productId" = p.id AND variant."isActive" AND (${normalisedSql(Prisma.sql`variant.sku`)} LIKE ${escaped} ESCAPE '\\' OR variant.sku ILIKE ${escaped} ESCAPE '\\' OR ${normalisedSql(Prisma.sql`variant.name`)} LIKE ${escaped} ESCAPE '\\' OR ${normalisedSql(Prisma.sql`COALESCE(variant.colour, '')`)} LIKE ${escaped} ESCAPE '\\'))
     )`;
     const exactSkuExists = Prisma.sql`EXISTS (SELECT 1 FROM "Product" p WHERE ${Prisma.join(clauses, ' AND ')} AND ${exactSku})`;
@@ -130,7 +133,10 @@ export class ProductService {
   constructor(private readonly prisma: PrismaClient) {}
 
   async list(query: ProductListQuery) {
-    const whereSql = catalogueWhere(query);
+    const fuzzySearchAvailable = query.q
+      ? Boolean((await this.prisma.$queryRaw<Array<{ available: boolean }>>(Prisma.sql`SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_trgm') AS available`))[0]?.available)
+      : false;
+    const whereSql = catalogueWhere(query, fuzzySearchAvailable);
     const orderSql = catalogueOrder(query);
     const offset = (query.page - 1) * query.limit;
     const [countRows, rows] = await this.prisma.$transaction([

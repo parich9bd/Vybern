@@ -5,10 +5,12 @@ import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { apiUrl, AuthApiError } from '@/lib/auth-client';
+import { formatCustomerMoney } from '@/lib/money';
 import { DashboardIcon, LocationIcon, OrdersIcon, SettingsIcon, UserIcon } from '@/components/layout/icons';
 import { deleteAddress, getAddresses, getOrder, getOrders, getPayments, getProfile, removeAvatar, saveAddress, updateProfile, uploadAvatar, type AddressInput, type CustomerAddress, type CustomerOrder, type CustomerPayment, type CustomerProfile } from '@/lib/account-client';
 import styles from './AccountArea.module.css';
 import { SupportTickets } from './SupportTickets';
+import { useToast } from '@/components/toast/ToastProvider';
 
 export type AccountSection = 'overview' | 'profile' | 'orders' | 'addresses' | 'support' | 'settings' | 'order-detail';
 type Props = Readonly<{ section: AccountSection; orderId?: string }>;
@@ -16,7 +18,7 @@ type Props = Readonly<{ section: AccountSection; orderId?: string }>;
 const emptyAddress: AddressInput = { firstName: '', lastName: '', phone: '', addressLine1: '', addressLine2: '', city: '', province: 'Tehran', postalCode: '', isDefault: false };
 
 function initials(profile: CustomerProfile) { return `${profile.firstName?.[0] ?? ''}${profile.lastName?.[0] ?? ''}`.toUpperCase() || 'V'; }
-function formatMoney(amount: number, currency: string, locale: string) { return new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0 }).format(amount); }
+function formatMoney(amount: number, currency: string, locale: string) { return formatCustomerMoney(amount, currency, locale); }
 function formatDate(value: string, locale: string) { return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(value)); }
 function apiMessage(error: unknown, fallback: string) { return error instanceof AuthApiError && error.status === 401 ? 'loadError' : fallback; }
 
@@ -65,8 +67,9 @@ function Overview({ profile }: { profile: CustomerProfile }) {
 function Profile({ profile, onSaved }: { profile: CustomerProfile; onSaved: (profile: CustomerProfile) => void }) {
   const t = useTranslations('Account');
   const avatarT = useTranslations('Avatar');
+  const toastT = useTranslations('Toast'); const toast = useToast();
   const [firstName, setFirstName] = useState(profile.firstName ?? ''); const [lastName, setLastName] = useState(profile.lastName ?? ''); const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
-  const submit = async (event: React.FormEvent) => { event.preventDefault(); if (!firstName.trim() && !lastName.trim()) { setState('error'); return; } setState('saving'); try { onSaved(await updateProfile({ firstName: firstName.trim() || undefined, lastName: lastName.trim() || undefined })); setState('saved'); } catch { setState('error'); } };
+  const submit = async (event: React.FormEvent) => { event.preventDefault(); if (!firstName.trim() && !lastName.trim()) { setState('error'); return; } setState('saving'); try { onSaved(await updateProfile({ firstName: firstName.trim() || undefined, lastName: lastName.trim() || undefined })); setState('saved'); toast.success(toastT('profileSaved')); } catch { setState('error'); } };
   const [avatarState, setAvatarState] = useState<'idle' | 'uploading' | 'error'>('idle');
   const changeAvatar = async (file?: File) => { if (!file) return; setAvatarState('uploading'); try { await uploadAvatar(file); onSaved(await getProfile()); setAvatarState('idle'); } catch { setAvatarState('error'); } };
   const clearAvatar = async () => { setAvatarState('uploading'); try { await removeAvatar(); onSaved(await getProfile()); setAvatarState('idle'); } catch { setAvatarState('error'); } };
@@ -93,19 +96,19 @@ function OrderDetail({ orderId }: { orderId: string }) {
 }
 
 function Addresses({ profile }: { profile: CustomerProfile }) {
-  const t = useTranslations('Account'); const [addresses, setAddresses] = useState<CustomerAddress[] | null>(null); const [editing, setEditing] = useState<CustomerAddress | 'new' | null>(null); const [error, setError] = useState(false);
+  const t = useTranslations('Account'); const toastT = useTranslations('Toast'); const toast = useToast(); const [addresses, setAddresses] = useState<CustomerAddress[] | null>(null); const [editing, setEditing] = useState<CustomerAddress | 'new' | null>(null); const [error, setError] = useState(false);
   const load = () => { void getAddresses().then(setAddresses).catch(() => setError(true)); }; useEffect(() => { load(); }, []);
   if (error) return <ErrorState />; if (!addresses) return <p>{t('loading')}</p>;
   const addressInitial = editing === 'new'
     ? { ...emptyAddress, firstName: profile.firstName ?? '', lastName: profile.lastName ?? '', phone: profile.phone }
     : editing && { ...editing, addressLine2: editing.addressLine2 ?? undefined };
-  return <><div className={styles.headingRow}><div><p className={styles.eyebrow}>{t('addresses')}</p><h1>{t('addressBook')}</h1></div><button onClick={() => setEditing('new')} type="button">{t('addAddress')}</button></div>{!addresses.length && !editing && <Empty title={t('noAddresses')} body={t('noAddressesDescription')} />}{addresses.map((address) => <article className={styles.address} key={address.id}><div><strong>{address.firstName} {address.lastName}</strong>{address.isDefault && <span className={styles.default}>{t('defaultAddress')}</span>}<p dir="ltr">{address.phone}</p><p>{address.addressLine1}{address.addressLine2 ? `, ${address.addressLine2}` : ''}<br />{address.city}, {address.province} · {address.postalCode}</p></div><div className={styles.inlineActions}><button onClick={() => setEditing(address)} type="button">{t('edit')}</button><button onClick={async () => { if (window.confirm(t('deleteConfirm'))) { await deleteAddress(address.id); load(); } }} type="button">{t('delete')}</button></div></article>)}{addressInitial && <AddressForm initial={addressInitial} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load(); }} />}</>;
+  return <><div className={styles.headingRow}><div><p className={styles.eyebrow}>{t('addresses')}</p><h1>{t('addressBook')}</h1></div><button onClick={() => setEditing('new')} type="button">{t('addAddress')}</button></div>{!addresses.length && !editing && <Empty title={t('noAddresses')} body={t('noAddressesDescription')} />}{addresses.map((address) => <article className={styles.address} key={address.id}><div><strong>{address.firstName} {address.lastName}</strong>{address.isDefault && <span className={styles.default}>{t('defaultAddress')}</span>}<p dir="ltr">{address.phone}</p><p>{address.addressLine1}{address.addressLine2 ? `, ${address.addressLine2}` : ''}<br />{address.city}, {address.province} · {address.postalCode}</p></div><div className={styles.inlineActions}><button onClick={() => setEditing(address)} type="button">{t('edit')}</button><button onClick={async () => { if (window.confirm(t('deleteConfirm'))) { await deleteAddress(address.id); load(); toast.success(toastT('addressDeleted')); } }} type="button">{t('delete')}</button></div></article>)}{addressInitial && <AddressForm initial={addressInitial} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load(); toast.success(toastT('addressSaved')); }} />}</>;
 }
 
-function AddressForm({ initial, onClose, onSaved }: { initial: AddressInput & { id?: string }; onClose: () => void; onSaved: () => void }) {
+export function AddressForm({ initial, onClose, onSaved }: { initial: AddressInput & { id?: string }; onClose: () => void; onSaved: (address: CustomerAddress) => void }) {
   const t = useTranslations('Account'); const [input, setInput] = useState(initial); const [errors, setErrors] = useState<Record<string, string[]>>({}); const [saving, setSaving] = useState(false);
   const field = (key: keyof AddressInput, label: string, type = 'text') => { const id = `address-${key}`; const errorId = `${id}-error`; const optional = key === 'addressLine2'; return <label htmlFor={id}>{label}{!optional && <b aria-hidden="true"> *</b>}<input aria-describedby={errors[key]?.[0] ? errorId : undefined} aria-invalid={Boolean(errors[key])} dir={key === 'phone' ? 'ltr' : undefined} id={id} onChange={(event) => { setInput({ ...input, [key]: event.target.value }); setErrors((current) => ({ ...current, [key]: [] })); }} required={!optional} type={type} value={String(input[key] ?? '')} />{errors[key]?.[0] && <small className={styles.error} id={errorId} role="alert">{errors[key][0]}</small>}</label>; };
-  const submit = async (event: React.FormEvent) => { event.preventDefault(); if (saving) return; setSaving(true); setErrors({}); try { await saveAddress(input, initial.id); onSaved(); } catch (cause) { setErrors(cause instanceof AuthApiError ? cause.fieldErrors : {}); if (!(cause instanceof AuthApiError) || !Object.keys(cause.fieldErrors).length) setErrors({ form: [t('saveError')] }); } finally { setSaving(false); } };
+  const submit = async (event: React.FormEvent) => { event.preventDefault(); if (saving) return; setSaving(true); setErrors({}); try { onSaved(await saveAddress(input, initial.id)); } catch (cause) { setErrors(cause instanceof AuthApiError ? cause.fieldErrors : {}); if (!(cause instanceof AuthApiError) || !Object.keys(cause.fieldErrors).length) setErrors({ form: [t('saveError')] }); } finally { setSaving(false); } };
   return <div className={styles.formPanel}><h2>{initial.id ? t('editAddress') : t('addAddress')}</h2><form className={styles.form} onSubmit={submit}><div className={styles.grid}>{field('firstName', t('firstName'))}{field('lastName', t('lastName'))}{field('phone', t('phone'), 'tel')}{field('postalCode', t('postalCode'))}</div>{field('addressLine1', t('streetAddress'))}{field('addressLine2', t('unitOptional'))}<div className={styles.grid}>{field('province', t('province'))}{field('city', t('city'))}</div><label className={styles.check}><input checked={Boolean(input.isDefault)} onChange={(event) => setInput({ ...input, isDefault: event.target.checked })} type="checkbox" />{t('setDefault')}</label>{errors.form?.[0] && <p className={styles.error}>{errors.form[0]}</p>}<div className={styles.inlineActions}><button disabled={saving} type="submit">{saving ? t('saving') : t('saveAddress')}</button><button disabled={saving} onClick={onClose} type="button">{t('cancel')}</button></div></form></div>;
 }
 
