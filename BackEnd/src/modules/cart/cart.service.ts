@@ -96,6 +96,7 @@ export class CartService {
       if (!variant || !variant.isActive || variant.product.status !== ProductStatus.ACTIVE) {
         throw new AppError(404, 'PRODUCT_UNAVAILABLE', 'Product is unavailable');
       }
+      if (variant.product.currency !== 'IRR') throw new AppError(409, 'CURRENCY_UNSUPPORTED', 'Only IRR products can be purchased');
       const available = availableQuantity(variant);
       if (available < quantity) throw new AppError(409, 'INSUFFICIENT_STOCK', 'Requested quantity is not available');
       const cart = await tx.cart.upsert({ where: { userId }, update: {}, create: { userId, currency: variant.product.currency } });
@@ -124,6 +125,7 @@ export class CartService {
       const currencies = new Set(variants.map((variant) => variant.product.currency));
       if (currencies.size !== 1) throw new AppError(409, 'CART_CURRENCY_MISMATCH', 'Items in a cart must use the same currency');
       const currency = variants[0]?.product.currency;
+      if (currency !== 'IRR') throw new AppError(409, 'CURRENCY_UNSUPPORTED', 'Only IRR products can be purchased');
       const cart = await tx.cart.upsert({ where: { userId }, update: {}, create: { userId, currency } });
       if (cart.currency && cart.currency !== currency) throw new AppError(409, 'CART_CURRENCY_MISMATCH', 'Items in a cart must use the same currency');
       if (!cart.currency) await tx.cart.update({ where: { id: cart.id }, data: { currency } });

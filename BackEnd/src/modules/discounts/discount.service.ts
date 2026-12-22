@@ -1,5 +1,6 @@
 import { DiscountRedemptionStatus, DiscountType, Prisma } from '@prisma/client';
 import { AppError } from '../../lib/errors.js';
+import { roundDiscountDownToWholeToman } from '../../lib/money.js';
 
 export class DiscountService {
   async reserveInTransaction(tx: Prisma.TransactionClient, userId: string, orderId: string, code: string | undefined, subtotalMinor: number) {
@@ -7,7 +8,7 @@ export class DiscountService {
     const now = new Date();
     const discount = await tx.discount.findFirst({ where: { code: code.trim().toUpperCase(), isActive: true, OR: [{ startsAt: null }, { startsAt: { lte: now } }], AND: [{ OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] }] } });
     if (!discount || subtotalMinor < discount.minimumOrderMinor) throw new AppError(409, 'DISCOUNT_UNAVAILABLE', 'Discount is unavailable');
-    const amount = discount.type === DiscountType.PERCENTAGE ? Math.floor(subtotalMinor * discount.amount / 100) : Math.min(discount.amount, subtotalMinor);
+    const amount = discount.type === DiscountType.PERCENTAGE ? roundDiscountDownToWholeToman(Math.floor(subtotalMinor * discount.amount / 100)) : Math.min(discount.amount, subtotalMinor);
     // Serialise reservations for one discount/customer without globally locking the discount table.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`discount:${discount.id}:${userId}`}))`;
     const reserved = await tx.discount.updateMany({ where: { id: discount.id, ...(discount.usageLimit === null ? {} : { usageCount: { lt: discount.usageLimit } }) }, data: { usageCount: { increment: 1 } } });

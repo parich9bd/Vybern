@@ -6,15 +6,15 @@ type LocaleCopy = { en: string; fa: string; de: string };
 type CatalogueItem = { slug: string; sku: string; category: 'optical' | 'accessories'; image: string; name: LocaleCopy; colour: LocaleCopy; priceMinor: number; stockOnHand: number; featured?: boolean };
 
 const catalogue: CatalogueItem[] = [
-  { slug: 'aurelio', sku: 'VYB-AUR-CHAMPAGNE', category: 'optical', image: '/images/demo-products/aurelio.webp', name: { en: 'Aurelio', fa: 'اوریلیو', de: 'Aurelio' }, colour: { en: 'Champagne Gold', fa: 'طلایی شامپاینی', de: 'Champagnergold' }, priceMinor: 28000, stockOnHand: 12, featured: true },
-  { slug: 'valentino', sku: 'VYB-VAL-NOIR', category: 'optical', image: '/images/demo-products/valentino.webp', name: { en: 'Valentino', fa: 'والنتینو', de: 'Valentino' }, colour: { en: 'Midnight Black', fa: 'مشکی نیمه‌شب', de: 'Mitternachtsschwarz' }, priceMinor: 60000, stockOnHand: 10, featured: true },
-  { slug: 'lorenzo', sku: 'VYB-LOR-TORTOISE', category: 'optical', image: '/images/demo-products/lorenzo.webp', name: { en: 'Lorenzo', fa: 'لورنزو', de: 'Lorenzo' }, colour: { en: 'Tortoiseshell', fa: 'لاک‌پشتی', de: 'Schildpatt' }, priceMinor: 51500, stockOnHand: 8, featured: true },
-  { slug: 'serena', sku: 'VYB-SER-ROSE', category: 'optical', image: '/images/demo-products/serena.webp', name: { en: 'Serena', fa: 'سرنا', de: 'Serena' }, colour: { en: 'Rose Gold', fa: 'رزگلد', de: 'Roségold' }, priceMinor: 46500, stockOnHand: 9, featured: true },
-  { slug: 'marcello', sku: 'VYB-MAR-SILVER', category: 'optical', image: '/images/demo-products/marcello.webp', name: { en: 'Marcello', fa: 'مارچلو', de: 'Marcello' }, colour: { en: 'Silver Titanium', fa: 'تیتانیوم نقره‌ای', de: 'Silbertitan' }, priceMinor: 58500, stockOnHand: 7, featured: true },
-  { slug: 'vittoria', sku: 'VYB-VIT-ESPRESSO', category: 'optical', image: '/images/demo-products/vittoria.webp', name: { en: 'Vittoria', fa: 'ویتوریا', de: 'Vittoria' }, colour: { en: 'Espresso Brown', fa: 'قهوه‌ای اسپرسویی', de: 'Espressobraun' }, priceMinor: 53000, stockOnHand: 11, featured: true },
-  { slug: 'milano-case', sku: 'VYB-ACC-MILANO', category: 'accessories', image: '/images/accessories/milano-case.webp', name: { en: 'VYBERN Milano', fa: 'وایبرن میلانو', de: 'VYBERN Milano' }, colour: { en: 'Espresso', fa: 'اسپرسویی', de: 'Espresso' }, priceMinor: 9800, stockOnHand: 20 },
-  { slug: 'aurea-chain', sku: 'VYB-ACC-AUREA', category: 'accessories', image: '/images/accessories/aurea-chain.webp', name: { en: 'VYBERN Aurea', fa: 'وایبرن اورئا', de: 'VYBERN Aurea' }, colour: { en: 'Champagne', fa: 'شامپاینی', de: 'Champagner' }, priceMinor: 7200, stockOnHand: 20 },
-  { slug: 'seta-cloth', sku: 'VYB-ACC-SETA', category: 'accessories', image: '/images/accessories/seta-cloth.webp', name: { en: 'VYBERN Seta', fa: 'وایبرن ستا', de: 'VYBERN Seta' }, colour: { en: 'Ivory', fa: 'عاجی', de: 'Elfenbein' }, priceMinor: 3200, stockOnHand: 30 },
+  { slug: 'aurelio', sku: 'VYB-AUR-CHAMPAGNE', category: 'optical', image: '/images/demo-products/aurelio.webp', name: { en: 'Aurelio', fa: 'اوریلیو', de: 'Aurelio' }, colour: { en: 'Champagne Gold', fa: 'طلایی شامپاینی', de: 'Champagnergold' }, priceMinor: 28_500_000, stockOnHand: 12, featured: true },
+  { slug: 'valentino', sku: 'VYB-VAL-NOIR', category: 'optical', image: '/images/demo-products/valentino.webp', name: { en: 'Valentino', fa: 'والنتینو', de: 'Valentino' }, colour: { en: 'Midnight Black', fa: 'مشکی نیمه‌شب', de: 'Mitternachtsschwarz' }, priceMinor: 36_000_000, stockOnHand: 10, featured: true },
+  { slug: 'lorenzo', sku: 'VYB-LOR-TORTOISE', category: 'optical', image: '/images/demo-products/lorenzo.webp', name: { en: 'Lorenzo', fa: 'لورنزو', de: 'Lorenzo' }, colour: { en: 'Tortoiseshell', fa: 'لاک‌پشتی', de: 'Schildpatt' }, priceMinor: 31_500_000, stockOnHand: 8, featured: true },
+  { slug: 'serena', sku: 'VYB-SER-ROSE', category: 'optical', image: '/images/demo-products/serena.webp', name: { en: 'Serena', fa: 'سرنا', de: 'Serena' }, colour: { en: 'Rose Gold', fa: 'رزگلد', de: 'Roségold' }, priceMinor: 29_800_000, stockOnHand: 9, featured: true },
+  { slug: 'marcello', sku: 'VYB-MAR-SILVER', category: 'optical', image: '/images/demo-products/marcello.webp', name: { en: 'Marcello', fa: 'مارچلو', de: 'Marcello' }, colour: { en: 'Silver Titanium', fa: 'تیتانیوم نقره‌ای', de: 'Silbertitan' }, priceMinor: 34_500_000, stockOnHand: 7, featured: true },
+  { slug: 'vittoria', sku: 'VYB-VIT-ESPRESSO', category: 'optical', image: '/images/demo-products/vittoria.webp', name: { en: 'Vittoria', fa: 'ویتوریا', de: 'Vittoria' }, colour: { en: 'Espresso Brown', fa: 'قهوه‌ای اسپرسویی', de: 'Espressobraun' }, priceMinor: 32_000_000, stockOnHand: 11, featured: true },
+  { slug: 'milano-case', sku: 'VYB-ACC-MILANO', category: 'accessories', image: '/images/accessories/milano-case.webp', name: { en: 'VYBERN Milano', fa: 'وایبرن میلانو', de: 'VYBERN Milano' }, colour: { en: 'Espresso', fa: 'اسپرسویی', de: 'Espresso' }, priceMinor: 2_400_000, stockOnHand: 20 },
+  { slug: 'aurea-chain', sku: 'VYB-ACC-AUREA', category: 'accessories', image: '/images/accessories/aurea-chain.webp', name: { en: 'VYBERN Aurea', fa: 'وایبرن اورئا', de: 'VYBERN Aurea' }, colour: { en: 'Champagne', fa: 'شامپاینی', de: 'Champagner' }, priceMinor: 1_800_000, stockOnHand: 20 },
+  { slug: 'seta-cloth', sku: 'VYB-ACC-SETA', category: 'accessories', image: '/images/accessories/seta-cloth.webp', name: { en: 'VYBERN Seta', fa: 'وایبرن ستا', de: 'VYBERN Seta' }, colour: { en: 'Ivory', fa: 'عاجی', de: 'Elfenbein' }, priceMinor: 650_000, stockOnHand: 30 },
 ];
 
 const categories = {
@@ -42,7 +42,7 @@ async function ensureCategory(slug: keyof typeof categories) {
 async function ensureProduct(item: CatalogueItem, categoryId: string) {
   const asset = tryOnAssets[item.slug];
   const tryOn = asset ? { tryOnAvailable: true, tryOnModelUrl: asset.modelUrl, tryOnModelFormat: 'GLB' as const, frameWidthMm: asset.dimensions[0], lensWidthMm: asset.dimensions[1], bridgeWidthMm: asset.dimensions[2], templeLengthMm: asset.dimensions[3], calibration: tryOnCalibration } : { tryOnAvailable: false, tryOnModelUrl: null, tryOnModelFormat: null, frameWidthMm: null, lensWidthMm: null, bridgeWidthMm: null, templeLengthMm: null, calibration: Prisma.JsonNull };
-  const product = await prisma.product.upsert({ where: { slug: item.slug }, update: { sku: item.sku, categoryId, basePriceMinor: item.priceMinor, currency: 'EUR', status: ProductStatus.ACTIVE, isFeatured: item.featured ?? false, ...tryOn }, create: { slug: item.slug, sku: item.sku, categoryId, basePriceMinor: item.priceMinor, currency: 'EUR', status: ProductStatus.ACTIVE, isFeatured: item.featured ?? false, ...tryOn } });
+  const product = await prisma.product.upsert({ where: { slug: item.slug }, update: { sku: item.sku, categoryId, basePriceMinor: item.priceMinor, currency: 'IRR', status: ProductStatus.ACTIVE, isFeatured: item.featured ?? false, ...tryOn }, create: { slug: item.slug, sku: item.sku, categoryId, basePriceMinor: item.priceMinor, currency: 'IRR', status: ProductStatus.ACTIVE, isFeatured: item.featured ?? false, ...tryOn } });
   await Promise.all((Object.entries(item.name) as Array<[keyof LocaleCopy, string]>).map(([locale, name]) => prisma.productTranslation.upsert({ where: { productId_locale: { productId: product.id, locale } }, update: { name, description: null, material: null }, create: { productId: product.id, locale, name } })));
   const image = await prisma.productImage.findFirst({ where: { productId: product.id }, orderBy: { position: 'asc' } });
   if (image) await prisma.productImage.update({ where: { id: image.id }, data: { url: item.image, alt: item.name.en, position: 0 } });
@@ -55,6 +55,8 @@ async function main(): Promise<void> {
   for (const item of catalogue) await ensureProduct(item, categoryIds[item.category]);
   // Keep the original seed record but repair its deliberately invalid placeholder image.
   await prisma.product.updateMany({ where: { slug: 'aurelia-noir' }, data: { tryOnAvailable: false, tryOnModelUrl: null, tryOnModelFormat: null } });
+  await prisma.product.updateMany({ where: { slug: 'aurelia-noir' }, data: { currency: 'IRR', basePriceMinor: 38_000_000 } });
+  await prisma.productVariant.updateMany({ where: { product: { slug: 'aurelia-noir' } }, data: { priceMinor: 38_000_000 } });
   await prisma.productImage.updateMany({ where: { product: { slug: 'aurelia-noir' } }, data: { url: '/images/demo-products/aurelio.webp' } });
 }
 

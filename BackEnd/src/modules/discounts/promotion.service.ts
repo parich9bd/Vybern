@@ -1,9 +1,10 @@
 import { DiscountType, PromotionTarget, PrismaClient } from '@prisma/client';
 import { AppError } from '../../lib/errors.js';
+import { roundDiscountDownToWholeToman } from '../../lib/money.js';
 
 export function promotionalPrice(originalMinor: number, promotion: { type: DiscountType; amount: number } | null) {
   if (!promotion) return { originalMinor, finalMinor: originalMinor, discountMinor: 0 };
-  const discountMinor = promotion.type === DiscountType.PERCENTAGE ? Math.floor(originalMinor * promotion.amount / 100) : Math.min(originalMinor, promotion.amount);
+  const discountMinor = promotion.type === DiscountType.PERCENTAGE ? roundDiscountDownToWholeToman(Math.floor(originalMinor * promotion.amount / 100)) : Math.min(originalMinor, promotion.amount);
   return { originalMinor, finalMinor: originalMinor - discountMinor, discountMinor };
 }
 

@@ -7,6 +7,7 @@ import { addDemoCartItem, readDemoCart, type DemoCartItem } from './demo-cart';
 export type CommerceCartItem = Readonly<{ id: string; quantity: number; available: boolean; product: { id: string; slug: string; name: string | null; image: { url: string; alt: string | null } | null }; variant: { id: string; sku: string; name: string; colour: string | null }; unitPrice: { amountMinor: number; currency: string | null }; lineTotal: { amountMinor: number; currency: string | null } }>;
 export type CommerceCart = Readonly<{ items: CommerceCartItem[]; totalItemCount: number; subtotal: { amountMinor: number; currency: string | null } }>;
 export type CheckoutPayment = Readonly<{ id: string; status: string; redirectUrl?: string }>;
+export type ShippingQuote = Readonly<{ method: string; price: { amountMinor: number; currency: 'IRR' }; estimatedDays: number }>;
 
 const cartEvent = 'vybern:commerce-cart-change';
 const guestCartIdKey = 'vybern:cart:guest-id';
@@ -60,6 +61,32 @@ export async function beginCheckout(shippingAddressId: string): Promise<Checkout
   const order = await authenticatedRequest<{ data: { id: string } }>('/orders', { method: 'POST', headers, body: JSON.stringify({ shippingAddressId }) });
   const payment = await authenticatedRequest<{ data: CheckoutPayment; redirectUrl?: string }>('/payments', { method: 'POST', headers: csrfHeaders(), body: JSON.stringify({ orderId: order.data.id }) });
   return { ...payment.data, ...(payment.redirectUrl ? { redirectUrl: payment.redirectUrl } : {}) };
+}
+
+export async function getShippingQuote(province: string): Promise<ShippingQuote> {
+  return (await authenticatedRequest<{ data: ShippingQuote }>('/shipping/quote', {
+    method: 'POST', body: JSON.stringify({ province, currency: 'IRR' }),
+  })).data;
+}
+
+export async function createCheckoutOrder(shippingAddressId: string, discountCode?: string, idempotencyKey = crypto.randomUUID()) {
+  const headers = { ...csrfHeaders(), 'idempotency-key': idempotencyKey };
+  return (await authenticatedRequest<{ data: import('./account-client').CustomerOrder }>('/orders', {
+    method: 'POST', headers, body: JSON.stringify({ shippingAddressId, ...(discountCode?.trim() ? { discountCode: discountCode.trim() } : {}) }),
+  })).data;
+}
+
+export async function initiateCheckoutPayment(orderId: string): Promise<CheckoutPayment> {
+  const response = await authenticatedRequest<{ data: CheckoutPayment; redirectUrl?: string }>('/payments', {
+    method: 'POST', headers: csrfHeaders(), body: JSON.stringify({ orderId }),
+  });
+  return { ...response.data, ...(response.redirectUrl ? { redirectUrl: response.redirectUrl } : {}) };
+}
+
+export async function settleMockPayment(paymentId: string, action: 'success' | 'fail' | 'cancel'): Promise<CheckoutPayment> {
+  return (await authenticatedRequest<{ data: CheckoutPayment }>(`/payments/${encodeURIComponent(paymentId)}/mock`, {
+    method: 'POST', headers: csrfHeaders(), body: JSON.stringify({ action }),
+  })).data;
 }
 
 function guestCartId(): string {

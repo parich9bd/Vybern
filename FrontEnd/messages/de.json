@@ -501,6 +501,8 @@
     "subtotal": "Zwischensumme",
     "checkoutUnavailable": "Zum Checkout anmelden",
     "checkout": "Sicher zur Zahlung",
+    "toman": "Toman",
+    "proceedToCheckout": "Zum Checkout",
     "checkoutStarting": "Sichere Zahlung wird vorbereitet…",
     "checkoutNotice": "Ihre Bestellung wird erst beim Fortfahren zum Zahlungsanbieter reserviert.",
     "addressRequired": "Fügen Sie vor dem Checkout eine Lieferadresse hinzu.",
@@ -515,6 +517,8 @@
     "cancelled": { "title": "Zahlung abgebrochen", "body": "Sie haben die Zahlung abgebrochen; es wurde keine Zahlung angenommen." },
     "expired": { "title": "Zahlungssitzung abgelaufen", "body": "Ihre Reservierung ist abgelaufen und die Artikel wurden zurückgebucht." }
   },
+  "Checkout": {
+    "eyebrow": "Sicherer Checkout", "title": "Checkout", "loading": "Checkout wird geladen…", "signInTitle": "Zum Checkout anmelden", "signInBody": "Ihre Tasche wartet auf Sie.", "signIn": "Anmelden", "emptyTitle": "Ihre Tasche ist leer", "continueShopping": "Weiter einkaufen", "delivery": "Lieferadresse", "addNew": "Neu hinzufügen", "addDeliveryAddress": "Lieferadresse hinzufügen", "shipping": "Versand", "calculating": "Versandkosten werden aus dem konfigurierten Tarif berechnet…", "deliveryDays": "{count, plural, one {# Werktag} other {# Werktage}}", "paymentMethod": "Zahlungsart", "mockPayment": "Entwicklungszahlung", "mockPaymentDescription": "In dieser Umgebung ist ein lokaler Mock-Anbieter aktiv.", "discount": "Rabatt", "discountPlaceholder": "Aktionscode", "paymentStatus": "Zahlungsstatus", "toman": "Toman", "errors": { "SHIPPING_UNAVAILABLE": "Für diese Adresse ist derzeit keine Lieferung konfiguriert.", "CURRENCY_UNSUPPORTED": "Diese Bestellung kann nicht in der konfigurierten Währung bezahlt werden.", "CART_EMPTY": "Ihre Tasche ist leer.", "INSUFFICIENT_STOCK": "Ein oder mehrere Artikel sind in der gewünschten Menge nicht mehr verfügbar.", "ORDER_NOT_PAYABLE": "Diese Bestellung ist nicht mehr zahlbar.", "PAYMENT_NOT_PAYABLE": "Diese Zahlung ist nicht mehr möglich.", "PAYMENT_PROVIDER_UNAVAILABLE": "Der Zahlungsdienst ist vorübergehend nicht verfügbar. Bitte versuchen Sie es erneut.", "REQUEST_FAILED": "Die Aktion konnte nicht abgeschlossen werden. Prüfen Sie Ihre Angaben und versuchen Sie es erneut." }, "colours": { "champagneGold": "Champagnergold", "midnightBlack": "Mitternachtsschwarz", "tortoiseshell": "Schildpatt", "roseGold": "Roségold", "silverTitanium": "Silbertitan", "espressoBrown": "Espressobraun", "ivory": "Elfenbein" }, "payment": { "pending": "Warten auf Bestätigung der Entwicklungszahlung.", "succeeded": "Zahlung bestätigt.", "failed": "Zahlung fehlgeschlagen. Sie können während der aktiven Reservierung sicher erneut versuchen.", "cancelled": "Zahlung abgebrochen. Die Reservierung wurde freigegeben." }, "confirmMock": "Zahlung bestätigen", "failMock": "Fehler simulieren", "cancelMock": "Zahlung abbrechen", "retry": "Erneut versuchen", "placeOrder": "Bestellung aufgeben und fortfahren", "processing": "Wird verarbeitet…", "orderSummary": "Bestellübersicht", "subtotal": "Zwischensumme", "total": "Zahlbarer Gesamtbetrag", "authoritativeTotals": "Die endgültigen Beträge werden von VYBERN berechnet und geprüft.", "successTitle": "Vielen Dank", "orderReference": "Bestellreferenz: {id}", "viewOrder": "Bestellung ansehen" },
   "ArtOfSeeing": {
     "eyebrow": "VYBERN ATELIER",
     "imageLabel": "01 / ATELIER",

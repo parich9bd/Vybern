@@ -501,6 +501,8 @@
     "subtotal": "Subtotal",
     "checkoutUnavailable": "Sign in to checkout",
     "checkout": "Continue to secure payment",
+    "toman": "toman",
+    "proceedToCheckout": "Proceed to checkout",
     "checkoutStarting": "Preparing secure payment…",
     "checkoutNotice": "Your order is reserved only after you continue to the payment provider.",
     "addressRequired": "Add a delivery address before checking out.",
@@ -515,6 +517,8 @@
     "cancelled": { "title": "Payment cancelled", "body": "You cancelled the payment and no charge was accepted." },
     "expired": { "title": "Payment session expired", "body": "Your reservation has expired and the items were returned to stock." }
   },
+  "Checkout": {
+    "eyebrow": "Secure checkout", "title": "Checkout", "loading": "Loading checkout…", "signInTitle": "Sign in to checkout", "signInBody": "Your bag is ready when you are.", "signIn": "Sign in", "emptyTitle": "Your bag is empty", "continueShopping": "Continue shopping", "delivery": "Delivery address", "addNew": "Add new", "addDeliveryAddress": "Add delivery address", "shipping": "Shipping", "calculating": "Calculating delivery from your configured rate…", "deliveryDays": "{count, plural, one {# business day} other {# business days}}", "paymentMethod": "Payment method", "mockPayment": "Development payment", "mockPaymentDescription": "A local mock provider is enabled for this environment.", "discount": "Discount", "discountPlaceholder": "Promotion code", "paymentStatus": "Payment status", "toman": "toman", "errors": { "SHIPPING_UNAVAILABLE": "Delivery is not currently configured for this address.", "CURRENCY_UNSUPPORTED": "This order is not payable in the configured currency.", "CART_EMPTY": "Your bag is empty.", "INSUFFICIENT_STOCK": "One or more items are no longer available in the requested quantity.", "ORDER_NOT_PAYABLE": "This order is no longer payable.", "PAYMENT_NOT_PAYABLE": "This payment is no longer payable.", "PAYMENT_PROVIDER_UNAVAILABLE": "The payment service is temporarily unavailable. Please try again.", "REQUEST_FAILED": "We could not complete that action. Please review your details and try again." }, "colours": { "champagneGold": "Champagne gold", "midnightBlack": "Midnight black", "tortoiseshell": "Tortoiseshell", "roseGold": "Rose gold", "silverTitanium": "Silver titanium", "espressoBrown": "Espresso brown", "ivory": "Ivory" }, "payment": { "pending": "Awaiting development payment confirmation.", "succeeded": "Payment confirmed.", "failed": "Payment failed. You can safely retry while the reservation is active.", "cancelled": "Payment cancelled. The reservation has been released." }, "confirmMock": "Confirm payment", "failMock": "Simulate failure", "cancelMock": "Cancel payment", "retry": "Try payment again", "placeOrder": "Place order and continue", "processing": "Processing…", "orderSummary": "Order summary", "subtotal": "Subtotal", "total": "Total payable", "authoritativeTotals": "Final totals are calculated and validated by VYBERN.", "successTitle": "Thank you", "orderReference": "Order reference: {id}", "viewOrder": "View order" },
   "ArtOfSeeing": {
     "eyebrow": "VYBERN ATELIER",
     "imageLabel": "01 / ATELIER",

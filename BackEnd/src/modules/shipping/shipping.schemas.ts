@@ -47,5 +47,5 @@ export const updateAddressSchema=z.object({
 }).strict();
 export const addressParamsSchema=z.object({addressId:id});
 export const shippingQuoteSchema=z.object({province:z.enum(iranianProvinces),currency:z.literal('IRR')}).strict();
-export const rateSchema=z.object({province:z.enum(iranianProvinces),method:z.string().trim().min(1).max(80),priceMinor:z.coerce.number().int().min(0),estimatedDays:z.coerce.number().int().min(1).max(60),isActive:z.boolean().optional()}).strict();
+export const rateSchema=z.object({province:z.enum(iranianProvinces),method:z.string().trim().min(1).max(80),priceMinor:z.coerce.number().int().min(0).refine((value)=>value%10===0,'IRR amounts must be whole toman'),estimatedDays:z.coerce.number().int().min(1).max(60),isActive:z.boolean().optional()}).strict();
 export const rateParamsSchema=z.object({rateId:id});

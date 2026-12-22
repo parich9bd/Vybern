@@ -173,6 +173,19 @@ describe('Financial checkout PostgreSQL integration', () => {
     expect((await prisma.productVariant.findUniqueOrThrow({ where: { id: variantId } })).stockReserved).toBe(0);
   });
 
+  it('rejects a legacy non-IRR cart before creating an order or reservation', async () => {
+    const userId = await createUser();
+    const address = await createAddress(userId);
+    const legacy = await prisma.product.create({ data: { slug: `${suffix}-legacy-eur-${userId}`, sku: `${suffix}-legacy-eur-${userId}`, categoryId, status: ProductStatus.ACTIVE, basePriceMinor: 100_000, currency: 'EUR', translations: { create: { locale: 'en', name: 'Legacy frame' } }, variants: { create: { sku: `${suffix}-legacy-${userId}`, name: 'Legacy', stockOnHand: 2 } } }, include: { variants: true } });
+    const cart = await prisma.cart.create({ data: { userId, currency: 'EUR' } });
+    await prisma.cartItem.create({ data: { cartId: cart.id, variantId: legacy.variants[0].id, quantity: 1 } });
+    await expect(orders().checkout(userId, `${suffix}-legacy-eur`, undefined, undefined, address.id)).rejects.toMatchObject({ code: 'SHIPPING_CURRENCY_MISMATCH' });
+    expect(await prisma.order.count({ where: { userId } })).toBe(0);
+    expect((await prisma.productVariant.findUniqueOrThrow({ where: { id: legacy.variants[0].id } })).stockReserved).toBe(0);
+    await prisma.cart.delete({ where: { id: cart.id } });
+    await prisma.product.delete({ where: { id: legacy.id } });
+  });
+
   it('persists immutable shipping and combined financial snapshots', async () => {
     const userId = await createUser();
     const address = await createAddress(userId);

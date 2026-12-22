@@ -23,7 +23,7 @@ describe('CartService database integration', () => {
     categoryId = category.id;
     const product = await prisma.product.create({
       data: {
-        slug: `${suffix}-product`, sku: `${suffix}-sku`, categoryId, status: ProductStatus.ACTIVE, basePriceMinor: 12000, currency: 'EUR',
+        slug: `${suffix}-product`, sku: `${suffix}-sku`, categoryId, status: ProductStatus.ACTIVE, basePriceMinor: 12000, currency: 'IRR',
         translations: { create: { locale: 'en', name: 'Cart test frame' } },
         variants: { create: [
           { sku: `${suffix}-standard`, name: 'Standard', stockOnHand: 5 },
@@ -59,7 +59,7 @@ describe('CartService database integration', () => {
 
   it('adds an item and calculates totals from server-side prices', async () => {
     const cart = await service.add(userId, variantId, 2, 'en');
-    expect(cart.data).toMatchObject({ currency: 'EUR', totalItemCount: 2, subtotal: { amountMinor: 24000, currency: 'EUR' } });
+    expect(cart.data).toMatchObject({ currency: 'IRR', totalItemCount: 2, subtotal: { amountMinor: 24000, currency: 'IRR' } });
     expect(cart.data.items[0]).toMatchObject({ quantity: 2, unitPrice: { amountMinor: 12000 }, lineTotal: { amountMinor: 24000 } });
   });
 
@@ -129,7 +129,7 @@ describe('CartService database integration', () => {
     await service.add(userId, variantId, 2, 'en');
     await prisma.productVariant.update({ where: { id: variantId }, data: { priceMinor: 17500 } });
     const cart = await service.get(userId, 'en');
-    expect(cart.data.items[0].lineTotal).toMatchObject({ amountMinor: 35000, currency: 'EUR' });
+    expect(cart.data.items[0].lineTotal).toMatchObject({ amountMinor: 35000, currency: 'IRR' });
   });
 
   it('uses active variant promotions over product promotions for cart totals', async () => {

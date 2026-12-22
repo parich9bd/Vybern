@@ -20,6 +20,6 @@ describe('product query validation', () => {
     expect(productListQuerySchema.parse({ frameMaterial: 'acetate, titanium,acetate', availability: 'in_stock', sort: 'recommended' })).toMatchObject({ frameMaterial: ['acetate', 'titanium'], availability: 'in_stock', sort: 'recommended' });
     expect(() => productListQuerySchema.parse({ minPrice: '200', maxPrice: '100' })).toThrow();
     expect(() => productListQuerySchema.parse({ minPrice: '100' })).toThrow();
-    expect(productListQuerySchema.parse({ minPrice: '100', maxPrice: '200', currency: 'EUR' })).toMatchObject({ minPrice: 100, maxPrice: 200, currency: 'EUR' });
+    expect(productListQuerySchema.parse({ minPrice: '100', maxPrice: '200', currency: 'IRR' })).toMatchObject({ minPrice: 100, maxPrice: 200, currency: 'IRR' });
   });
 });

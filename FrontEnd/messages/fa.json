@@ -501,6 +501,8 @@
     "subtotal": "جمع جزء",
     "checkoutUnavailable": "برای پرداخت وارد شوید",
     "checkout": "ادامه به پرداخت امن",
+    "toman": "تومان",
+    "proceedToCheckout": "ادامه به تکمیل خرید",
     "checkoutStarting": "در حال آماده‌سازی پرداخت امن…",
     "checkoutNotice": "سفارش فقط هنگام ادامه‌دادن به درگاه پرداخت رزرو می‌شود.",
     "addressRequired": "پیش از پرداخت، یک نشانی تحویل اضافه کنید.",
@@ -515,6 +517,8 @@
     "cancelled": { "title": "پرداخت لغو شد", "body": "پرداخت را لغو کردید و مبلغی پذیرفته نشد." },
     "expired": { "title": "مهلت پرداخت پایان یافت", "body": "رزرو شما پایان یافته و کالاها به موجودی برگشته‌اند." }
   },
+  "Checkout": {
+    "eyebrow": "پرداخت امن", "title": "تکمیل خرید", "loading": "در حال بارگذاری پرداخت…", "signInTitle": "برای پرداخت وارد شوید", "signInBody": "سبد شما آماده است.", "signIn": "ورود", "emptyTitle": "سبد شما خالی است", "continueShopping": "ادامهٔ خرید", "delivery": "نشانی تحویل", "addNew": "افزودن نشانی", "addDeliveryAddress": "افزودن نشانی تحویل", "shipping": "ارسال", "calculating": "هزینهٔ ارسال از نرخ پیکربندی‌شده محاسبه می‌شود…", "deliveryDays": "{count} روز کاری", "paymentMethod": "روش پرداخت", "mockPayment": "پرداخت توسعه", "mockPaymentDescription": "در این محیط، درگاه شبیه‌سازی‌شدهٔ محلی فعال است.", "discount": "تخفیف", "discountPlaceholder": "کد تخفیف", "paymentStatus": "وضعیت پرداخت", "toman": "تومان", "errors": { "SHIPPING_UNAVAILABLE": "ارسال برای این نشانی هنوز پیکربندی نشده است.", "CURRENCY_UNSUPPORTED": "پرداخت این سفارش با ارز پیکربندی‌شده ممکن نیست.", "CART_EMPTY": "سبد شما خالی است.", "INSUFFICIENT_STOCK": "یک یا چند کالا با تعداد درخواستی موجود نیست.", "ORDER_NOT_PAYABLE": "این سفارش دیگر قابل پرداخت نیست.", "PAYMENT_NOT_PAYABLE": "این پرداخت دیگر قابل انجام نیست.", "PAYMENT_PROVIDER_UNAVAILABLE": "خدمت پرداخت موقتاً در دسترس نیست. دوباره تلاش کنید.", "REQUEST_FAILED": "این عملیات انجام نشد. جزئیات را بررسی کرده و دوباره تلاش کنید." }, "colours": { "champagneGold": "طلایی شامپاینی", "midnightBlack": "مشکی نیمه‌شب", "tortoiseshell": "لاک‌پشتی", "roseGold": "رزگلد", "silverTitanium": "تیتانیوم نقره‌ای", "espressoBrown": "قهوه‌ای اسپرسویی", "ivory": "عاجی" }, "payment": { "pending": "در انتظار تأیید پرداخت توسعه.", "succeeded": "پرداخت تأیید شد.", "failed": "پرداخت ناموفق بود. تا زمان فعال‌بودن رزرو می‌توانید دوباره تلاش کنید.", "cancelled": "پرداخت لغو شد و رزرو آزاد شده است." }, "confirmMock": "تأیید پرداخت", "failMock": "شبیه‌سازی خطا", "cancelMock": "لغو پرداخت", "retry": "تلاش دوباره", "placeOrder": "ثبت سفارش و ادامه", "processing": "در حال پردازش…", "orderSummary": "خلاصهٔ سفارش", "subtotal": "جمع جزء", "total": "مبلغ نهایی", "authoritativeTotals": "مبالغ نهایی توسط وایبِرن محاسبه و اعتبارسنجی می‌شوند.", "successTitle": "سپاسگزاریم", "orderReference": "شناسهٔ سفارش: {id}", "viewOrder": "مشاهدهٔ سفارش" },
   "ArtOfSeeing": {
     "eyebrow": "آتلیهٔ وایبِرن",
     "imageLabel": "۰۱ / آتلیه",

@@ -21,7 +21,7 @@ export const productListQuerySchema = z.object({
   frameSize: csvQuery,
   minPrice: z.coerce.number().int().min(0).optional(),
   maxPrice: z.coerce.number().int().min(0).optional(),
-  currency: z.string().regex(/^[A-Z]{3}$/).optional(),
+  currency: z.literal('IRR').optional(),
   availability: z.enum(['in_stock', 'all']).optional(),
   promotion: booleanQuery.optional(),
   q: z.string().trim().min(1).max(100).optional(),
