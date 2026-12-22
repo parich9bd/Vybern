@@ -34,3 +34,8 @@ export const demoFeaturedProducts: ReadonlyArray<DemoFeaturedProduct> = [
   { id: 'demo:marcello', name: 'MARCELLO', category: 'optical', image: '/images/demo-products/marcello.webp', rating: { average: 4.7, count: 28, reviews: [{ id: 'marcelloTheo', name: 'Theo S.', rating: 5 }, { id: 'marcelloAria', name: 'Aria F.', rating: 4 }] }, variants: [{ id: 'silver', colour: 'silverTitanium', swatch: '#a9aaa8', amountMinor: 58500, available: true }, { id: 'champagne', colour: 'champagneGold', swatch: '#c9a466', amountMinor: 60000, available: true }, { id: 'black', colour: 'midnightBlack', swatch: '#191817', amountMinor: 58500, available: false }] },
   { id: 'demo:vittoria', name: 'VITTORIA', category: 'optical', image: '/images/demo-products/vittoria.webp', rating: { average: 4.4, count: 16, reviews: [{ id: 'vittoriaIris', name: 'Iris P.', rating: 4 }, { id: 'vittoriaJonas', name: 'Jonas W.', rating: 5 }] }, variants: [{ id: 'espresso', colour: 'espressoBrown', swatch: '#42251a', amountMinor: 53000, originalAmountMinor: 59000, available: true }, { id: 'tortoise', colour: 'tortoiseshell', swatch: '#8b542a', amountMinor: 53000, available: true }, { id: 'black', colour: 'midnightBlack', swatch: '#181716', amountMinor: 51500, available: true }] },
 ];
+
+/** Presentation-only homepage content; it is never verified-purchase feedback. */
+export function getDemoRatingPreview(productSlug: string) {
+  return demoFeaturedProducts.find((product) => product.id === `demo:${productSlug}`)?.rating;
+}

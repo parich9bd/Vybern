@@ -137,12 +137,21 @@ export function CinematicHero() {
     const images = gsap.utils.toArray<HTMLElement>('[data-scene-image]', element);
     const copies = gsap.utils.toArray<HTMLElement>('[data-scene-copy]', element);
     const highlights = gsap.utils.toArray<HTMLElement>('[data-scene-highlight]', element);
+    if (images.length !== scenes.length || copies.length !== scenes.length || highlights.length !== scenes.length) return;
     const counter = element.querySelector<HTMLElement>('[data-counter]');
     const indicator = element.querySelector<HTMLElement>('[data-scroll-indicator]');
     gsap.set(images.slice(1), { autoAlpha: 0, scale: 1.06 });
     gsap.set(copies.slice(1), { autoAlpha: 0, y: 24 });
     gsap.set(highlights.slice(1), { autoAlpha: 0, y: 16 });
-    const timeline = gsap.timeline({ scrollTrigger: { trigger: element, start: 'top top', end: () => (window.matchMedia('(max-width: 700px)').matches ? '+=4000' : '+=3500'), pin: true, scrub: 1, invalidateOnRefresh: true, onUpdate: (self) => { const index = Math.min(3, Math.floor(self.progress * 4)); if (counter) counter.textContent = scenes[index].label; element.style.setProperty('--scroll-progress', String(Math.max(.08, self.progress))); if (index > 0) closeDetails(); } } });
+    const pinDistance = () => {
+      if (!window.matchMedia('(max-width: 700px)').matches) return 3500;
+      // Three scene changes need a little over two viewport lengths, not the
+      // desktop's fixed 4,000px spacer. This also scales on short handsets.
+      return Math.round(Math.max(900, window.innerHeight * 2.25));
+    };
+    const refreshOnViewportChange = () => ScrollTrigger.refresh();
+    window.visualViewport?.addEventListener('resize', refreshOnViewportChange);
+    const timeline = gsap.timeline({ scrollTrigger: { trigger: element, start: 'top top', end: () => `+=${pinDistance()}`, pin: true, pinSpacing: true, scrub: 1, invalidateOnRefresh: true, onUpdate: (self) => { const index = Math.min(3, Math.floor(self.progress * 4)); if (counter) counter.textContent = scenes[index].label; element.style.setProperty('--scroll-progress', String(Math.max(.08, self.progress))); if (index > 0) closeDetails(); } } });
     for (let index = 0; index < 3; index += 1) {
       const at = index + 1;
       timeline
@@ -155,6 +164,7 @@ export function CinematicHero() {
     }
     if (indicator) timeline.to(indicator, { autoAlpha: 0, duration: 0.2 }, 3.75);
     return () => {
+      window.visualViewport?.removeEventListener('resize', refreshOnViewportChange);
       timeline.scrollTrigger?.kill();
       timeline.kill();
     };
@@ -165,7 +175,7 @@ export function CinematicHero() {
       {scenes.map((scene, index) => (
         <div className={`${styles.scene} ${scene.kind === 'model' ? styles.modelScene : styles[`scene${index + 1}`]}`} data-scene-image key={scene.src}>
           <div className={styles.imageRegion}>
-            <Image alt={scene.alt} fill priority={index === 0} sizes="100vw" src={scene.src} />
+            <Image alt={scene.alt} fill loading="eager" priority={index === 0} sizes={index === 3 ? '(max-width: 700px) 100vw, 45vw' : index > 0 ? '(max-width: 700px) 100vw, 48vw' : '(max-width: 700px) 100vw, 74vw'} src={scene.src} />
             {index === 0 && (
               <div className={styles.detailRegion}>
                 <button

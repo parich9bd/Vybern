@@ -27,12 +27,16 @@ export function ArtOfSeeing() {
       const heading = section.querySelector<HTMLElement>('[data-art-heading]');
       const statement = section.querySelector<HTMLElement>('[data-art-statement]');
       const values = gsap.utils.toArray<HTMLElement>('[data-art-value]', section);
+      const valueTargets = values.flatMap((value) => {
+        const number = value.querySelector<HTMLElement>('[data-art-number]');
+        return number ? [{ value, number }] : [];
+      });
       if (!image || !heading || !statement) return;
 
       gsap.set(image, { clipPath: 'inset(0 100% 0 0)', scale: 1.025 });
       gsap.set([heading, statement], { autoAlpha: 0, y: 25 });
-      gsap.set(values, { autoAlpha: 0.46, y: 12 });
-      gsap.set(values.map((value) => value.querySelector('[data-art-number]')), { color: 'var(--muted)' });
+      gsap.set(valueTargets.map(({ value }) => value), { autoAlpha: 0.46, y: 12 });
+      gsap.set(valueTargets.map(({ number }) => number), { color: 'var(--muted)' });
       if (light) gsap.set(light, { autoAlpha: 0, xPercent: -30 });
 
       const timeline = gsap.timeline({
@@ -45,16 +49,16 @@ export function ArtOfSeeing() {
         },
       });
 
+      timeline.to(image, { clipPath: 'inset(0 0% 0 0)', scale: 1, duration: 1.4, ease: 'power3.out' });
+      if (light) timeline.to(light, { autoAlpha: 0.62, xPercent: 28, duration: 1.25, ease: 'power2.inOut' }, '<0.12');
       timeline
-        .to(image, { clipPath: 'inset(0 0% 0 0)', scale: 1, duration: 1.4, ease: 'power3.out' })
-        .to(light, { autoAlpha: 0.62, xPercent: 28, duration: 1.25, ease: 'power2.inOut' }, '<0.12')
         .to(heading, { autoAlpha: 1, y: 0, duration: 0.72, ease: 'power3.out' }, '<0.32')
         .to(statement, { autoAlpha: 1, y: 0, duration: 0.58, ease: 'power2.out' }, '<0.16');
 
-      values.forEach((value) => {
+      valueTargets.forEach(({ value, number }) => {
         timeline
           .to(value, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out' }, '+=0.22')
-          .to(value.querySelector('[data-art-number]'), { color: 'var(--accent)', duration: 0.3 }, '<');
+          .to(number, { color: 'var(--accent)', duration: 0.3 }, '<');
       });
     }, section);
 

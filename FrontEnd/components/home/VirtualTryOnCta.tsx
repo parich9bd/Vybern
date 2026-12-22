@@ -43,7 +43,7 @@ export function VirtualTryOnCta() {
     <div className={styles.imageFrame} aria-hidden="true">
       <picture className={styles.picture}>
         <source media="(max-width: 760px)" srcSet="/images/virtual-try-on/vto-phone-tracking-mobile-v1.webp" type="image/webp" />
-        <Image className={styles.image} data-vto-image fill priority={false} quality={86} sizes="100vw" src="/images/virtual-try-on/vto-phone-tracking-desktop-v2.webp" alt="" />
+        <Image className={styles.image} data-vto-image fill loading="eager" quality={86} sizes="100vw" src="/images/virtual-try-on/vto-phone-tracking-desktop-v2.webp" alt="" />
       </picture>
     </div>
     <div className={styles.light} aria-hidden="true" />
