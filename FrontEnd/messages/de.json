@@ -645,6 +645,7 @@
       "unsupported": "Dieser Browser unterstützt keinen Kamerazugriff.",
       "model": "Das lokale Gesichtstracking-Modell konnte nicht vorbereitet werden. Bitte erneut versuchen.",
       "webgl": "WebGL ist nicht verfügbar oder wurde unterbrochen. Starten Sie die Erfahrung erneut."
+      ,"asset": "Dieses Gestell konnte nicht vorbereitet werden. Ihr aktuelles Gestell bleibt aktiv; bitte versuchen Sie es erneut."
     }
   },
   "OurStory": {

@@ -51,6 +51,88 @@ export type CanonicalModel = Readonly<{
 export type LensConfig = NonNullable<ProductManifest['lens']>;
 const DEG = Math.PI / 180;
 
+type CacheEntry<T> = Readonly<{ value: T; usedAt: number }>;
+
+/**
+ * Keeps recently selected models warm without ever evicting the model attached
+ * to the live scene. It is deliberately independent of Three.js so its
+ * ownership rules can be regression-tested without WebGL.
+ */
+export class BoundedAssetCache<T extends object> {
+    private readonly entries = new Map<string, CacheEntry<T>>();
+    private active: T | null = null;
+    private clock = 0;
+    constructor(private readonly maximum: number, private readonly disposeValue: (value: T) => void) { }
+    get(key: string) {
+        const entry = this.entries.get(key);
+        if (!entry)
+            return null;
+        this.entries.set(key, { value: entry.value, usedAt: ++this.clock });
+        return entry.value;
+    }
+    set(key: string, value: T) {
+        const previous = this.entries.get(key)?.value;
+        if (previous && previous !== value && previous !== this.active)
+            this.disposeValue(previous);
+        this.entries.set(key, { value, usedAt: ++this.clock });
+        this.evict();
+        return value;
+    }
+    setActive(value: T | null) {
+        this.active = value;
+        this.evict();
+    }
+    find(predicate: (value: T) => boolean) {
+        for (const { value } of this.entries.values()) {
+            if (predicate(value)) return value;
+        }
+        return null;
+    }
+    clear() {
+        const disposed = new Set<T>();
+        this.entries.forEach(({ value }) => {
+            if (!disposed.has(value)) {
+                disposed.add(value);
+                this.disposeValue(value);
+            }
+        });
+        this.entries.clear();
+        this.active = null;
+    }
+    get size() { return this.entries.size; }
+    private evict() {
+        while (this.entries.size > this.maximum) {
+            const candidate = [...this.entries.entries()]
+                .filter(([, entry]) => entry.value !== this.active)
+                .sort(([, a], [, b]) => a.usedAt - b.usedAt)[0];
+            if (!candidate)
+                return;
+            this.entries.delete(candidate[0]);
+            this.disposeValue(candidate[1].value);
+        }
+    }
+}
+
+export function disposeObject3DResources(root: THREE.Object3D) {
+    const geometries = new Set<THREE.BufferGeometry>();
+    const materials = new Set<THREE.Material>();
+    const textures = new Set<THREE.Texture>();
+    root.traverse((object) => {
+        if (!(object instanceof THREE.Mesh)) return;
+        geometries.add(object.geometry);
+        const objectMaterials = Array.isArray(object.material) ? object.material : [object.material];
+        objectMaterials.forEach((material) => {
+            materials.add(material);
+            Object.values(material).forEach((value) => {
+                if (value instanceof THREE.Texture) textures.add(value);
+            });
+        });
+    });
+    geometries.forEach((geometry) => geometry.dispose());
+    materials.forEach((material) => material.dispose());
+    textures.forEach((texture) => texture.dispose());
+}
+
 export function isLensMaterial(material: THREE.Material, materialNames: readonly string[] = []) {
     const names = materialNames.map((name) => name.toLowerCase());
     if (names.length > 0) return names.some((name) => material.name.toLowerCase().includes(name));
@@ -182,10 +264,12 @@ export class Fitting {
 }
 export class ProductAssets {
     private readonly loader: GLTFLoader;
-    private readonly cache = new Map<string, {
+    private readonly cache = new BoundedAssetCache<{
         manifest: ProductManifest;
         model: THREE.Object3D;
-    }>();
+    }>(3, ({ model }) => disposeObject3DResources(model));
+    private readonly pending = new Map<string, Promise<{ manifest: ProductManifest; model: THREE.Object3D }>>();
+    private disposed = false;
     constructor(private readonly renderMode: VtoRenderMode = 'baseline') {
         const draco = new DRACOLoader().setDecoderPath('/virtual-try-on/draco/');
         this.loader = new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder);
@@ -194,7 +278,22 @@ export class ProductAssets {
         const cacheKey = typeof source === 'string' ? source : `api:${source.id}:${source.asset.file}`;
         const hit = this.cache.get(cacheKey);
         if (hit) return hit;
-
+        const inFlight = this.pending.get(cacheKey);
+        if (inFlight) return inFlight;
+        const task = this.loadUncached(source).then((entry) => {
+            if (this.disposed) {
+                disposeObject3DResources(entry.model);
+                throw new Error('VTO assets were released before the model finished loading.');
+            }
+            return this.cache.set(cacheKey, entry);
+        }).finally(() => this.pending.delete(cacheKey));
+        this.pending.set(cacheKey, task);
+        return task;
+    }
+    setActive(model: THREE.Object3D | null) {
+        this.cache.setActive(model ? this.cache.find((entry) => entry.model === model) : null);
+    }
+    private async loadUncached(source: string | ProductManifest) {
         const manifest = typeof source === 'string'
             ? await fetch(source, { cache: 'no-cache' }).then(async (response) => { if (!response.ok) throw new Error(`Product manifest unavailable (${response.status})`); return response.json() as Promise<ProductManifest>; })
             : source;
@@ -223,7 +322,6 @@ export class ProductAssets {
         }
 
         const entry = { manifest, model };
-        this.cache.set(cacheKey, entry);
         return entry;
     }
 
@@ -270,11 +368,7 @@ export class ProductAssets {
         layer.frustumCulled = false;
         mesh.add(layer);
     }
-    dispose() { this.cache.forEach(({ model }) => model.traverse((o) => { if (o instanceof THREE.Mesh) {
-        o.geometry.dispose();
-        const ms = Array.isArray(o.material) ? o.material : [o.material];
-        ms.forEach((m) => m.dispose());
-    } })); this.cache.clear(); }
+    dispose() { this.disposed = true; this.cache.clear(); }
 }
 export class VtoScene {
     private readonly renderer: THREE.WebGLRenderer;

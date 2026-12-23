@@ -16,7 +16,9 @@ export function cameraFailure(error: unknown): CameraFailure {
   if (!(error instanceof DOMException)) return 'unknown';
   if (error.name === 'NotAllowedError' || error.name === 'SecurityError') return 'permission';
   if (error.name === 'NotFoundError' || error.name === 'OverconstrainedError') return 'unavailable';
-  if (error.name === 'NotReadableError' || error.name === 'AbortError') return 'busy';
+  if (error.name === 'NotSupportedError') return 'unsupported';
+  if (error.name === 'NotReadableError') return 'busy';
+  if (error.name === 'AbortError') return 'interrupted';
   if (error.name === 'InvalidStateError') return 'interrupted';
   return 'unknown';
 }

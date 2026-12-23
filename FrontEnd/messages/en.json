@@ -645,6 +645,7 @@
       "unsupported": "This browser does not support camera access.",
       "model": "The local face-tracking model could not be prepared. Please retry.",
       "webgl": "WebGL is unavailable or was interrupted. Restart the experience."
+      ,"asset": "This frame could not be prepared. Your current frame is still active; please try again."
     }
   },
   "OurStory": {

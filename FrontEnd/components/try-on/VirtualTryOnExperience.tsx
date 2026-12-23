@@ -77,6 +77,7 @@ export function VirtualTryOnExperience() {
   const [fit, setFit] = useState(fitDefaults);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(requestedProduct?.id ?? null);
   const [activeAsset, setActiveAsset] = useState<ActiveAsset | null>(null);
+  const [assetError, setAssetError] = useState(false);
   const [performanceMetrics, setPerformanceMetrics] = useState<{ fps: number; drawCalls: number; triangles: number } | null>(null);
 
   const selectedProduct = products.find((product) => product.id === selectedProductId) ?? null;
@@ -149,12 +150,19 @@ export function VirtualTryOnExperience() {
     const canonical = parseCanonicalObj(await response.text());
     const scene = new VtoScene(canvas, canonical, { debugOcclusion, renderMode });
     const assets = new ProductAssets(renderMode);
-    const { manifest, model } = await assets.load(product.manifest);
-    const fitting = new Fitting(canonical);
-    fitting.setManifest(manifest);
-    fitting.setUser(fitDefaults);
-    scene.setModel(model);
-    return { scene, fitting, stabilizer: new PoseStabilizer(), assets, canonical } satisfies Runtime;
+    try {
+      const { manifest, model } = await assets.load(product.manifest);
+      const fitting = new Fitting(canonical);
+      fitting.setManifest(manifest);
+      fitting.setUser(fitDefaults);
+      scene.setModel(model);
+      assets.setActive(model);
+      return { scene, fitting, stabilizer: new PoseStabilizer(), assets, canonical } satisfies Runtime;
+    } catch (error) {
+      scene.dispose();
+      assets.dispose();
+      throw error;
+    }
   }, [debugOcclusion, renderMode]);
 
   const describeAsset = useCallback((manifest: { asset: { file: string }; frame?: { measuredFrontWidthMm?: number; declaredFrontWidthMm?: number; estimatedWidthMm?: number; widthMm?: number }; fit?: { scale?: number } }) => {
@@ -176,17 +184,24 @@ export function VirtualTryOnExperience() {
     }
 
     const token = ++loadTokenRef.current;
-    const { manifest, model } = await runtime.assets.load(product.manifest);
-    if (token !== loadTokenRef.current || runtimeRef.current !== runtime) return;
-    runtime.fitting.reset();
-    runtime.fitting.setUser(fitDefaults);
-    setFit(fitDefaults);
-    runtime.scene.setModel(model);
-    runtime.fitting.setManifest(manifest);
-    runtime.fitting.setUser(fitDefaults);
-    setSelectedProductId(product.id);
-    describeAsset(manifest);
-    if (syncUrl) router.replace(`${pathname}?product=${encodeURIComponent(product.id)}`, { scroll: false });
+    try {
+      const { manifest, model } = await runtime.assets.load(product.manifest);
+      if (token !== loadTokenRef.current || runtimeRef.current !== runtime) return;
+      runtime.fitting.reset();
+      runtime.fitting.setUser(fitDefaults);
+      setFit(fitDefaults);
+      runtime.scene.setModel(model);
+      runtime.assets.setActive(model);
+      runtime.fitting.setManifest(manifest);
+      runtime.fitting.setUser(fitDefaults);
+      setSelectedProductId(product.id);
+      setAssetError(false);
+      describeAsset(manifest);
+      if (syncUrl) router.replace(`${pathname}?product=${encodeURIComponent(product.id)}`, { scroll: false });
+    } catch {
+      if (token !== loadTokenRef.current || runtimeRef.current !== runtime) return;
+      setAssetError(true);
+    }
   }, [describeAsset, pathname, products, router]);
 
   const setRendererExperiment = useCallback((mode: VtoRenderMode) => {
@@ -198,22 +213,47 @@ export function VirtualTryOnExperience() {
 
   useEffect(() => {
     if (!requestedProduct || requestedProduct.id === selectedProductId) return;
-    void selectProduct(requestedProduct.id, false);
+    const frame = requestAnimationFrame(() => void selectProduct(requestedProduct.id, false));
+    return () => cancelAnimationFrame(frame);
   }, [requestedProduct, selectedProductId, selectProduct]);
 
   const start = useCallback(async (requestedFacing = facing) => {
     const product = products.find((item) => item.id === selectedProductId);
     if (!product || unavailableProduct) return;
-    if (runningRef.current) stop();
+    if (runningRef.current || streamRef.current || runtimeRef.current) stop();
     const startToken = ++startTokenRef.current;
-    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+    if (!window.isSecureContext) {
       setFailure('insecure');
+      reportState('error');
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setFailure('unsupported');
       reportState('error');
       return;
     }
 
     reportState('starting');
     setFailure(null);
+    setAssetError(false);
+    let acquiredStream: MediaStream | null = null;
+    let createdRuntime: Runtime | null = null;
+    let createdLandmarker: FaceLandmarker | null = null;
+    const discardAttempt = () => {
+      const landmarker = createdLandmarker;
+      landmarker?.close();
+      createdLandmarker = null;
+      if (landmarkerRef.current === landmarker) landmarkerRef.current = null;
+      if (createdRuntime && runtimeRef.current !== createdRuntime) {
+        createdRuntime.scene.dispose();
+        createdRuntime.assets.dispose();
+      }
+      createdRuntime = null;
+      if (acquiredStream) stopStream(acquiredStream);
+      if (streamRef.current === acquiredStream) streamRef.current = null;
+      if (videoRef.current?.srcObject === acquiredStream) videoRef.current.srcObject = null;
+      acquiredStream = null;
+    };
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: false,
@@ -224,8 +264,9 @@ export function VirtualTryOnExperience() {
           frameRate: { ideal: 30, max: 60 },
         },
       });
+      acquiredStream = stream;
       if (startToken !== startTokenRef.current) {
-        stopStream(stream);
+        discardAttempt();
         return;
       }
       streamRef.current = stream;
@@ -240,9 +281,9 @@ export function VirtualTryOnExperience() {
 
       disposeRuntime();
       const [runtime, vision] = await Promise.all([initialise(canvas, product), import('@mediapipe/tasks-vision')]);
+      createdRuntime = runtime;
       if (startToken !== startTokenRef.current) {
-        runtime.scene.dispose();
-        runtime.assets.dispose();
+        discardAttempt();
         return;
       }
       runtimeRef.current = runtime;
@@ -261,10 +302,15 @@ export function VirtualTryOnExperience() {
         outputFacialTransformationMatrixes: true,
       });
       try {
-        landmarkerRef.current = await createLandmarker('GPU');
+        createdLandmarker = await createLandmarker('GPU');
       } catch {
-        landmarkerRef.current = await createLandmarker('CPU');
+        createdLandmarker = await createLandmarker('CPU');
       }
+      if (startToken !== startTokenRef.current) {
+        discardAttempt();
+        return;
+      }
+      landmarkerRef.current = createdLandmarker;
 
       lastVideoTimeRef.current = -1;
       lastInferenceTimestampRef.current = 0;
@@ -327,12 +373,18 @@ export function VirtualTryOnExperience() {
         }
       };
 
-      stream.getVideoTracks().forEach((track) => track.addEventListener('ended', stop, { once: true }));
+      stream.getVideoTracks().forEach((track) => track.addEventListener('ended', () => {
+        stop();
+        setFailure('interrupted');
+        reportState('error');
+      }, { once: true }));
       schedule();
     } catch (error) {
-      if (startToken !== startTokenRef.current) return;
-      stopStream(streamRef.current);
-      streamRef.current = null;
+      if (startToken !== startTokenRef.current) {
+        discardAttempt();
+        return;
+      }
+      discardAttempt();
       disposeRuntime();
       setFailure(cameraFailure(error) === 'unknown' ? 'model' : cameraFailure(error));
       reportState('error');
@@ -430,6 +482,7 @@ export function VirtualTryOnExperience() {
             <p>{state === 'error' ? errorMessage : t('privacy')}</p>
             <button onClick={() => void start()} type="button">{state === 'error' ? t('retry') : t('startCamera')}</button>
           </div>}
+        {assetError && <p className={styles.assetError} role="alert">{t('errors.asset')}</p>}
         </div>}
         {!unavailableProduct && selectedProduct && <p className={styles.notice}>{selectedProduct.name}</p>}
         {process.env.NODE_ENV !== 'production' && <p className={styles.developmentAsset}>Renderer experiment: {renderMode}. Switch with <code>?renderer=photorealistic</code>.</p>}
