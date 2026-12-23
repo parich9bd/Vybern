@@ -31,9 +31,10 @@ The project is under active development and is not production-ready. The validat
 ```text
 BackEnd/   Fastify API, Prisma schema/migrations, tests and local Docker services
 FrontEnd/  Next.js storefront, design tokens, i18n and UI components
+docs/      Deployment, architecture and acceptance documentation
 ```
 
-Root-level research, audit and reference material is intentionally local-only. It is not needed to install, build or deploy the application.
+Archived local research and visual references live outside this repository at `../Vybern-Archive/`. They are not needed to install, build or deploy the application.
 
 ## Current implementation status
 
@@ -235,4 +236,4 @@ Backend capabilities should be integrated only when the corresponding frontend p
 
 ## Security and repository hygiene
 
-Do not commit `.env` files, credentials, generated build output, dependency directories or the local `references/` directory. Keep only `.env.example` files under version control. Production secrets must be supplied by the deployment platform.
+Do not commit `.env` files, credentials, generated build output or dependency directories. Keep only `.env.example` files under version control. Production secrets must be supplied by the deployment platform.

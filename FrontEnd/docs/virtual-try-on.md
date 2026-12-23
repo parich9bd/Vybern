@@ -22,7 +22,7 @@ Only local GLB paths under `/virtual-try-on/products/` are accepted by the backe
 
 The six enabled VYBERN assets are **experimental development reconstructions**. Their current geometry originates from one authorised three-quarter catalogue image and uses measured exported front widths with otherwise estimated dimensions. They are not manufacturer-certified or production-fit claims. EN, FA and DE copy must keep that limitation clear. Product metadata is currently product-level; it is suitable only for variants with the same physical geometry.
 
-For production approval, each SKU requires rights-cleared orthographic references, physical measurements, a calibrated metre-scale GLB, per-SKU on-face acceptance evidence and mobile validation. See `docs/vto-asset-audit.md` for asset inspection detail.
+For production approval, each SKU requires rights-cleared orthographic references, physical measurements, a calibrated metre-scale GLB, per-SKU on-face acceptance evidence and mobile validation. Historical asset-audit material is retained in the external local archive and is not part of the deployable repository.
 
 ## Validation
 

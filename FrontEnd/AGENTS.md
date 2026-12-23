@@ -31,7 +31,7 @@ Visual identity:
 * Smooth scroll-based storytelling
 * Exceptional mobile experience
 
-The previous frontend project in references/ is the visual design reference.
+The previous frontend project is archived outside this repository at `../Vybern-Archive/references/` and remains the visual design reference when it is available locally.
 
 Preserve its established design identity while improving its architecture, responsiveness, accessibility, and performance.
 
@@ -43,7 +43,7 @@ The workspace contains:
 
 * backend/ — Existing Fastify backend
 * frontend/ — Next.js frontend
-* references/ — Previous design and assets
+* ../Vybern-Archive/references/ — Archived previous design and assets (optional local reference)
 
 The backend is READ-ONLY unless the user explicitly authorises backend modifications.
 
@@ -295,7 +295,7 @@ After an approved development phase:
 4. Use a meaningful Conventional Commit message.
 5. Push to `origin/main` only after the user accepts the phase.
 6. Verify the push succeeded.
-7. Never commit secrets, generated files, dependency directories, or `references/`.
+7. Never commit secrets, generated files or dependency directories. Archived reference material remains outside the repository.
 8. Never force-push or rewrite published history without explicit authorisation.
 
 Do not commit or push unfinished or unapproved work.

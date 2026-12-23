@@ -31,12 +31,6 @@ pnpm-debug.log*
 # macOS
 .DS_Store
 
-# Local-only project material
-/docs/
-/eyewear-vto/
-/references/
-/FrontEnd/docs/
-
 # Local VTO audit artefacts
 /FrontEnd/scripts/blender/render_vto_asset_audit.py
 
@@ -53,7 +47,6 @@ pnpm-debug.log*
 **/test-results/
 **/e2e-screenshots/
 **/.next-e2e/
-ADMIN_PLATFORM_CHECKLIST.md
 **/.auth/
 
 # Database artefacts
